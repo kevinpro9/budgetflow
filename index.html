@@ -28,7 +28,7 @@
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        input, select {
+        input, select, textarea {
             user-select: text;
         }
         body {
@@ -74,8 +74,8 @@
                         <svg id="eye-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         <svg id="eye-closed-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
                     </button>
-                    <!-- Bouton Réglages (Taux horaire & Objectif) -->
-                    <button type="button" onclick="toggleSettingsModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Taux horaire & Objectif">
+                    <!-- Bouton Réglages (Taux horaire, Objectif & Sauvegarde) -->
+                    <button type="button" onclick="toggleSettingsModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Outils, Objectif & Sauvegarde">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </button>
                     <!-- Bouton Nouveau mois -->
@@ -199,6 +199,14 @@
             <p class="text-xs text-slate-400 mt-1">Appuyez sur le bouton + Ajouter en bas pour commencer.</p>
         </div>
 
+        <!-- Bouton discret de suggestion d'amélioration tout en bas -->
+        <div class="pt-4 pb-2 flex justify-center">
+            <button type="button" onclick="toggleFeedbackModal(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-900/80 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
+                <span>💡</span>
+                <span>Une idée pour améliorer BudgetFlow ?</span>
+            </button>
+        </div>
+
     </main>
 
     <!-- Bouton d'action flottant -->
@@ -266,7 +274,7 @@
         </div>
     </div>
 
-    <!-- Modale Réglages (Taux horaire & Simulateur d'Objectif) -->
+    <!-- Modale Réglages (Taux horaire, Objectif & Sauvegarde) -->
     <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-4">
@@ -326,8 +334,70 @@
                     </div>
                 </div>
 
+                <!-- Section 3 : Sauvegarde & Transfert -->
+                <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">💾</span>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sauvegarde des données</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Exportez ou restaurez votre budget en cas de changement de téléphone</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="exportBackup()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>Exporter</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('import-file-input').click()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Restaurer</span>
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
                     Appliquer les réglages
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Suggestion / Boîte à idées -->
+    <div id="feedback-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💡</span>
+                    <h2 class="text-lg font-bold">Proposer une amélioration</h2>
+                </div>
+                <button type="button" onclick="toggleFeedbackModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form onsubmit="sendFeedbackEmail(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Type de retour</label>
+                    <select id="feedback-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none">
+                        <option value="Idée de fonctionnalité">✨ Idée de nouvelle fonctionnalité</option>
+                        <option value="Amélioration du design">🎨 Amélioration de l'interface</option>
+                        <option value="Signalement de bug">🛠️ Signaler un problème technique</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Votre suggestion</label>
+                    <textarea id="feedback-message" rows="4" required placeholder="Décrivez brièvement ce que vous aimeriez voir dans la prochaine mise à jour..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none resize-none"></textarea>
+                </div>
+
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Votre application de messagerie s'ouvrira avec votre suggestion prête à être envoyée directement au créateur de BudgetFlow.
+                </p>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>Envoyer ma suggestion</span>
                 </button>
             </form>
         </div>
@@ -359,9 +429,14 @@
                     <p class="text-xs">Les conseils et simulations sont fournis à titre indicatif pour vous aider à organiser votre budget personnel et ne constituent pas un conseil financier professionnel.</p>
                 </div>
 
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs text-slate-400">
-                    <span>BudgetFlow v1.1.0</span>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
+                    <button type="button" onclick="togglePrivacyModal(false); toggleFeedbackModal(true);" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
+                        💡 Proposer une idée
+                    </button>
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
+                </div>
+                <div class="text-center text-[11px] text-slate-400">
+                    BudgetFlow v1.2.0
                 </div>
             </div>
         </div>
@@ -379,6 +454,7 @@
             });
         }
 
+        const SUPPORT_EMAIL = 'xcoverkevin@gmail.com';
         let items = [];
         let settings = {
             hourlyRate: 0,
@@ -482,6 +558,92 @@
             renderApp();
             toggleSettingsModal(false);
             showToast("Réglages enregistrés !");
+        }
+
+        // Sauvegarde et Restauration JSON
+        function exportBackup() {
+            try {
+                const backupPayload = {
+                    app: "BudgetFlow",
+                    version: "1.2.0",
+                    exportedAt: new Date().toISOString(),
+                    items,
+                    settings
+                };
+                const dataStr = JSON.stringify(backupPayload, null, 2);
+                const blob = new Blob([dataStr], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                
+                const dateTag = new Date().toISOString().slice(0, 10);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `BudgetFlow_Sauvegarde_${dateTag}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast("Fichier de sauvegarde téléchargé !");
+            } catch (err) {
+                showToast("Impossible d'exporter la sauvegarde");
+            }
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.items)) {
+                        showToast("Fichier de sauvegarde invalide");
+                        return;
+                    }
+                    items = parsed.items;
+                    if (parsed.settings) {
+                        settings = { ...settings, ...parsed.settings };
+                    }
+                    saveData();
+                    applyPrivacyBlurState();
+                    renderApp();
+                    toggleSettingsModal(false);
+                    showToast("Budget restauré avec succès !");
+                } catch (err) {
+                    showToast("Erreur lors de la lecture du fichier");
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Boîte à idées / Suggestion
+        function toggleFeedbackModal(show) {
+            const modal = document.getElementById('feedback-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('feedback-message').focus(), 100);
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function sendFeedbackEmail(e) {
+            e.preventDefault();
+            const type = document.getElementById('feedback-type').value;
+            const message = document.getElementById('feedback-message').value.trim();
+            if (!message) return;
+
+            const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.2.0`);
+            
+            window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+            
+            document.getElementById('feedback-message').value = '';
+            toggleFeedbackModal(false);
+            showToast("Ouverture de votre messagerie...");
         }
 
         function formatWorkTime(amount) {
@@ -591,7 +753,7 @@
             balanceEl.textContent = formatCurrency(balance);
             balanceEl.className = `sensitive-amount text-4xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
 
-            // 2. Budget Quotidien Autorisé (Jours restants dans le mois en cours)
+            // 2. Budget Quotidien Autorisé
             const now = new Date();
             const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
             const daysRemaining = Math.max(1, lastDayOfMonth - now.getDate() + 1);
