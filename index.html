@@ -60,10 +60,10 @@
                     </h1>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="resetMonthlyCheckboxes()" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Nouveau mois (Décocher les factures)">
+                    <button type="button" onclick="resetMonthlyCheckboxes()" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Nouveau mois (Décocher les factures)">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
-                    <button onclick="togglePrivacyModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" aria-label="Confidentialité">
+                    <button type="button" onclick="togglePrivacyModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" aria-label="Confidentialité">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </button>
                 </div>
@@ -121,9 +121,9 @@
         </section>
 
         <nav class="flex gap-2 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-2xl">
-            <button onclick="setTab('all')" id="tab-all" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">Tout</button>
-            <button onclick="setTab('expense')" id="tab-expense" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Factures (<span id="count-expense">0</span>)</button>
-            <button onclick="setTab('income')" id="tab-income" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Revenus (<span id="count-income">0</span>)</button>
+            <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">Tout</button>
+            <button type="button" onclick="setTab('expense')" id="tab-expense" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Factures (<span id="count-expense">0</span>)</button>
+            <button type="button" onclick="setTab('income')" id="tab-income" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Revenus (<span id="count-income">0</span>)</button>
         </nav>
 
         <div id="bills-summary-bar" class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 px-1">
@@ -145,7 +145,7 @@
 
     <!-- Bouton d'action flottant -->
     <div class="fixed bottom-6 right-6 z-20 md:right-[calc(50%-210px)]">
-        <button onclick="toggleAddModal(true)" class="px-5 h-14 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 font-semibold transition-all" aria-label="Ajouter une opération">
+        <button type="button" onclick="toggleAddModal(true)" class="px-5 h-14 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 font-semibold transition-all" aria-label="Ajouter une opération">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
             <span>Ajouter</span>
         </button>
@@ -156,7 +156,7 @@
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
             <div class="flex justify-between items-center mb-5">
                 <h2 class="text-lg font-bold">Ajouter au budget mensuel</h2>
-                <button onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
+                <button type="button" onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -207,7 +207,7 @@
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-lg font-bold">Confidentialité & Sécurité</h2>
-                <button onclick="togglePrivacyModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
+                <button type="button" onclick="togglePrivacyModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -230,7 +230,7 @@
 
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs text-slate-400">
                     <span>BudgetFlow v1.0.0</span>
-                    <button onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
+                    <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
             </div>
         </div>
@@ -242,7 +242,6 @@
     </div>
 
     <script>
-        // Enregistrement du Service Worker officiel
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -342,4 +341,229 @@
         }
 
         function togglePaid(id) {
-            items = it
+            items = items.map(item => {
+                if (item.id === id && item.type === 'expense') {
+                    return { ...item, paid: !item.paid };
+                }
+                return item;
+            });
+            saveData();
+            renderApp();
+        }
+
+        function deleteItem(id, event) {
+            event.stopPropagation();
+            items = items.filter(i => i.id !== id);
+            saveData();
+            renderApp();
+            showToast("Élément supprimé");
+        }
+
+        function resetMonthlyCheckboxes() {
+            items = items.map(item => ({ ...item, paid: false }));
+            saveData();
+            renderApp();
+            showToast("Nouveau mois : toutes les factures sont à payer");
+        }
+
+        function setTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition";
+            });
+            const active = document.getElementById(`tab-${tab}`);
+            active.className = "tab-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition";
+            renderApp();
+        }
+
+        function clearAllData() {
+            items = [];
+            saveData();
+            renderApp();
+            togglePrivacyModal(false);
+            showToast("Toutes les données ont été effacées");
+        }
+
+        function formatCurrency(num) {
+            return num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function updateFinancialSummaryAndAdvice() {
+            const totalIncome = items.filter(i => i.type === 'income').reduce((sum, i) => sum + i.amount, 0);
+            const expenses = items.filter(i => i.type === 'expense');
+            const totalExpenses = expenses.reduce((sum, i) => sum + i.amount, 0);
+            const balance = totalIncome - totalExpenses;
+
+            const balanceEl = document.getElementById('balance-display');
+            balanceEl.textContent = formatCurrency(balance);
+            balanceEl.className = `text-4xl font-extrabold tracking-tight mt-1 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
+
+            document.getElementById('total-income').textContent = `+ ${formatCurrency(totalIncome)}`;
+            document.getElementById('total-expenses').textContent = `- ${formatCurrency(totalExpenses)}`;
+
+            document.getElementById('count-expense').textContent = expenses.length;
+            document.getElementById('count-income').textContent = items.filter(i => i.type === 'income').length;
+
+            const paidCount = expenses.filter(e => e.paid).length;
+            const remainingToPay = expenses.filter(e => !e.paid).reduce((sum, e) => sum + e.amount, 0);
+            document.getElementById('paid-bills-status').textContent = `${paidCount}/${expenses.length} payées (Reste: ${formatCurrency(remainingToPay)})`;
+
+            let ratio = 0;
+            if (totalIncome > 0) {
+                ratio = Math.min(Math.round((totalExpenses / totalIncome) * 100), 100);
+            } else if (totalExpenses > 0) {
+                ratio = 100;
+            }
+            
+            document.getElementById('ratio-text').textContent = `${ratio}%`;
+            const ratioBar = document.getElementById('ratio-bar');
+            ratioBar.style.width = `${ratio}%`;
+            
+            if (ratio > 80) {
+                ratioBar.className = "bg-rose-400 h-2 rounded-full transition-all duration-500";
+            } else if (ratio > 55) {
+                ratioBar.className = "bg-amber-300 h-2 rounded-full transition-all duration-500";
+            } else {
+                ratioBar.className = "bg-emerald-300 h-2 rounded-full transition-all duration-500";
+            }
+
+            generateSmartAdvice(totalIncome, totalExpenses, balance, ratio);
+        }
+
+        function generateSmartAdvice(income, expenses, balance, ratio) {
+            const titleEl = document.getElementById('advice-title');
+            const textEl = document.getElementById('advice-text');
+
+            if (income === 0 && expenses === 0) {
+                titleEl.textContent = "Démarrage";
+                textEl.textContent = "Commencez par ajouter votre salaire mensuel, puis listez toutes vos factures fixes (loyer, électricité, abonnements).";
+                return;
+            }
+
+            if (income === 0 && expenses > 0) {
+                titleEl.textContent = "Revenus manquants";
+                textEl.textContent = `Vous avez ${formatCurrency(expenses)} de factures enregistrées. Ajoutez vos salaires ou revenus pour calculer votre reste à vivre.`;
+                return;
+            }
+
+            if (balance < 0) {
+                titleEl.textContent = "⚠️ Alerte Déficit";
+                textEl.textContent = `Vos factures dépassent vos revenus de ${formatCurrency(Math.abs(balance))}. Vérifiez vos abonnements non essentiels ou renégociez vos contrats.`;
+            } else if (ratio > 70) {
+                titleEl.textContent = "Charges fixes élevées (" + ratio + "%)";
+                textEl.textContent = `Vos factures absorbent une grande part de vos revenus. Il vous reste ${formatCurrency(balance)} pour l'alimentation et les imprévus. Essayez de garder ce poste sous contrôle.`;
+            } else if (ratio <= 50) {
+                const suggestedSavings = Math.round(balance * 0.25);
+                titleEl.textContent = "✅ Équilibre excellent (" + ratio + "% de charges)";
+                textEl.textContent = `Selon la règle des 50/30/20, vos charges fixes sont parfaitement maîtrisées ! Vous pourriez mettre environ ${suggestedSavings} € de côté dès réception de votre paye.`;
+            } else {
+                titleEl.textContent = "👍 Budget équilibré";
+                textEl.textContent = `Une fois toutes vos factures réglées, il vous reste ${formatCurrency(balance)} pour vos courses, loisirs et votre épargne du mois.`;
+            }
+        }
+
+        function renderApp() {
+            updateFinancialSummaryAndAdvice();
+
+            const list = document.getElementById('items-list');
+            const emptyState = document.getElementById('empty-state');
+            const summaryBar = document.getElementById('bills-summary-bar');
+
+            summaryBar.style.display = currentTab === 'income' ? 'none' : 'flex';
+
+            const filtered = items.filter(item => {
+                if (currentTab === 'expense') return item.type === 'expense';
+                if (currentTab === 'income') return item.type === 'income';
+                return true;
+            });
+
+            list.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const isExpense = item.type === 'expense';
+                const li = document.createElement('li');
+                
+                if (isExpense) {
+                    li.onclick = () => togglePaid(item.id);
+                }
+
+                li.className = `flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-2xl border ${
+                    isExpense && item.paid 
+                        ? 'border-slate-100 dark:border-slate-800/40 opacity-60' 
+                        : 'border-slate-200/80 dark:border-slate-800 shadow-sm'
+                } ${isExpense ? 'cursor-pointer active:scale-[0.99]' : ''} transition-all`;
+
+                const leftIcon = isExpense
+                    ? `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                        item.paid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                      }">
+                        ${item.paid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                       </div>`
+                    : `<div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">
+                        +
+                       </div>`;
+
+                const amountFormatted = `${isExpense ? '-' : '+'} ${formatCurrency(item.amount)}`;
+                const amountColor = isExpense 
+                    ? (item.paid ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400') 
+                    : 'text-emerald-600 dark:text-emerald-400';
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        ${leftIcon}
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold truncate ${isExpense && item.paid ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
+                                ${escapeHTML(item.name)}
+                            </p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHTML(item.category)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 ml-2">
+                        <span class="text-sm font-extrabold whitespace-nowrap ${amountColor}">${amountFormatted}</span>
+                        <button type="button" onclick="deleteItem(${item.id}, event)" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition" aria-label="Supprimer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function toggleAddModal(show) {
+            const modal = document.getElementById('add-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('item-name').focus(), 100);
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function togglePrivacyModal(show) {
+            document.getElementById('privacy-modal').classList.toggle('hidden', !show);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
