@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.budgetflow_fawn_beta.twa",
+      "sha256_cert_fingerprints": [
+        "E0:A7:BD:9E:35:57:CA:FC:A0:96:69:D2:76:15:71:23:33:15:50:6D:2F:2E:4D:F4:1E:2B:D4:2E:8A:C1:F9:19"
+      ]
+    }
+  }
+]
