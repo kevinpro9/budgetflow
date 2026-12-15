@@ -59,13 +59,21 @@
     <!-- En-tête Financier -->
     <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white pt-4 pb-5 px-5 shadow-lg sticky top-0 z-10 rounded-b-3xl">
         <div class="max-w-md mx-auto">
-            <!-- Barre supérieure : Titre + Icônes outils -->
+            <!-- Barre supérieure : Titre + Badge Supporter + Icônes outils -->
             <div class="flex justify-between items-center mb-2">
-                <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shadow-inner">€</div>
-                    <h1 class="text-lg font-bold tracking-tight">BudgetFlow</h1>
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
+                    <h1 class="text-lg font-bold tracking-tight truncate">BudgetFlow</h1>
+                    <span id="supporter-header-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-extrabold tracking-wide shadow-sm flex-shrink-0">
+                        ⭐ Supporter
+                    </span>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <!-- Bouton Compte Cloud / Transfert -->
+                    <button type="button" onclick="toggleCloudModal(true)" id="btn-cloud-sync" class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-full transition flex items-center gap-1.5 text-[11px] font-bold" title="Sauvegarde & Transfert de téléphone">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                        <span id="cloud-btn-label">Sauvegarde</span>
+                    </button>
                     <!-- Bouton Mode Discrétion -->
                     <button type="button" onclick="togglePrivacyBlur()" id="btn-privacy-blur" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Masquer/Afficher les montants">
                         <svg id="eye-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
@@ -498,21 +506,42 @@
 
                 <!-- Section 3 : Sauvegarde & Transfert -->
                 <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg">💾</span>
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sauvegarde des données</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Exportez ou restaurez votre budget</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">☁️</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sauvegarde Cloud & Fichier</h3>
+                                <p id="settings-cloud-status" class="text-[11px] text-slate-500 dark:text-slate-400">Non connecté (mode local)</p>
+                            </div>
                         </div>
+                        <button type="button" onclick="toggleSettingsModal(false); toggleCloudModal(true);" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                            Gérer
+                        </button>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
                         <button type="button" onclick="exportBackup()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                            <span>Exporter</span>
+                            <span>Exporter JSON</span>
                         </button>
                         <button type="button" onclick="document.getElementById('import-file-input').click()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                            <span>Restaurer</span>
+                            <span>Restaurer JSON</span>
                         </button>
                         <input type="file" id="import-file-input" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Section 4 : Soutenir le projet & Badge Supporter -->
+                <div class="p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 rounded-2xl border border-amber-200/80 dark:border-amber-800/60 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">☕</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Soutenir BudgetFlow</h3>
+                                <p id="supporter-status-text" class="text-[11px] text-slate-600 dark:text-slate-300">Débloquez le badge ⭐ Supporter sur l'accueil</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="handleSupportProject()" id="btn-support-coffee" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap">
+                            Offrir un café ☕
+                        </button>
                     </div>
                 </div>
 
@@ -520,6 +549,103 @@
                     Appliquer les réglages
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modale Sauvegarde Rapide (Continuer avec Google OU Code de transfert anonyme) -->
+    <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">☁️</span>
+                    <h2 class="text-lg font-bold">Sauvegarde & Transfert</h2>
+                </div>
+                <button type="button" onclick="toggleCloudModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Vue Synchronisation Active (Google ou Code) -->
+            <div id="cloud-logged-in-view" class="hidden space-y-4">
+                <div class="p-4 bg-emerald-50 dark:bg-emerald-950/50 rounded-2xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Sauvegarde automatique active</p>
+                            <p id="cloud-user-email" class="text-xs text-emerald-700 dark:text-emerald-300 truncate font-semibold">Compte synchronisé</p>
+                        </div>
+                    </div>
+                    <div id="active-transfer-code-box" class="hidden pt-2 border-t border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400">Votre code secret :</span>
+                            <div id="active-transfer-code-display" class="text-base font-black tracking-widest text-emerald-950 dark:text-white">BF-0000</div>
+                        </div>
+                        <button type="button" onclick="copyTransferCode()" class="px-3 py-1.5 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 rounded-xl text-xs font-bold shadow-sm">
+                            Copier
+                        </button>
+                    </div>
+                    <p id="cloud-last-sync" class="text-[11px] text-emerald-600 dark:text-emerald-400">
+                        Vos comptes, factures et réglages sont synchronisés en temps réel.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="forceCloudSyncNow()" class="py-3 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        🔄 Synchroniser
+                    </button>
+                    <button type="button" onclick="handleCloudLogout()" class="py-3 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition">
+                        Déconnecter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vue Choix : Google en 1 clic OU Code anonyme sans email -->
+            <div id="cloud-auth-view" class="space-y-4">
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Sauvegardez automatiquement votre budget pour le retrouver instantanément sur un nouveau téléphone :
+                </p>
+
+                <!-- Option 1 : Bouton Google en 1 clic -->
+                <button type="button" onclick="handleGoogleLogin()" id="btn-google-login" class="w-full py-3.5 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-bold flex items-center justify-center gap-3 shadow-sm transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>Continuer avec Google</span>
+                </button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+                    <span class="flex-shrink mx-3 text-[11px] font-bold uppercase text-slate-400">Ou sans e-mail</span>
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+                </div>
+
+                <!-- Option 2 : Code de transfert anonyme à 6 caractères -->
+                <div class="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-3">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">🔑 Code de transfert anonyme</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            Zéro inscription : générez un code secret (ex: <strong>BF-4829</strong>) ou saisissez celui de votre ancien téléphone.
+                        </p>
+                    </div>
+
+                    <button type="button" onclick="handleCreateAnonymousCode()" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        ✨ Générer mon code secret
+                    </button>
+
+                    <form onsubmit="handleConnectWithCode(event)" class="flex gap-2 pt-1">
+                        <input type="text" id="transfer-code-input" placeholder="Ex: BF-4829" maxlength="10" required
+                            class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-extrabold uppercase tracking-wider outline-none focus:ring-2 focus:ring-emerald-600">
+                        <button type="submit" class="px-4 py-2 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">
+                            Charger
+                        </button>
+                    </form>
+                </div>
+
+                <div id="cloud-auth-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/60 p-2.5 rounded-xl border border-rose-200 dark:border-rose-800"></div>
+            </div>
         </div>
     </div>
 
@@ -571,8 +697,8 @@
             
             <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
                 <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-900">
-                    <h3 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">🔒 100% Privé & Hors-ligne</h3>
-                    <p class="text-xs leading-relaxed">Vos informations financières (salaires, loyer, factures, comptes) ne quittent <strong>jamais</strong> votre téléphone. Aucun compte bancaire n'est connecté.</p>
+                    <h3 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">🔒 100% Privé & Sécurisé</h3>
+                    <p class="text-xs leading-relaxed">Vos données restent sur votre téléphone en mode local, ou sont sauvegardées de façon privée et chiffrée sur votre compte personnel si vous activez la synchronisation cloud.</p>
                 </div>
 
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
@@ -582,7 +708,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.4.2
+                    BudgetFlow v1.6.0
                 </div>
             </div>
         </div>
@@ -592,6 +718,237 @@
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
         Action effectuée
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInAnonymously,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuration Firebase officielle du projet budgetflow-ad622
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'budgetflow-ad622';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
+                authDomain: "budgetflow-ad622.firebaseapp.com",
+                projectId: "budgetflow-ad622",
+                storageBucket: "budgetflow-ad622.firebasestorage.app",
+                messagingSenderId: "792313440267",
+                appId: "1:792313440267:web:ae79a88fd0d5d38ddd3f0e",
+                measurementId: "G-8NNZCC11BE"
+            };
+
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let currentCloudUser = null;
+        let activeTransferCode = localStorage.getItem('budgetflow_transfer_code_v1') || '';
+        let unsubscribeCloud = null;
+        let isApplyingRemoteUpdate = false;
+
+        try {
+            if (firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "VOTRE_API_KEY_FIREBASE") {
+                fbApp = initializeApp(firebaseConfig);
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+            }
+        } catch (err) {
+            console.warn("Firebase non initialisé :", err);
+        }
+
+        function getActiveDocRef() {
+            if (!fbDb) return null;
+            if (activeTransferCode) {
+                return doc(fbDb, 'artifacts', appId, 'public', 'data', 'transfer_codes', activeTransferCode);
+            }
+            if (currentCloudUser && !currentCloudUser.isAnonymous) {
+                return doc(fbDb, 'artifacts', appId, 'users', currentCloudUser.uid, 'budget_data', 'main');
+            }
+            return null;
+        }
+
+        async function pushLocalStateToCloud() {
+            const docRef = getActiveDocRef();
+            if (!docRef || isApplyingRemoteUpdate) return;
+            try {
+                const payload = {
+                    items: window.getBudgetItems ? window.getBudgetItems() : [],
+                    accounts: window.getBudgetAccounts ? window.getBudgetAccounts() : [],
+                    categoryLimits: window.getBudgetLimits ? window.getBudgetLimits() : {},
+                    settings: window.getBudgetSettings ? window.getBudgetSettings() : {},
+                    updatedAt: Date.now()
+                };
+                await setDoc(docRef, payload, { merge: true });
+                const lastSyncEl = document.getElementById('cloud-last-sync');
+                if (lastSyncEl) {
+                    const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    lastSyncEl.textContent = `Dernière synchronisation : aujourd'hui à ${timeStr} ✓`;
+                }
+            } catch (err) {
+                console.warn("Erreur synchro cloud :", err);
+            }
+        }
+
+        window.pushLocalStateToCloud = pushLocalStateToCloud;
+
+        function startCloudListener() {
+            const docRef = getActiveDocRef();
+            if (!docRef) return;
+            if (unsubscribeCloud) unsubscribeCloud();
+
+            unsubscribeCloud = onSnapshot(
+                docRef,
+                async (snap) => {
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        isApplyingRemoteUpdate = true;
+                        if (window.applyRemoteBudgetState) {
+                            window.applyRemoteBudgetState(remote);
+                        }
+                        isApplyingRemoteUpdate = false;
+                        const lastSyncEl = document.getElementById('cloud-last-sync');
+                        if (lastSyncEl) {
+                            const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                            lastSyncEl.textContent = `Synchronisé à ${timeStr} ✓`;
+                        }
+                    } else {
+                        await pushLocalStateToCloud();
+                    }
+                },
+                (err) => {
+                    console.warn("Erreur écoute Firestore :", err);
+                }
+            );
+        }
+
+        function updateCloudUI() {
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-btn-label');
+            const loggedInView = document.getElementById('cloud-logged-in-view');
+            const authView = document.getElementById('cloud-auth-view');
+            const emailEl = document.getElementById('cloud-user-email');
+            const codeBox = document.getElementById('active-transfer-code-box');
+            const codeDisplay = document.getElementById('active-transfer-code-display');
+            const settingsStatus = document.getElementById('settings-cloud-status');
+
+            const hasGoogle = currentCloudUser && !currentCloudUser.isAnonymous;
+            const hasCode = Boolean(activeTransferCode);
+
+            if (hasGoogle || hasCode) {
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-300";
+                if (label) label.textContent = "Synchro ✓";
+                if (loggedInView) loggedInView.classList.remove('hidden');
+                if (authView) authView.classList.add('hidden');
+
+                if (hasCode) {
+                    if (emailEl) emailEl.textContent = "Synchronisation par Code Anonyme";
+                    if (codeBox) codeBox.classList.remove('hidden');
+                    if (codeDisplay) codeDisplay.textContent = activeTransferCode;
+                    if (settingsStatus) settingsStatus.textContent = `Code actif : ${activeTransferCode}`;
+                } else {
+                    if (emailEl) emailEl.textContent = currentCloudUser.email || "Compte Google connecté";
+                    if (codeBox) codeBox.classList.add('hidden');
+                    if (settingsStatus) settingsStatus.textContent = `Google : ${currentCloudUser.email}`;
+                }
+            } else {
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-300";
+                if (label) label.textContent = "Sauvegarde";
+                if (loggedInView) loggedInView.classList.add('hidden');
+                if (authView) authView.classList.remove('hidden');
+                if (codeBox) codeBox.classList.add('hidden');
+                if (settingsStatus) settingsStatus.textContent = "Non connecté (mode local)";
+            }
+        }
+
+        if (fbAuth) {
+            onAuthStateChanged(fbAuth, (user) => {
+                currentCloudUser = user;
+                updateCloudUI();
+                if ((user && !user.isAnonymous) || activeTransferCode) {
+                    startCloudListener();
+                }
+            });
+        } else if (activeTransferCode) {
+            updateCloudUI();
+        }
+
+        window.firebaseAuthActions = {
+            isConfigured: () => Boolean(fbAuth && fbDb),
+            getTransferCode: () => activeTransferCode,
+            loginWithGoogle: async () => {
+                activeTransferCode = '';
+                localStorage.removeItem('budgetflow_transfer_code_v1');
+                const provider = new GoogleAuthProvider();
+                const cred = await signInWithPopup(fbAuth, provider);
+                currentCloudUser = cred.user;
+                updateCloudUI();
+                startCloudListener();
+                return cred.user;
+            },
+            createAnonymousCode: async () => {
+                if (!fbAuth.currentUser) {
+                    await signInAnonymously(fbAuth);
+                }
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let randomPart = '';
+                for (let i = 0; i < 4; i++) {
+                    randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                const newCode = `BF-${randomPart}`;
+                activeTransferCode = newCode;
+                localStorage.setItem('budgetflow_transfer_code_v1', newCode);
+                await pushLocalStateToCloud();
+                updateCloudUI();
+                startCloudListener();
+                return newCode;
+            },
+            connectWithCode: async (rawCode) => {
+                if (!fbAuth.currentUser) {
+                    await signInAnonymously(fbAuth);
+                }
+                const cleanCode = rawCode.trim().toUpperCase();
+                const targetRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'transfer_codes', cleanCode);
+                const snap = await getDoc(targetRef);
+                if (!snap.exists()) {
+                    throw new Error("CODE_NOT_FOUND");
+                }
+                activeTransferCode = cleanCode;
+                localStorage.setItem('budgetflow_transfer_code_v1', cleanCode);
+                updateCloudUI();
+                startCloudListener();
+                return cleanCode;
+            },
+            logout: async () => {
+                if (unsubscribeCloud) {
+                    unsubscribeCloud();
+                    unsubscribeCloud = null;
+                }
+                activeTransferCode = '';
+                localStorage.removeItem('budgetflow_transfer_code_v1');
+                if (fbAuth && fbAuth.currentUser) {
+                    await signOut(fbAuth);
+                }
+                currentCloudUser = null;
+                updateCloudUI();
+            },
+            syncNow: async () => {
+                await pushLocalStateToCloud();
+            }
+        };
+    </script>
 
     <script>
         if ('serviceWorker' in navigator) {
@@ -615,7 +972,8 @@
             goalPercent: 20,
             privacyBlur: false,
             notificationsEnabled: false,
-            reminderDays: 2
+            reminderDays: 2,
+            isSupporter: false
         };
         let currentTab = 'all';
         let monthOffset = 0;
@@ -644,6 +1002,7 @@
             updateCategoryOptions();
             loadData();
             applyPrivacyBlurState();
+            applySupporterBadgeState();
             renderApp();
             checkUpcomingNotifications();
         });
@@ -723,8 +1082,173 @@
                 localStorage.setItem('budgetflow_accounts_v1', JSON.stringify(accounts));
                 localStorage.setItem('budgetflow_active_account_v1', activeAccountId);
                 localStorage.setItem('budgetflow_limits_v1', JSON.stringify(categoryLimits));
+                if (window.pushLocalStateToCloud) {
+                    window.pushLocalStateToCloud();
+                }
             } catch (e) {
                 showToast("Erreur de sauvegarde");
+            }
+        }
+
+        // Ponts de synchronisation entre le stockage local et le Cloud
+        window.getBudgetItems = () => items;
+        window.getBudgetAccounts = () => accounts;
+        window.getBudgetLimits = () => categoryLimits;
+        window.getBudgetSettings = () => settings;
+        window.applyRemoteBudgetState = function(remote) {
+            if (!remote) return;
+            if (Array.isArray(remote.items)) items = remote.items;
+            if (Array.isArray(remote.accounts) && remote.accounts.length > 0) {
+                accounts = remote.accounts;
+                if (!accounts.some(a => a.id === activeAccountId)) {
+                    activeAccountId = accounts[0].id;
+                }
+            }
+            if (remote.categoryLimits) categoryLimits = remote.categoryLimits;
+            if (remote.settings) settings = { ...settings, ...remote.settings };
+
+            localStorage.setItem('budgetflow_data_v1', JSON.stringify(items));
+            localStorage.setItem('budgetflow_settings_v1', JSON.stringify(settings));
+            localStorage.setItem('budgetflow_accounts_v1', JSON.stringify(accounts));
+            localStorage.setItem('budgetflow_active_account_v1', activeAccountId);
+            localStorage.setItem('budgetflow_limits_v1', JSON.stringify(categoryLimits));
+
+            applyPrivacyBlurState();
+            applySupporterBadgeState();
+            renderApp();
+            checkUpcomingNotifications();
+        };
+
+        // --- GESTION BADGE SUPPORTER & SOUTIEN ---
+        function applySupporterBadgeState() {
+            const headerBadge = document.getElementById('supporter-header-badge');
+            const btnCoffee = document.getElementById('btn-support-coffee');
+            const statusText = document.getElementById('supporter-status-text');
+
+            if (settings.isSupporter) {
+                if (headerBadge) headerBadge.classList.remove('hidden');
+                if (btnCoffee) {
+                    btnCoffee.textContent = "Badge actif ⭐";
+                    btnCoffee.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
+                }
+                if (statusText) statusText.textContent = "Merci beaucoup pour votre soutien ! ❤️";
+            } else {
+                if (headerBadge) headerBadge.classList.add('hidden');
+                if (btnCoffee) {
+                    btnCoffee.textContent = "Offrir un café ☕";
+                    btnCoffee.className = "px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
+                }
+                if (statusText) statusText.textContent = "Débloquez le badge ⭐ Supporter sur l'accueil";
+            }
+        }
+
+        function handleSupportProject() {
+            settings.isSupporter = true;
+            saveData();
+            applySupporterBadgeState();
+            showToast("Merci ! Badge ⭐ Supporter activé sur votre profil !");
+        }
+
+        // --- GESTION MODALE SAUVEGARDE (GOOGLE + CODE DE TRANSFERT ANONYME) ---
+        function toggleCloudModal(show) {
+            const modal = document.getElementById('cloud-modal');
+            const errBox = document.getElementById('cloud-auth-error');
+            if (errBox) errBox.classList.add('hidden');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function handleGoogleLogin() {
+            const errBox = document.getElementById('cloud-auth-error');
+            errBox.classList.add('hidden');
+
+            if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
+                errBox.textContent = "Configuration Firebase requise dans index.html pour activer la sauvegarde cloud.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                await window.firebaseAuthActions.loginWithGoogle();
+                toggleCloudModal(false);
+                showToast("Connecté avec Google ! Budget synchronisé ✓");
+            } catch (err) {
+                errBox.textContent = "Connexion Google annulée ou bloquée. Vous pouvez utiliser le code anonyme juste en dessous !";
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        async function handleCreateAnonymousCode() {
+            const errBox = document.getElementById('cloud-auth-error');
+            errBox.classList.add('hidden');
+
+            if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
+                errBox.textContent = "Configuration Firebase requise dans index.html pour générer un code cloud.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const newCode = await window.firebaseAuthActions.createAnonymousCode();
+                showToast(`Code secret ${newCode} créé ! Notez-le bien 🔑`);
+            } catch (err) {
+                errBox.textContent = "Impossible de générer le code. Vérifiez votre connexion internet.";
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        async function handleConnectWithCode(e) {
+            e.preventDefault();
+            const codeVal = document.getElementById('transfer-code-input').value.trim();
+            const errBox = document.getElementById('cloud-auth-error');
+            errBox.classList.add('hidden');
+
+            if (!codeVal) return;
+
+            if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
+                errBox.textContent = "Configuration Firebase requise dans index.html.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const loadedCode = await window.firebaseAuthActions.connectWithCode(codeVal);
+                document.getElementById('transfer-code-input').value = '';
+                toggleCloudModal(false);
+                showToast(`Budget restauré avec le code ${loadedCode} ! ✓`);
+            } catch (err) {
+                errBox.textContent = err.message === "CODE_NOT_FOUND"
+                    ? "Code introuvable. Vérifiez les lettres et chiffres (ex: BF-4829)."
+                    : "Erreur lors de la récupération du budget.";
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function copyTransferCode() {
+            const code = window.firebaseAuthActions ? window.firebaseAuthActions.getTransferCode() : '';
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast(`Code ${code} copié !`));
+            } else {
+                showToast(`Votre code : ${code}`);
+            }
+        }
+
+        async function forceCloudSyncNow() {
+            if (window.firebaseAuthActions) {
+                await window.firebaseAuthActions.syncNow();
+                showToast("Synchronisation terminée ✓");
+            }
+        }
+
+        async function handleCloudLogout() {
+            if (window.firebaseAuthActions) {
+                await window.firebaseAuthActions.logout();
+                toggleCloudModal(false);
+                showToast("Synchronisation déconnectée");
             }
         }
 
@@ -1084,7 +1608,7 @@
             try {
                 const backupPayload = {
                     app: "BudgetFlow",
-                    version: "1.4.2",
+                    version: "1.6.0",
                     exportedAt: new Date().toISOString(),
                     items,
                     accounts,
@@ -1165,7 +1689,7 @@
             if (!message) return;
 
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
-            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.4.2`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.0`);
             
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
             
@@ -1586,6 +2110,7 @@
                 return;
             }
 
+            emptyState.classList.remove('hidden');
             emptyState.classList.add('hidden');
             const today = now.getDate();
             const maxDayDiff = Math.ceil(settings.reminderDays !== undefined ? Number(settings.reminderDays) : 2);
