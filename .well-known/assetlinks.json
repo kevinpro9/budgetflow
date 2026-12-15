@@ -1,11 +1,15 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "app.vercel.budgetflow_fawn_beta.twa",
       "sha256_cert_fingerprints": [
-        "E0:A7:BD:9E:35:57:CA:FC:A0:96:69:D2:76:15:71:23:33:15:50:6D:2F:2E:4D:F4:1E:2B:D4:2E:8A:C1:F9:19"
+        "E0:A7:BD:9E:35:57:CA:FC:A0:96:69:D2:76:15:71:23:33:15:50:6D:2F:2E:4D:F4:1E:2B:D4:2E:8A:C1:F9:19",
+        "D8:AA:54:D7:5A:B4:CB:64:E1:04:AC:D4:23:77:E0:62:1A:31:97:09:09:48:20:33:35:59:CF:1D:BB:6C:2D:F1",
+        "2D:DB:6D:BB:E0:37:21:51:88:88:62:95:F6:CA:40:E9:8D:27:FF:7A:1E:A7:CD:90:66:96:CB:11:F4:47:17:5F"
       ]
     }
   }
