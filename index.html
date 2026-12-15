@@ -4,21 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#059669">
-    <meta name="description" content="BudgetFlow - Gérez vos salaires, vos factures mensuelles et maîtrisez votre reste à vivre.">
+    <meta name="description" content="BudgetFlow - Gérez vos salaires, vos factures récurrentes, vos paiements en plusieurs fois et votre reste à vivre.">
     
-    <!-- Lien vers le Manifeste PWA officiel pour Google Play -->
+    <!-- Lien vers le Manifeste PWA officiel -->
     <link rel="manifest" href="/manifest.json">
     
-    <!-- Balises pour l'intégration Android / Google Play (TWA / PWA) -->
+    <!-- Balises Android / Google Play -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="BudgetFlow">
     
     <title>BudgetFlow - Budget & Factures</title>
     
-    <!-- Icône PNG officielle -->
-    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2830/2830284.png">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2830/2830284.png">
+    <!-- Icône SVG intégrée instantanée (plus de chargement lent Flaticon) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Crect x='106' y='136' width='300' height='240' rx='44' fill='%23ffffff'/%3E%3Cpath d='M106 180a44 44 0 0 1 44-44h212a44 44 0 0 1 44 44v30H106v-30z' fill='%23d1fae5'/%3E%3Ctext x='256' y='315' font-family='system-ui,sans-serif' font-weight='900' font-size='145' fill='%23059669' text-anchor='middle'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -45,7 +44,6 @@
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
-        /* Mode Discrétion */
         body.privacy-active .sensitive-amount {
             filter: blur(7px);
             opacity: 0.75;
@@ -59,14 +57,13 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
     <!-- En-tête Financier -->
-    <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white pt-5 pb-6 px-5 shadow-lg sticky top-0 z-10 rounded-b-3xl">
+    <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white pt-4 pb-5 px-5 shadow-lg sticky top-0 z-10 rounded-b-3xl">
         <div class="max-w-md mx-auto">
-            <div class="flex justify-between items-center mb-3">
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
-                        <span>BudgetFlow</span>
-                        <span id="current-month-badge" class="text-[11px] font-medium bg-white/20 px-2.5 py-0.5 rounded-full capitalize">Mois</span>
-                    </h1>
+            <!-- Barre supérieure : Titre + Icônes outils -->
+            <div class="flex justify-between items-center mb-2.5">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shadow-inner">€</div>
+                    <h1 class="text-lg font-bold tracking-tight">BudgetFlow</h1>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <!-- Bouton Mode Discrétion -->
@@ -74,13 +71,9 @@
                         <svg id="eye-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         <svg id="eye-closed-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
                     </button>
-                    <!-- Bouton Réglages (Taux horaire, Objectif & Sauvegarde) -->
-                    <button type="button" onclick="toggleSettingsModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Outils, Objectif & Sauvegarde">
+                    <!-- Bouton Réglages -->
+                    <button type="button" onclick="toggleSettingsModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Outils, Notifications & Sauvegarde">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    </button>
-                    <!-- Bouton Nouveau mois -->
-                    <button type="button" onclick="resetMonthlyCheckboxes()" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Nouveau mois (Décocher les factures)">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                     <!-- Bouton Infos / Confidentialité -->
                     <button type="button" onclick="togglePrivacyModal(true)" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" aria-label="Confidentialité">
@@ -89,37 +82,53 @@
                 </div>
             </div>
 
+            <!-- Sélecteur de Mois Interactif (< Décembre 2026 >) -->
+            <div class="flex items-center justify-between bg-black/20 backdrop-blur-sm rounded-2xl px-2 py-1.5 mb-3 border border-white/10">
+                <button type="button" onclick="changeMonth(-1)" class="p-1.5 hover:bg-white/15 rounded-xl transition active:scale-90" aria-label="Mois précédent">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="current-month-badge" class="text-sm font-bold capitalize tracking-wide">Mois Année</span>
+                    <button type="button" id="btn-today-month" onclick="resetToCurrentMonth()" class="hidden text-[10px] font-bold bg-white text-emerald-800 px-2 py-0.5 rounded-full shadow-sm">
+                        Aujourd'hui
+                    </button>
+                </div>
+                <button type="button" onclick="changeMonth(1)" class="p-1.5 hover:bg-white/15 rounded-xl transition active:scale-90" aria-label="Mois suivant">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+
             <!-- Reste à vivre + Budget Quotidien -->
-            <div class="text-center my-2">
-                <p class="text-emerald-100 text-xs uppercase tracking-wider font-medium">Reste à vivre mensuel</p>
-                <div id="balance-display" class="sensitive-amount text-4xl font-extrabold tracking-tight mt-0.5">0,00 €</div>
+            <div class="text-center my-1.5">
+                <p class="text-emerald-100 text-[11px] uppercase tracking-wider font-medium">Reste à vivre prévisionnel</p>
+                <div id="balance-display" class="sensitive-amount text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">0,00 €</div>
                 
                 <!-- Badge Budget Quotidien Autorisé -->
                 <div class="mt-2 inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-emerald-50 border border-white/10">
                     <span>💰 Budget jour :</span>
                     <span id="daily-budget-display" class="sensitive-amount font-bold text-white">0,00 € / jour</span>
-                    <span id="days-left-badge" class="text-[10px] text-emerald-200">(0 j restants)</span>
+                    <span id="days-left-badge" class="text-[10px] text-emerald-200">(30 j)</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 mt-4">
-                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+            <div class="grid grid-cols-2 gap-3 mt-3.5">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/10">
                     <div class="flex items-center gap-1.5 text-emerald-200 text-xs font-medium">
                         <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
                         <span>Revenus (Entrées)</span>
                     </div>
-                    <div id="total-income" class="sensitive-amount text-lg font-bold mt-0.5">+ 0,00 €</div>
+                    <div id="total-income" class="sensitive-amount text-base sm:text-lg font-bold mt-0.5">+ 0,00 €</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/10">
                     <div class="flex items-center gap-1.5 text-rose-200 text-xs font-medium">
                         <span class="w-2 h-2 rounded-full bg-rose-400"></span>
                         <span>Factures (Sorties)</span>
                     </div>
-                    <div id="total-expenses" class="sensitive-amount text-lg font-bold mt-0.5">- 0,00 €</div>
+                    <div id="total-expenses" class="sensitive-amount text-base sm:text-lg font-bold mt-0.5">- 0,00 €</div>
                 </div>
             </div>
 
-            <div class="mt-3.5">
+            <div class="mt-3">
                 <div class="flex justify-between text-[11px] text-emerald-100 mb-1">
                     <span>Part des revenus absorbée par les factures</span>
                     <span id="ratio-text" class="font-semibold">0%</span>
@@ -134,6 +143,17 @@
     <!-- Contenu Principal -->
     <main class="flex-1 max-w-md mx-auto w-full px-5 pt-4 pb-28 space-y-4">
         
+        <!-- Bannière d'alerte Prélèvements imminents -->
+        <section id="upcoming-alert-banner" class="hidden bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 rounded-2xl p-3 shadow-sm animate-slide-up">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg">🔔</span>
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-xs font-bold text-rose-800 dark:text-rose-200">Prélèvement(s) imminent(s)</h3>
+                    <p id="upcoming-alert-text" class="text-[11px] text-rose-700 dark:text-rose-300 truncate"></p>
+                </div>
+            </div>
+        </section>
+
         <!-- Carte Conseil Budget & Coût Temps de Travail -->
         <section id="advice-card" class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 rounded-2xl p-3.5 shadow-sm">
             <div class="flex items-start gap-3">
@@ -173,17 +193,36 @@
             </div>
         </section>
 
-        <!-- Onglets de filtrage -->
-        <nav class="flex gap-1.5 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-2xl">
-            <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">Tout</button>
-            <button type="button" onclick="setTab('expense')" id="tab-expense" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Factures (<span id="count-expense">0</span>)</button>
-            <button type="button" onclick="setTab('upcoming')" id="tab-upcoming" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">À venir (<span id="count-upcoming">0</span>)</button>
-            <button type="button" onclick="setTab('income')" id="tab-income" class="tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition">Revenus (<span id="count-income">0</span>)</button>
+        <!-- Onglets de filtrage (avec Paiements 3x/4x et Calendrier) -->
+        <nav class="flex gap-1 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-2xl overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition">Tout</button>
+            <button type="button" onclick="setTab('expense')" id="tab-expense" class="tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition">Factures (<span id="count-expense">0</span>)</button>
+            <button type="button" onclick="setTab('installments')" id="tab-installments" class="tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition">En 3x/4x (<span id="count-installments">0</span>)</button>
+            <button type="button" onclick="setTab('calendar')" id="tab-calendar" class="tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition">📅 Calendrier</button>
+            <button type="button" onclick="setTab('income')" id="tab-income" class="tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition">Revenus (<span id="count-income">0</span>)</button>
         </nav>
+
+        <!-- Vue Mini-Calendrier des Échéances -->
+        <section id="calendar-view" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Échéancier du mois</h3>
+                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Facture</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Revenu</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 pb-1">
+                <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+            <div id="calendar-day-details" class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                Appuyez sur un jour coloré pour voir les prélèvements prévus.
+            </div>
+        </section>
 
         <!-- Barre d'état des prélèvements -->
         <div id="bills-summary-bar" class="flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 px-1">
-            <span>Cochez une facture payée</span>
+            <span>Cochez une facture payée ce mois-ci</span>
             <span id="paid-bills-status" class="sensitive-amount font-semibold text-emerald-600 dark:text-emerald-400">0/0 payées</span>
         </div>
 
@@ -191,16 +230,16 @@
         <ul id="items-list" class="space-y-2.5"></ul>
 
         <!-- État vide -->
-        <div id="empty-state" class="hidden text-center py-10">
+        <div id="empty-state" class="hidden text-center py-8">
             <div class="w-14 h-14 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Aucun élément dans cette vue</p>
-            <p class="text-xs text-slate-400 mt-1">Appuyez sur le bouton + Ajouter en bas pour commencer.</p>
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Aucune opération sur ce mois</p>
+            <p class="text-xs text-slate-400 mt-1">Appuyez sur + Ajouter en bas pour planifier ce mois.</p>
         </div>
 
         <!-- Bouton discret de suggestion d'amélioration tout en bas -->
-        <div class="pt-4 pb-2 flex justify-center">
+        <div class="pt-3 pb-2 flex justify-center">
             <button type="button" onclick="toggleFeedbackModal(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-900/80 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
                 <span>💡</span>
                 <span>Une idée pour améliorer BudgetFlow ?</span>
@@ -217,27 +256,30 @@
         </button>
     </div>
 
-    <!-- Modale d'ajout -->
+    <!-- Modale d'ajout (avec Récurrence et Paiement en plusieurs fois) -->
     <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden flex items-end sm:items-center justify-center">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
-            <div class="flex justify-between items-center mb-5">
-                <h2 class="text-lg font-bold">Ajouter au budget mensuel</h2>
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-lg font-bold">Ajouter une opération</h2>
+                    <p id="modal-target-month-label" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold capitalize">À partir de Décembre 2026</p>
+                </div>
                 <button type="button" onclick="toggleAddModal(false)" class="text-slate-400 hover:text-slate-600 p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             
-            <form id="budget-form" onsubmit="handleAddItem(event)" class="space-y-4">
+            <form id="budget-form" onsubmit="handleAddItem(event)" class="space-y-3.5">
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="expense" checked onchange="updateCategoryOptions()" class="peer sr-only">
-                        <div class="text-center py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 dark:peer-checked:bg-rose-950/60 dark:peer-checked:text-rose-300 text-sm font-bold transition">
-                            💸 Facture / Sortie
+                        <div class="text-center py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 dark:peer-checked:bg-rose-950/60 dark:peer-checked:text-rose-300 text-sm font-bold transition">
+                            💸 Facture / Dépense
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="income" onchange="updateCategoryOptions()" class="peer sr-only">
-                        <div class="text-center py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 dark:peer-checked:bg-emerald-950/60 dark:peer-checked:text-emerald-300 text-sm font-bold transition">
+                        <div class="text-center py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 dark:peer-checked:bg-emerald-950/60 dark:peer-checked:text-emerald-300 text-sm font-bold transition">
                             💰 Salaire / Entrée
                         </div>
                     </label>
@@ -245,26 +287,46 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Libellé</label>
-                    <input type="text" id="item-name" placeholder="Ex: Loyer, Électricité, Salaire..." required
-                        class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-base outline-none">
+                    <input type="text" id="item-name" placeholder="Ex: Loyer, Courses, Téléphone 3x..." required
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Montant (€)</label>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Mensualité (€)</label>
                         <input type="number" id="item-amount" step="0.01" min="0.01" placeholder="0.00" required
-                            class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-base font-bold outline-none">
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm font-bold outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Jour du mois (1-31)</label>
-                        <input type="number" id="item-day" min="1" max="31" placeholder="Ex: 5 (Optionnel)"
-                            class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none">
+                        <input type="number" id="item-day" min="1" max="31" placeholder="Ex: 5"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none">
+                    </div>
+                </div>
+
+                <!-- Choix de la fréquence / durée (Récurrent, Ponctuel, Paiement en 3x/4x...) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Fréquence & Durée</label>
+                    <select id="item-recurrence" onchange="toggleInstallmentsInput()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm font-medium outline-none">
+                        <option value="recurring">🔄 Récurrent tous les mois (Loyer, Salaire...)</option>
+                        <option value="once">1️⃣ Ce mois uniquement (Ponctuel)</option>
+                        <option value="installments">💳 Paiement en plusieurs fois (ex: 3x, 4x...)</option>
+                    </select>
+                </div>
+
+                <!-- Nombre de mensualités si "Paiement en plusieurs fois" -->
+                <div id="installments-box" class="hidden bg-indigo-50 dark:bg-indigo-950/40 p-3 rounded-xl border border-indigo-200 dark:border-indigo-800/60">
+                    <label class="block text-xs font-bold text-indigo-900 dark:text-indigo-200 mb-1">Nombre de mensualités (mois)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="item-installments-count" min="2" max="60" value="3"
+                            class="w-24 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-sm font-bold text-center outline-none">
+                        <span class="text-xs text-indigo-700 dark:text-indigo-300">mois (retiré automatiquement ensuite)</span>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Catégorie</label>
-                    <select id="item-category" class="w-full px-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none"></select>
+                    <select id="item-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none"></select>
                 </div>
 
                 <button type="submit" class="w-full py-3.5 mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
@@ -274,7 +336,7 @@
         </div>
     </div>
 
-    <!-- Modale Réglages (Taux horaire, Objectif & Sauvegarde) -->
+    <!-- Modale Réglages (Notifications, Taux horaire, Objectif & Sauvegarde) -->
     <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-4">
@@ -284,9 +346,25 @@
                 </button>
             </div>
 
-            <form onsubmit="saveUserSettings(event)" class="space-y-5">
+            <form onsubmit="saveUserSettings(event)" class="space-y-4">
+                <!-- Section 0 : Alertes & Notifications avant prélèvement -->
+                <div class="p-4 bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl border border-rose-200/70 dark:border-rose-800/50 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🔔</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Rappels de prélèvement</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Alerte 2 jours avant chaque facture</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="requestNotificationPermission()" id="btn-enable-notif" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                            Activer
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Section 1 : Coût en heures de travail -->
-                <div class="p-4 bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl border border-amber-200/70 dark:border-amber-800/50 space-y-3">
+                <div class="p-4 bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl border border-amber-200/70 dark:border-amber-800/50 space-y-2.5">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">⏳</span>
                         <div>
@@ -296,14 +374,13 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Votre taux horaire net (€ / heure)</label>
-                        <input type="number" id="setting-hourly-rate" step="0.01" min="0" placeholder="Ex: 12.50 (ou laisser vide)"
+                        <input type="number" id="setting-hourly-rate" step="0.01" min="0" placeholder="Ex: 12.50"
                             class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-emerald-600 text-sm font-bold outline-none">
-                        <p class="text-[10px] text-slate-400 mt-1">Astuce : Pour 35h/semaine, divisez votre salaire net par 151,67.</p>
                     </div>
                 </div>
 
                 <!-- Section 2 : Simulateur d'Objectif / Projet -->
-                <div class="p-4 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200/70 dark:border-indigo-800/50 space-y-3">
+                <div class="p-4 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200/70 dark:border-indigo-800/50 space-y-2.5">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">🎯</span>
                         <div>
@@ -314,18 +391,18 @@
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nom du projet</label>
-                            <input type="text" id="setting-goal-name" placeholder="Ex: Vacances, Voiture..."
-                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-600 text-sm outline-none">
+                            <input type="text" id="setting-goal-name" placeholder="Ex: Vacances..."
+                                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Montant cible (€)</label>
                             <input type="number" id="setting-goal-amount" step="1" min="0" placeholder="Ex: 800"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-600 text-sm font-bold outline-none">
+                                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Part de votre reste à vivre épargnée chaque mois</label>
-                        <select id="setting-goal-percent" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-600 text-sm outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Part du reste à vivre épargnée chaque mois</label>
+                        <select id="setting-goal-percent" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                             <option value="10">10 % du reste à vivre (Prudent)</option>
                             <option value="20" selected>20 % du reste à vivre (Recommandé)</option>
                             <option value="30">30 % du reste à vivre (Dynamique)</option>
@@ -340,16 +417,14 @@
                         <span class="text-lg">💾</span>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sauvegarde des données</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Exportez ou restaurez votre budget en cas de changement de téléphone</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Exportez ou restaurez votre budget</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
-                        <button type="button" onclick="exportBackup()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <button type="button" onclick="exportBackup()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                             <span>Exporter</span>
                         </button>
-                        <button type="button" onclick="document.getElementById('import-file-input').click()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <button type="button" onclick="document.getElementById('import-file-input').click()" class="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                             <span>Restaurer</span>
                         </button>
                         <input type="file" id="import-file-input" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
@@ -392,12 +467,8 @@
                         class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none resize-none"></textarea>
                 </div>
 
-                <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Votre application de messagerie s'ouvrira avec votre suggestion prête à être envoyée directement au créateur de BudgetFlow.
-                </p>
-
-                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                    <span>Envoyer ma suggestion</span>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
+                    Envoyer ma suggestion
                 </button>
             </form>
         </div>
@@ -416,17 +487,7 @@
             <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
                 <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-900">
                     <h3 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">🔒 100% Privé & Hors-ligne</h3>
-                    <p class="text-xs leading-relaxed">Vos informations financières (salaires, loyer, factures) ne quittent <strong>jamais</strong> votre téléphone. Aucun compte bancaire n'est connecté et aucune donnée n'est envoyée sur Internet.</p>
-                </div>
-
-                <div>
-                    <h4 class="font-semibold text-slate-900 dark:text-white mb-1">Stockage Local Uniquement</h4>
-                    <p class="text-xs">Toutes vos saisies sont conservées exclusivement dans la mémoire sécurisée de votre appareil. Vous gardez le contrôle total sur vos chiffres.</p>
-                </div>
-
-                <div>
-                    <h4 class="font-semibold text-slate-900 dark:text-white mb-1">Avertissement</h4>
-                    <p class="text-xs">Les conseils et simulations sont fournis à titre indicatif pour vous aider à organiser votre budget personnel et ne constituent pas un conseil financier professionnel.</p>
+                    <p class="text-xs leading-relaxed">Vos informations financières (salaires, loyer, factures) ne quittent <strong>jamais</strong> votre téléphone. Aucun compte bancaire n'est connecté.</p>
                 </div>
 
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
@@ -436,7 +497,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.2.0
+                    BudgetFlow v1.3.0
                 </div>
             </div>
         </div>
@@ -461,13 +522,18 @@
             goalName: '',
             goalAmount: 0,
             goalPercent: 20,
-            privacyBlur: false
+            privacyBlur: false,
+            notificationsEnabled: false
         };
         let currentTab = 'all';
+
+        // Gestion du mois affiché (0 = mois actuel, +1 = mois suivant, -1 = mois précédent)
+        let monthOffset = 0;
 
         const CATEGORIES = {
             expense: [
                 { id: 'housing', label: '🏠 Loyer / Prêt' },
+                { id: 'groceries', label: '🛒 Courses / Alimentation' },
                 { id: 'energy', label: '⚡ Électricité / Eau / Gaz' },
                 { id: 'telecom', label: '📱 Internet / Mobile' },
                 { id: 'insurance', label: '🛡️ Assurances' },
@@ -484,22 +550,51 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            setMonthBadge();
             updateCategoryOptions();
             loadData();
             applyPrivacyBlurState();
             renderApp();
+            checkUpcomingNotifications();
         });
 
-        function setMonthBadge() {
-            const month = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-            document.getElementById('current-month-badge').textContent = month;
+        function getSelectedDate() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+        }
+
+        function getSelectedMonthKey() {
+            const d = getSelectedDate();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            return `${d.getFullYear()}-${m}`;
+        }
+
+        function getMonthIndexFromKey(key) {
+            const [y, m] = key.split('-').map(Number);
+            return y * 12 + (m - 1);
+        }
+
+        function changeMonth(delta) {
+            monthOffset += delta;
+            renderApp();
+        }
+
+        function resetToCurrentMonth() {
+            monthOffset = 0;
+            renderApp();
         }
 
         function loadData() {
             try {
                 const savedItems = localStorage.getItem('budgetflow_data_v1');
                 items = savedItems ? JSON.parse(savedItems) : [];
+
+                const nowKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+                items = items.map(item => {
+                    if (!item.startMonth) item.startMonth = nowKey;
+                    if (!item.recurrence) item.recurrence = 'recurring';
+                    if (!item.paidMonths) item.paidMonths = item.paid ? [nowKey] : [];
+                    return item;
+                });
 
                 const savedSettings = localStorage.getItem('budgetflow_settings_v1');
                 if (savedSettings) {
@@ -519,7 +614,86 @@
             }
         }
 
-        // Mode Discrétion (Floutage des montants)
+        function isItemActiveInMonth(item, targetMonthKey) {
+            const startIdx = getMonthIndexFromKey(item.startMonth);
+            const targetIdx = getMonthIndexFromKey(targetMonthKey);
+            const diff = targetIdx - startIdx;
+
+            if (diff < 0) return false;
+
+            if (item.recurrence === 'once') {
+                return diff === 0;
+            }
+            if (item.recurrence === 'installments') {
+                const total = item.installmentsCount || 3;
+                return diff >= 0 && diff < total;
+            }
+            return true;
+        }
+
+        function getInstallmentProgress(item, targetMonthKey) {
+            if (item.recurrence !== 'installments') return null;
+            const startIdx = getMonthIndexFromKey(item.startMonth);
+            const targetIdx = getMonthIndexFromKey(targetMonthKey);
+            const currentNum = (targetIdx - startIdx) + 1;
+            const total = item.installmentsCount || 3;
+            return { current: currentNum, total };
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast("Les notifications ne sont pas supportées sur cet appareil");
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    settings.notificationsEnabled = true;
+                    saveData();
+                    document.getElementById('btn-enable-notif').textContent = "Activé ✓";
+                    showToast("Rappels de prélèvement activés !");
+                    checkUpcomingNotifications(true);
+                } else {
+                    showToast("Permission refusée dans les réglages");
+                }
+            });
+        }
+
+        function checkUpcomingNotifications(forceTest = false) {
+            const now = new Date();
+            const today = now.getDate();
+            const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            const soonBills = items.filter(item => {
+                if (item.type !== 'expense' || !item.day) return false;
+                if (!isItemActiveInMonth(item, currentKey)) return false;
+                if ((item.paidMonths || []).includes(currentKey)) return false;
+                const diffDays = item.day - today;
+                return diffDays >= 0 && diffDays <= 2;
+            });
+
+            const banner = document.getElementById('upcoming-alert-banner');
+            const alertText = document.getElementById('upcoming-alert-text');
+
+            if (soonBills.length > 0 && monthOffset === 0) {
+                const names = soonBills.map(b => `${b.name} (le ${b.day})`).join(', ');
+                alertText.textContent = names;
+                banner.classList.remove('hidden');
+
+                if (settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+                    const lastNotifDate = localStorage.getItem('budgetflow_last_notif');
+                    const todayStr = now.toISOString().slice(0, 10);
+                    if (lastNotifDate !== todayStr || forceTest) {
+                        new Notification('BudgetFlow : Prélèvement à venir', {
+                            body: `Rappel : ${names}`
+                        });
+                        localStorage.setItem('budgetflow_last_notif', todayStr);
+                    }
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
         function togglePrivacyBlur() {
             settings.privacyBlur = !settings.privacyBlur;
             saveData();
@@ -533,7 +707,6 @@
             document.getElementById('eye-closed-icon').classList.toggle('hidden', !settings.privacyBlur);
         }
 
-        // Réglages Taux Horaire & Objectif
         function toggleSettingsModal(show) {
             const modal = document.getElementById('settings-modal');
             if (show) {
@@ -541,6 +714,9 @@
                 document.getElementById('setting-goal-name').value = settings.goalName || '';
                 document.getElementById('setting-goal-amount').value = settings.goalAmount > 0 ? settings.goalAmount : '';
                 document.getElementById('setting-goal-percent').value = settings.goalPercent || 20;
+                if (settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+                    document.getElementById('btn-enable-notif').textContent = "Activé ✓";
+                }
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
@@ -560,12 +736,11 @@
             showToast("Réglages enregistrés !");
         }
 
-        // Sauvegarde et Restauration JSON
         function exportBackup() {
             try {
                 const backupPayload = {
                     app: "BudgetFlow",
-                    version: "1.2.0",
+                    version: "1.3.0",
                     exportedAt: new Date().toISOString(),
                     items,
                     settings
@@ -619,7 +794,6 @@
             reader.readAsText(file);
         }
 
-        // Boîte à idées / Suggestion
         function toggleFeedbackModal(show) {
             const modal = document.getElementById('feedback-modal');
             if (show) {
@@ -637,7 +811,7 @@
             if (!message) return;
 
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
-            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.2.0`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.3.0`);
             
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
             
@@ -663,6 +837,11 @@
             select.innerHTML = CATEGORIES[type].map(c => `<option value="${c.label}">${c.label}</option>`).join('');
         }
 
+        function toggleInstallmentsInput() {
+            const val = document.getElementById('item-recurrence').value;
+            document.getElementById('installments-box').classList.toggle('hidden', val !== 'installments');
+        }
+
         function handleAddItem(e) {
             e.preventDefault();
             const type = document.querySelector('input[name="type"]:checked').value;
@@ -671,6 +850,10 @@
             const dayVal = parseInt(document.getElementById('item-day').value, 10);
             const day = (!isNaN(dayVal) && dayVal >= 1 && dayVal <= 31) ? dayVal : null;
             const category = document.getElementById('item-category').value;
+            const recurrence = document.getElementById('item-recurrence').value;
+            const installmentsCount = recurrence === 'installments'
+                ? Math.max(2, parseInt(document.getElementById('item-installments-count').value, 10) || 3)
+                : null;
 
             if (!name || isNaN(amount) || amount <= 0) return;
 
@@ -681,21 +864,31 @@
                 amount,
                 day,
                 category,
-                paid: false
+                recurrence,
+                installmentsCount,
+                startMonth: getSelectedMonthKey(),
+                paidMonths: []
             });
 
             saveData();
             renderApp();
             document.getElementById('budget-form').reset();
+            toggleInstallmentsInput();
             updateCategoryOptions();
             toggleAddModal(false);
-            showToast(type === 'income' ? "Revenu ajouté !" : "Facture ajoutée !");
+            showToast(recurrence === 'installments' ? `Paiement en ${installmentsCount}x programmé !` : "Opération enregistrée !");
         }
 
         function togglePaid(id) {
+            const monthKey = getSelectedMonthKey();
             items = items.map(item => {
                 if (item.id === id && item.type === 'expense') {
-                    return { ...item, paid: !item.paid };
+                    const paidList = item.paidMonths || [];
+                    const isAlreadyPaid = paidList.includes(monthKey);
+                    const updatedPaid = isAlreadyPaid
+                        ? paidList.filter(m => m !== monthKey)
+                        : [...paidList, monthKey];
+                    return { ...item, paidMonths: updatedPaid };
                 }
                 return item;
             });
@@ -711,26 +904,19 @@
             showToast("Élément supprimé");
         }
 
-        function resetMonthlyCheckboxes() {
-            items = items.map(item => ({ ...item, paid: false }));
-            saveData();
-            renderApp();
-            showToast("Nouveau mois : toutes les factures sont à payer");
-        }
-
         function setTab(tab) {
             currentTab = tab;
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = "tab-btn flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 transition";
+                btn.className = "tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition";
             });
             const active = document.getElementById(`tab-${tab}`);
-            active.className = "tab-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition";
+            active.className = "tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition";
             renderApp();
         }
 
         function clearAllData() {
             items = [];
-            settings = { hourlyRate: 0, goalName: '', goalAmount: 0, goalPercent: 20, privacyBlur: false };
+            settings = { hourlyRate: 0, goalName: '', goalAmount: 0, goalPercent: 20, privacyBlur: false, notificationsEnabled: false };
             saveData();
             applyPrivacyBlurState();
             renderApp();
@@ -742,60 +928,124 @@
             return num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         }
 
-        function updateFinancialSummaryAndAdvice() {
-            const totalIncome = items.filter(i => i.type === 'income').reduce((sum, i) => sum + i.amount, 0);
-            const expenses = items.filter(i => i.type === 'expense');
+        function renderCalendar(monthItems) {
+            const grid = document.getElementById('calendar-grid');
+            const detailsBox = document.getElementById('calendar-day-details');
+            const selectedDate = getSelectedDate();
+            const year = selectedDate.getFullYear();
+            const month = selectedDate.getMonth();
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const now = new Date();
+            const isCurrentMonth = now.getFullYear() === year && now.getMonth() === month;
+
+            grid.innerHTML = '';
+            detailsBox.innerHTML = 'Appuyez sur un jour avec un point pour voir les opérations prévues.';
+
+            for (let i = 0; i < startOffset; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dayOps = monthItems.filter(op => op.day === d);
+                const hasExpense = dayOps.some(op => op.type === 'expense');
+                const hasIncome = dayOps.some(op => op.type === 'income');
+                const isToday = isCurrentMonth && now.getDate() === d;
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold relative transition ${
+                    isToday ? 'bg-emerald-600 text-white shadow-sm' :
+                    dayOps.length > 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' :
+                    'text-slate-400 dark:text-slate-500'
+                }`;
+
+                let dots = '';
+                if (hasExpense || hasIncome) {
+                    dots = `<div class="flex gap-0.5 mt-0.5">
+                        ${hasExpense ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
+                        ${hasIncome ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                    </div>`;
+                }
+
+                cell.innerHTML = `<span>${d}</span>${dots}`;
+                cell.onclick = () => {
+                    if (dayOps.length === 0) {
+                        detailsBox.innerHTML = `<span class="text-slate-400">Aucune opération prévue le ${d}.</span>`;
+                        return;
+                    }
+                    detailsBox.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-100 mb-1.5">Opérations du ${d} :</div>` +
+                        dayOps.map(op => `
+                            <div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800 last:border-none">
+                                <span>${escapeHTML(op.name)}</span>
+                                <span class="font-bold ${op.type === 'expense' ? 'text-rose-600' : 'text-emerald-600'}">
+                                    ${op.type === 'expense' ? '-' : '+'} ${formatCurrency(op.amount)}
+                                </span>
+                            </div>
+                        `).join('');
+                };
+                grid.appendChild(cell);
+            }
+        }
+
+        function renderApp() {
+            const selectedDate = getSelectedDate();
+            const monthKey = getSelectedMonthKey();
+            const monthLabel = selectedDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            document.getElementById('current-month-badge').textContent = monthLabel;
+            document.getElementById('btn-today-month').classList.toggle('hidden', monthOffset === 0);
+
+            const activeItems = items.filter(item => isItemActiveInMonth(item, monthKey));
+
+            const totalIncome = activeItems.filter(i => i.type === 'income').reduce((sum, i) => sum + i.amount, 0);
+            const expenses = activeItems.filter(i => i.type === 'expense');
             const totalExpenses = expenses.reduce((sum, i) => sum + i.amount, 0);
             const balance = totalIncome - totalExpenses;
 
-            // 1. Reste à vivre
             const balanceEl = document.getElementById('balance-display');
             balanceEl.textContent = formatCurrency(balance);
-            balanceEl.className = `sensitive-amount text-4xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
+            balanceEl.className = `sensitive-amount text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
 
-            // 2. Budget Quotidien Autorisé
             const now = new Date();
-            const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-            const daysRemaining = Math.max(1, lastDayOfMonth - now.getDate() + 1);
+            const daysInSelectedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate();
+            const daysRemaining = monthOffset === 0
+                ? Math.max(1, daysInSelectedMonth - now.getDate() + 1)
+                : daysInSelectedMonth;
             const dailyAllowance = balance > 0 ? (balance / daysRemaining) : 0;
 
             document.getElementById('daily-budget-display').textContent = `${formatCurrency(dailyAllowance)} / jour`;
-            document.getElementById('days-left-badge').textContent = `(${daysRemaining} j restants)`;
+            document.getElementById('days-left-badge').textContent = monthOffset === 0 ? `(${daysRemaining} j restants)` : `(${daysInSelectedMonth} j)`;
 
-            // 3. Totaux et compteurs
             document.getElementById('total-income').textContent = `+ ${formatCurrency(totalIncome)}`;
             document.getElementById('total-expenses').textContent = `- ${formatCurrency(totalExpenses)}`;
 
-            const upcomingExpenses = expenses.filter(e => !e.paid);
+            const installmentsItems = expenses.filter(e => e.recurrence === 'installments');
             document.getElementById('count-expense').textContent = expenses.length;
-            document.getElementById('count-upcoming').textContent = upcomingExpenses.length;
-            document.getElementById('count-income').textContent = items.filter(i => i.type === 'income').length;
+            document.getElementById('count-installments').textContent = installmentsItems.length;
+            document.getElementById('count-income').textContent = activeItems.filter(i => i.type === 'income').length;
 
-            const paidCount = expenses.filter(e => e.paid).length;
-            const remainingToPay = upcomingExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const paidCount = expenses.filter(e => (e.paidMonths || []).includes(monthKey)).length;
+            const remainingToPay = expenses
+                .filter(e => !(e.paidMonths || []).includes(monthKey))
+                .reduce((sum, e) => sum + e.amount, 0);
             document.getElementById('paid-bills-status').textContent = `${paidCount}/${expenses.length} payées (Reste: ${formatCurrency(remainingToPay)})`;
 
-            // 4. Ratio
             let ratio = 0;
             if (totalIncome > 0) {
                 ratio = Math.min(Math.round((totalExpenses / totalIncome) * 100), 100);
             } else if (totalExpenses > 0) {
                 ratio = 100;
             }
-            
             document.getElementById('ratio-text').textContent = `${ratio}%`;
             const ratioBar = document.getElementById('ratio-bar');
             ratioBar.style.width = `${ratio}%`;
-            
-            if (ratio > 80) {
-                ratioBar.className = "bg-rose-400 h-2 rounded-full transition-all duration-500";
-            } else if (ratio > 55) {
-                ratioBar.className = "bg-amber-300 h-2 rounded-full transition-all duration-500";
-            } else {
-                ratioBar.className = "bg-emerald-300 h-2 rounded-full transition-all duration-500";
-            }
+            ratioBar.className = ratio > 80 ? "bg-rose-400 h-2 rounded-full transition-all duration-500" :
+                                 ratio > 55 ? "bg-amber-300 h-2 rounded-full transition-all duration-500" :
+                                 "bg-emerald-300 h-2 rounded-full transition-all duration-500";
 
-            // 5. Mise à jour Taux Horaire & Résumé heures de travail
             const ratePill = document.getElementById('hourly-rate-pill');
             const workSummaryEl = document.getElementById('work-hours-summary');
             if (settings.hourlyRate > 0) {
@@ -803,7 +1053,7 @@
                 if (totalExpenses > 0) {
                     const totalHours = Math.round((totalExpenses / settings.hourlyRate) * 10) / 10;
                     const workDays = (totalHours / 7).toFixed(1);
-                    workSummaryEl.textContent = `💼 Vos factures représentent ${totalHours}h de travail par mois (soit ~${workDays} journées).`;
+                    workSummaryEl.textContent = `💼 Vos factures représentent ${totalHours}h de travail ce mois-ci (~${workDays} j).`;
                     workSummaryEl.classList.remove('hidden');
                 } else {
                     workSummaryEl.classList.add('hidden');
@@ -813,11 +1063,122 @@
                 workSummaryEl.classList.add('hidden');
             }
 
-            // 6. Mise à jour Simulateur d'Objectif
             updateGoalCard(balance);
-
-            // 7. Conseils intelligents
             generateSmartAdvice(totalIncome, totalExpenses, balance, ratio);
+
+            const calendarSection = document.getElementById('calendar-view');
+            const list = document.getElementById('items-list');
+            const emptyState = document.getElementById('empty-state');
+            const summaryBar = document.getElementById('bills-summary-bar');
+
+            if (currentTab === 'calendar') {
+                calendarSection.classList.remove('hidden');
+                list.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                summaryBar.style.display = 'none';
+                renderCalendar(activeItems);
+                return;
+            } else {
+                calendarSection.classList.add('hidden');
+                list.classList.remove('hidden');
+                summaryBar.style.display = currentTab === 'income' ? 'none' : 'flex';
+            }
+
+            let filtered = activeItems.filter(item => {
+                if (currentTab === 'expense') return item.type === 'expense';
+                if (currentTab === 'installments') return item.type === 'expense' && item.recurrence === 'installments';
+                if (currentTab === 'income') return item.type === 'income';
+                return true;
+            });
+
+            filtered = [...filtered].sort((a, b) => {
+                if (a.day && b.day) return a.day - b.day;
+                if (a.day) return -1;
+                if (b.day) return 1;
+                return 0;
+            });
+
+            list.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const today = now.getDate();
+
+            filtered.forEach(item => {
+                const isExpense = item.type === 'expense';
+                const isPaid = isExpense && (item.paidMonths || []).includes(monthKey);
+                const li = document.createElement('li');
+                
+                if (isExpense) {
+                    li.onclick = () => togglePaid(item.id);
+                }
+
+                li.className = `flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-2xl border ${
+                    isPaid
+                        ? 'border-slate-100 dark:border-slate-800/40 opacity-60' 
+                        : 'border-slate-200/80 dark:border-slate-800 shadow-sm'
+                } ${isExpense ? 'cursor-pointer active:scale-[0.99]' : ''} transition-all`;
+
+                const leftIcon = isExpense
+                    ? `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                        isPaid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                      }">
+                        ${isPaid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                       </div>`
+                    : `<div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">
+                        +
+                       </div>`;
+
+                const amountFormatted = `${isExpense ? '-' : '+'} ${formatCurrency(item.amount)}`;
+                const amountColor = isExpense 
+                    ? (isPaid ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400') 
+                    : 'text-emerald-600 dark:text-emerald-400';
+
+                let badgesHtml = '';
+                if (item.day) {
+                    const isSoon = monthOffset === 0 && isExpense && !isPaid && item.day >= today && item.day <= today + 2;
+                    badgesHtml += `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                        isSoon ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    }">Le ${item.day}</span>`;
+                }
+
+                const inst = getInstallmentProgress(item, monthKey);
+                if (inst) {
+                    badgesHtml += `<span class="inline-block text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">💳 Échéance ${inst.current}/${inst.total}</span>`;
+                } else if (item.recurrence === 'once') {
+                    badgesHtml += `<span class="inline-block text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Ponctuel</span>`;
+                }
+
+                if (isExpense && settings.hourlyRate > 0) {
+                    badgesHtml += `<span class="inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded">⏳ ${formatWorkTime(item.amount)}</span>`;
+                }
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        ${leftIcon}
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold truncate ${isPaid ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
+                                ${escapeHTML(item.name)}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                <span class="text-[11px] text-slate-400 truncate">${escapeHTML(item.category)}</span>
+                                ${badgesHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 ml-2">
+                        <span class="sensitive-amount text-sm font-extrabold whitespace-nowrap ${amountColor}">${amountFormatted}</span>
+                        <button type="button" onclick="deleteItem(${item.id}, event)" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition" aria-label="Supprimer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
         }
 
         function updateGoalCard(balance) {
@@ -844,7 +1205,7 @@
             const monthlySavings = (balance * settings.goalPercent) / 100;
             const monthsNeeded = Math.ceil(settings.goalAmount / monthlySavings);
             
-            const targetDate = new Date();
+            const targetDate = getSelectedDate();
             targetDate.setMonth(targetDate.getMonth() + monthsNeeded);
             const dateStr = targetDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
@@ -858,135 +1219,37 @@
 
             if (income === 0 && expenses === 0) {
                 titleEl.textContent = "Démarrage";
-                textEl.textContent = "Commencez par ajouter votre salaire mensuel, puis listez vos factures fixes (loyer, électricité, abonnements).";
+                textEl.textContent = "Ajoutez votre salaire et vos factures récurrentes : ils se reporteront automatiquement sur les prochains mois !";
                 return;
             }
 
             if (income === 0 && expenses > 0) {
                 titleEl.textContent = "Revenus manquants";
-                textEl.textContent = `Vous avez ${formatCurrency(expenses)} de factures enregistrées. Ajoutez vos revenus pour calculer votre reste à vivre.`;
+                textEl.textContent = `Vous avez ${formatCurrency(expenses)} de factures sur ce mois. Ajoutez vos revenus pour voir votre reste à vivre.`;
                 return;
             }
 
             if (balance < 0) {
-                titleEl.textContent = "⚠️ Alerte Déficit";
-                textEl.textContent = `Vos factures dépassent vos revenus de ${formatCurrency(Math.abs(balance))}. Vérifiez vos abonnements non essentiels.`;
+                titleEl.textContent = "⚠️ Alerte Déficit sur ce mois";
+                textEl.textContent = `Vos factures dépassent vos revenus de ${formatCurrency(Math.abs(balance))}.`;
             } else if (ratio > 70) {
-                titleEl.textContent = "Charges fixes élevées (" + ratio + "%)";
-                textEl.textContent = `Vos factures absorbent une grande part de vos revenus. Il vous reste ${formatCurrency(balance)} pour vos courses et imprévus.`;
+                titleEl.textContent = "Charges élevées (" + ratio + "%)";
+                textEl.textContent = `Vos factures absorbent ${ratio}% de vos revenus. Il vous reste ${formatCurrency(balance)} pour vivre.`;
             } else if (ratio <= 50) {
                 const suggestedSavings = Math.round(balance * 0.25);
-                titleEl.textContent = "✅ Équilibre excellent (" + ratio + "% de charges)";
-                textEl.textContent = `Charges parfaitement maîtrisées ! Vous pourriez mettre environ ${suggestedSavings} € de côté dès réception de votre paye.`;
+                titleEl.textContent = "✅ Équilibre excellent (" + ratio + "%)";
+                textEl.textContent = `Charges maîtrisées ! Vous pouvez épargner environ ${suggestedSavings} € sur ce mois.`;
             } else {
                 titleEl.textContent = "👍 Budget équilibré";
-                textEl.textContent = `Une fois vos factures réglées, il vous reste ${formatCurrency(balance)} pour vos dépenses quotidiennes et votre épargne.`;
+                textEl.textContent = `Après vos factures et mensualités, il vous reste ${formatCurrency(balance)} sur ce mois.`;
             }
-        }
-
-        function renderApp() {
-            updateFinancialSummaryAndAdvice();
-
-            const list = document.getElementById('items-list');
-            const emptyState = document.getElementById('empty-state');
-            const summaryBar = document.getElementById('bills-summary-bar');
-
-            summaryBar.style.display = currentTab === 'income' ? 'none' : 'flex';
-
-            let filtered = items.filter(item => {
-                if (currentTab === 'expense') return item.type === 'expense';
-                if (currentTab === 'upcoming') return item.type === 'expense' && !item.paid;
-                if (currentTab === 'income') return item.type === 'income';
-                return true;
-            });
-
-            // Tri chronologique par jour du mois si renseigné
-            filtered = [...filtered].sort((a, b) => {
-                if (a.day && b.day) return a.day - b.day;
-                if (a.day) return -1;
-                if (b.day) return 1;
-                return 0;
-            });
-
-            list.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            const today = new Date().getDate();
-
-            filtered.forEach(item => {
-                const isExpense = item.type === 'expense';
-                const li = document.createElement('li');
-                
-                if (isExpense) {
-                    li.onclick = () => togglePaid(item.id);
-                }
-
-                li.className = `flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-2xl border ${
-                    isExpense && item.paid 
-                        ? 'border-slate-100 dark:border-slate-800/40 opacity-60' 
-                        : 'border-slate-200/80 dark:border-slate-800 shadow-sm'
-                } ${isExpense ? 'cursor-pointer active:scale-[0.99]' : ''} transition-all`;
-
-                const leftIcon = isExpense
-                    ? `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                        item.paid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
-                      }">
-                        ${item.paid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
-                       </div>`
-                    : `<div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">
-                        +
-                       </div>`;
-
-                const amountFormatted = `${isExpense ? '-' : '+'} ${formatCurrency(item.amount)}`;
-                const amountColor = isExpense 
-                    ? (item.paid ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400') 
-                    : 'text-emerald-600 dark:text-emerald-400';
-
-                // Badges secondaires : Jour du prélèvement + Coût en heures de travail
-                let badgesHtml = '';
-                if (item.day) {
-                    const isSoon = isExpense && !item.paid && item.day >= today && item.day <= today + 3;
-                    badgesHtml += `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                        isSoon ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                    }">Le ${item.day}</span>`;
-                }
-                if (isExpense && settings.hourlyRate > 0) {
-                    const workTime = formatWorkTime(item.amount);
-                    badgesHtml += `<span class="inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded">⏳ ${workTime}</span>`;
-                }
-
-                li.innerHTML = `
-                    <div class="flex items-center gap-3 flex-1 min-w-0">
-                        ${leftIcon}
-                        <div class="min-w-0">
-                            <p class="text-sm font-bold truncate ${isExpense && item.paid ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
-                                ${escapeHTML(item.name)}
-                            </p>
-                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                <span class="text-[11px] text-slate-400 truncate">${escapeHTML(item.category)}</span>
-                                ${badgesHtml}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 ml-2">
-                        <span class="sensitive-amount text-sm font-extrabold whitespace-nowrap ${amountColor}">${amountFormatted}</span>
-                        <button type="button" onclick="deleteItem(${item.id}, event)" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition" aria-label="Supprimer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </div>
-                `;
-                list.appendChild(li);
-            });
         }
 
         function toggleAddModal(show) {
             const modal = document.getElementById('add-modal');
             if (show) {
+                const monthLabel = getSelectedDate().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+                document.getElementById('modal-target-month-label').textContent = `À partir de ${monthLabel}`;
                 modal.classList.remove('hidden');
                 setTimeout(() => document.getElementById('item-name').focus(), 100);
             } else {
