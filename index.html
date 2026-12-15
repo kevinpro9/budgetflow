@@ -430,7 +430,7 @@
                                 <p id="notif-subtitle-text" class="text-[11px] text-slate-500 dark:text-slate-400">Choisissez quand recevoir vos alertes</p>
                             </div>
                         </div>
-                        <button type="button" onclick="requestNotificationPermission()" id="btn-enable-notif" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        <button type="button" onclick="toggleReminderAlerts()" id="btn-enable-notif" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
                             Activer
                         </button>
                     </div>
@@ -582,7 +582,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.4.1
+                    BudgetFlow v1.4.2
                 </div>
             </div>
         </div>
@@ -921,7 +921,7 @@
             return { current: currentNum, total };
         }
 
-        // --- NOTIFICATIONS & RÉGLAGES ---
+        // --- NOTIFICATIONS & RÉGLAGES (COMPATIBLE TWA ANDROID & WEB) ---
         function getReminderLabel(days) {
             const val = Number(days);
             if (val === 0) return 'le jour même';
@@ -931,25 +931,71 @@
             return `${val} jours avant`;
         }
 
-        function requestNotificationPermission() {
-            if (!('Notification' in window)) {
-                showToast("Les notifications ne sont pas supportées sur cet appareil");
-                return;
+        function updateNotifButtonUI() {
+            const btn = document.getElementById('btn-enable-notif');
+            const sub = document.getElementById('notif-subtitle-text');
+            if (!btn) return;
+            if (settings.notificationsEnabled) {
+                btn.textContent = "Activé ✓";
+                btn.className = "px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition";
+                if (sub) sub.textContent = "Alertes actives sur l'écran d'accueil";
+            } else {
+                btn.textContent = "Activer";
+                btn.className = "px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition";
+                if (sub) sub.textContent = "Choisissez quand recevoir vos alertes";
             }
-            Notification.requestPermission().then(permission => {
-                if (permission === 'granted') {
-                    settings.notificationsEnabled = true;
-                    saveData();
-                    document.getElementById('btn-enable-notif').textContent = "Activé ✓";
-                    showToast("Rappels de prélèvement activés !");
-                    checkUpcomingNotifications(true);
-                } else {
-                    showToast("Permission refusée dans les réglages");
-                }
-            });
         }
 
-        function checkUpcomingNotifications(forceTest = false) {
+        async function sendSystemNotification(title, body) {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && reg.showNotification) {
+                        await reg.showNotification(title, {
+                            body: body,
+                            tag: 'budgetflow-reminder',
+                            renotify: true
+                        });
+                        return true;
+                    }
+                }
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, { body: body });
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function toggleReminderAlerts() {
+            if (settings.notificationsEnabled) {
+                settings.notificationsEnabled = false;
+                saveData();
+                updateNotifButtonUI();
+                showToast("Rappels désactivés");
+                return;
+            }
+
+            if ('Notification' in window && Notification.permission === 'default') {
+                try {
+                    await Notification.requestPermission();
+                } catch (e) {}
+            }
+
+            settings.notificationsEnabled = true;
+            saveData();
+            updateNotifButtonUI();
+
+            const leadLabel = getReminderLabel(document.getElementById('setting-reminder-days').value);
+            await sendSystemNotification(
+                "BudgetFlow : Rappels activés 🔔",
+                `Vous serez alerté ${leadLabel} de chaque prélèvement.`
+            );
+            showToast(`Rappels activés (${leadLabel}) ✓`);
+            checkUpcomingNotifications(true);
+        }
+
+        async function checkUpcomingNotifications(forceTest = false) {
             const now = new Date();
             const today = now.getDate();
             const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -969,18 +1015,19 @@
             const alertText = document.getElementById('upcoming-alert-text');
 
             if (soonBills.length > 0 && monthOffset === 0) {
-                const names = soonBills.map(b => `${b.name} (le ${b.day})`).join(', ');
+                const names = soonBills.map(b => `${b.name} (${formatCurrency(b.amount)} le ${b.day})`).join(', ');
                 alertTitle.textContent = `Prélèvement(s) à venir (${getReminderLabel(leadDays)})`;
                 alertText.textContent = names;
                 banner.classList.remove('hidden');
 
-                if (settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+                if (settings.notificationsEnabled) {
                     const lastNotifDate = localStorage.getItem('budgetflow_last_notif');
                     const todayStr = now.toISOString().slice(0, 10);
                     if (lastNotifDate !== todayStr || forceTest) {
-                        new Notification(`BudgetFlow : Rappel (${getReminderLabel(leadDays)})`, {
-                            body: `Prélèvement(s) prévu(s) : ${names}`
-                        });
+                        await sendSystemNotification(
+                            `BudgetFlow : Rappel (${getReminderLabel(leadDays)})`,
+                            `Prélèvement(s) prévu(s) : ${names}`
+                        );
                         localStorage.setItem('budgetflow_last_notif', todayStr);
                     }
                 }
@@ -1010,9 +1057,7 @@
                 document.getElementById('setting-goal-name').value = settings.goalName || '';
                 document.getElementById('setting-goal-amount').value = settings.goalAmount > 0 ? settings.goalAmount : '';
                 document.getElementById('setting-goal-percent').value = settings.goalPercent || 20;
-                if (settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
-                    document.getElementById('btn-enable-notif').textContent = "Activé ✓";
-                }
+                updateNotifButtonUI();
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
@@ -1039,7 +1084,7 @@
             try {
                 const backupPayload = {
                     app: "BudgetFlow",
-                    version: "1.4.1",
+                    version: "1.4.2",
                     exportedAt: new Date().toISOString(),
                     items,
                     accounts,
@@ -1120,7 +1165,7 @@
             if (!message) return;
 
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
-            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.4.1`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.4.2`);
             
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
             
