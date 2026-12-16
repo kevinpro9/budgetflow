@@ -56,17 +56,14 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-    <!-- En-tête Financier -->
+    <!-- En-tête Financier (Titre toujours 100% visible) -->
     <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white pt-4 pb-5 px-5 shadow-lg sticky top-0 z-10 rounded-b-3xl">
         <div class="max-w-md mx-auto">
-            <!-- Barre supérieure : Titre + Badge Supporter + Icônes outils -->
+            <!-- Barre supérieure : Titre complet + Icônes outils -->
             <div class="flex justify-between items-center mb-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
-                    <h1 class="text-lg font-bold tracking-tight truncate">BudgetFlow</h1>
-                    <span id="supporter-header-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[10px] font-extrabold tracking-wide shadow-sm flex-shrink-0">
-                        ⭐ Supporter
-                    </span>
+                    <h1 class="text-lg font-bold tracking-tight whitespace-nowrap">BudgetFlow</h1>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                     <!-- Bouton Compte Cloud / Transfert -->
@@ -209,6 +206,24 @@
                 <span id="goal-card-badge" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full whitespace-nowrap ml-2">
                     Configurer
                 </span>
+            </div>
+        </section>
+
+        <!-- Carte Supporter bien visible juste au-dessus des onglets (Suggestion testeuse) -->
+        <section id="supporter-banner-card" class="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200/90 dark:border-amber-800/60 rounded-2xl p-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="supporter-banner-icon" class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 text-base">
+                        ☕
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="supporter-banner-title" class="text-xs font-bold text-slate-900 dark:text-white truncate">Soutenir BudgetFlow</h3>
+                        <p id="supporter-banner-subtitle" class="text-[11px] text-slate-600 dark:text-slate-300 truncate">Offrir un café (2,00 €) • Badge ⭐ Supporter</p>
+                    </div>
+                </div>
+                <button type="button" onclick="handleGooglePlaySupport()" id="btn-supporter-banner" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap flex-shrink-0">
+                    Soutenir 2 €
+                </button>
             </div>
         </section>
 
@@ -529,18 +544,18 @@
                     </div>
                 </div>
 
-                <!-- Section 4 : Soutenir le projet & Badge Supporter -->
+                <!-- Section 4 : Soutenir le projet (Google Play Billing 2,00 €) -->
                 <div class="p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 rounded-2xl border border-amber-200/80 dark:border-amber-800/60 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xl">☕</span>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Soutenir BudgetFlow</h3>
-                                <p id="supporter-status-text" class="text-[11px] text-slate-600 dark:text-slate-300">Débloquez le badge ⭐ Supporter sur l'accueil</p>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Soutenir BudgetFlow (2,00 €)</h3>
+                                <p id="supporter-status-text" class="text-[11px] text-slate-600 dark:text-slate-300">Active le badge ⭐ Membre Supporter sur l'accueil</p>
                             </div>
                         </div>
-                        <button type="button" onclick="handleSupportProject()" id="btn-support-coffee" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap">
-                            Offrir un café ☕
+                        <button type="button" onclick="handleGooglePlaySupport()" id="btn-support-coffee" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap">
+                            Offrir 2 € ☕
                         </button>
                     </div>
                 </div>
@@ -708,7 +723,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.6.0
+                    BudgetFlow v1.6.1
                 </div>
             </div>
         </div>
@@ -958,6 +973,7 @@
         }
 
         const SUPPORT_EMAIL = 'contact.budgetflow3@gmail.com';
+        const GOOGLE_PLAY_PRODUCT_ID = 'supporter_2eur';
         let items = [];
         let accounts = [
             { id: 'main', name: 'Compte Principal', icon: '💳' }
@@ -1003,6 +1019,7 @@
             loadData();
             applyPrivacyBlurState();
             applySupporterBadgeState();
+            restoreGooglePlayPurchases();
             renderApp();
             checkUpcomingNotifications();
         });
@@ -1119,34 +1136,123 @@
             checkUpcomingNotifications();
         };
 
-        // --- GESTION BADGE SUPPORTER & SOUTIEN ---
+        // --- GESTION GOOGLE PLAY BILLING (DIGITAL GOODS API + PAYMENT REQUEST API) ---
         function applySupporterBadgeState() {
-            const headerBadge = document.getElementById('supporter-header-badge');
+            const bannerCard = document.getElementById('supporter-banner-card');
+            const bannerIcon = document.getElementById('supporter-banner-icon');
+            const bannerTitle = document.getElementById('supporter-banner-title');
+            const bannerSub = document.getElementById('supporter-banner-subtitle');
+            const bannerBtn = document.getElementById('btn-supporter-banner');
+
             const btnCoffee = document.getElementById('btn-support-coffee');
             const statusText = document.getElementById('supporter-status-text');
 
             if (settings.isSupporter) {
-                if (headerBadge) headerBadge.classList.remove('hidden');
+                if (bannerCard) {
+                    bannerCard.className = "bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm";
+                }
+                if (bannerIcon) {
+                    bannerIcon.textContent = "⭐";
+                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-300 text-amber-950 flex items-center justify-center flex-shrink-0 text-base shadow-sm";
+                }
+                if (bannerTitle) bannerTitle.textContent = "Membre Supporter ⭐";
+                if (bannerSub) bannerSub.textContent = "Merci beaucoup pour votre soutien à BudgetFlow ! ❤️";
+                if (bannerBtn) {
+                    bannerBtn.textContent = "Actif ✓";
+                    bannerBtn.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm whitespace-nowrap flex-shrink-0";
+                }
+
                 if (btnCoffee) {
                     btnCoffee.textContent = "Badge actif ⭐";
                     btnCoffee.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
                 }
                 if (statusText) statusText.textContent = "Merci beaucoup pour votre soutien ! ❤️";
             } else {
-                if (headerBadge) headerBadge.classList.add('hidden');
+                if (bannerCard) {
+                    bannerCard.className = "bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200/90 dark:border-amber-800/60 rounded-2xl p-3 shadow-sm";
+                }
+                if (bannerIcon) {
+                    bannerIcon.textContent = "☕";
+                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 text-base";
+                }
+                if (bannerTitle) bannerTitle.textContent = "Soutenir BudgetFlow";
+                if (bannerSub) bannerSub.textContent = "Offrir un café (2,00 €) • Badge ⭐ Supporter";
+                if (bannerBtn) {
+                    bannerBtn.textContent = "Soutenir 2 €";
+                    bannerBtn.className = "px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap flex-shrink-0";
+                }
+
                 if (btnCoffee) {
-                    btnCoffee.textContent = "Offrir un café ☕";
+                    btnCoffee.textContent = "Offrir 2 € ☕";
                     btnCoffee.className = "px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
                 }
-                if (statusText) statusText.textContent = "Débloquez le badge ⭐ Supporter sur l'accueil";
+                if (statusText) statusText.textContent = "Active le badge ⭐ Membre Supporter sur l'accueil";
             }
         }
 
-        function handleSupportProject() {
-            settings.isSupporter = true;
-            saveData();
-            applySupporterBadgeState();
-            showToast("Merci ! Badge ⭐ Supporter activé sur votre profil !");
+        async function restoreGooglePlayPurchases() {
+            if (!('getDigitalGoodsService' in window)) return;
+            try {
+                const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+                const purchases = await service.listPurchases();
+                const hasSupporter = purchases.some(p => p.itemId === GOOGLE_PLAY_PRODUCT_ID);
+                if (hasSupporter && !settings.isSupporter) {
+                    settings.isSupporter = true;
+                    saveData();
+                    applySupporterBadgeState();
+                }
+            } catch (err) {
+                console.warn("Vérification achats Google Play :", err);
+            }
+        }
+
+        async function handleGooglePlaySupport() {
+            if (settings.isSupporter) {
+                showToast("Votre badge ⭐ Membre Supporter est déjà actif !");
+                return;
+            }
+
+            if (!('getDigitalGoodsService' in window) || !('PaymentRequest' in window)) {
+                showToast("Ouvrez l'application installée depuis Google Play pour soutenir (2,00 €).");
+                return;
+            }
+
+            try {
+                const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+                const details = await service.getDetails([GOOGLE_PLAY_PRODUCT_ID]);
+
+                if (!details || details.length === 0) {
+                    showToast("Produit Google Play en cours de validation (supporter_2eur).");
+                    return;
+                }
+
+                const paymentMethods = [{
+                    supportedMethods: 'https://play.google.com/billing',
+                    data: { sku: GOOGLE_PLAY_PRODUCT_ID }
+                }];
+
+                const paymentDetails = {
+                    total: {
+                        label: details[0].title || 'Soutien BudgetFlow (Badge Supporter)',
+                        amount: details[0].price || { currency: 'EUR', value: '2.00' }
+                    }
+                };
+
+                const request = new PaymentRequest(paymentMethods, paymentDetails);
+                const paymentResponse = await request.show();
+                await paymentResponse.complete('success');
+
+                settings.isSupporter = true;
+                saveData();
+                applySupporterBadgeState();
+                showToast("Merci infiniment ! Badge ⭐ Supporter activé ! ❤️");
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    showToast("Paiement annulé");
+                } else {
+                    showToast("Paiement disponible uniquement sur la version Google Play.");
+                }
+            }
         }
 
         // --- GESTION MODALE SAUVEGARDE (GOOGLE + CODE DE TRANSFERT ANONYME) ---
@@ -1608,7 +1714,7 @@
             try {
                 const backupPayload = {
                     app: "BudgetFlow",
-                    version: "1.6.0",
+                    version: "1.6.1",
                     exportedAt: new Date().toISOString(),
                     items,
                     accounts,
@@ -1659,6 +1765,7 @@
                     }
                     saveData();
                     applyPrivacyBlurState();
+                    applySupporterBadgeState();
                     renderApp();
                     checkUpcomingNotifications();
                     toggleSettingsModal(false);
@@ -1689,7 +1796,7 @@
             if (!message) return;
 
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
-            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.0`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.1`);
             
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
             
@@ -1887,7 +1994,7 @@
             accounts = [{ id: 'main', name: 'Compte Principal', icon: '💳' }];
             activeAccountId = 'main';
             categoryLimits = {};
-            settings = { hourlyRate: 0, goalName: '', goalAmount: 0, goalPercent: 20, privacyBlur: false, notificationsEnabled: false, reminderDays: 2 };
+            settings = { hourlyRate: 0, goalName: '', goalAmount: 0, goalPercent: 20, privacyBlur: false, notificationsEnabled: false, reminderDays: 2, isSupporter: settings.isSupporter };
             saveData();
             applyPrivacyBlurState();
             renderApp();
@@ -2110,7 +2217,6 @@
                 return;
             }
 
-            emptyState.classList.remove('hidden');
             emptyState.classList.add('hidden');
             const today = now.getDate();
             const maxDayDiff = Math.ceil(settings.reminderDays !== undefined ? Number(settings.reminderDays) : 2);
