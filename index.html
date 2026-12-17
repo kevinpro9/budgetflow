@@ -187,26 +187,51 @@
                         Ajoutez votre salaire et vos factures mensuelles pour obtenir une analyse personnalisée.
                     </p>
                     <p id="work-hours-summary" class="hidden text-[11px] font-semibold text-amber-800 dark:text-amber-300 mt-1.5 pt-1.5 border-t border-amber-200/70 dark:border-amber-800/50"></p>
+                    <!-- Bouton Plan de Sauvetage (affiché uniquement en cas de déficit) -->
+                    <div id="rescue-plan-box" class="hidden mt-2.5 pt-2 border-t border-rose-200/70 dark:border-rose-800/50">
+                        <button type="button" onclick="openRescuePlanModal()" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-extrabold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+                            <span>🚑</span>
+                            <span>Voir mon Plan de Sauvetage</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Carte Simulateur d'Objectif / Projet -->
-        <section onclick="toggleSettingsModal(true)" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm cursor-pointer active:scale-[0.99] transition">
-            <div class="flex justify-between items-center">
+        <!-- Raccourcis rapides : Objectif d'épargne + Simulateur "Puis-je l'acheter ?" -->
+        <section class="grid grid-cols-1 gap-2.5">
+            <div onclick="toggleSettingsModal(true)" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm cursor-pointer active:scale-[0.99] transition">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0 text-base">
+                            🎯
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="goal-card-title" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Définir un objectif d'épargne</h3>
+                            <p id="goal-card-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Appuyez pour simuler un projet (vacances, achat...)</p>
+                        </div>
+                    </div>
+                    <span id="goal-card-badge" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full whitespace-nowrap ml-2">
+                        Configurer
+                    </span>
+                </div>
+            </div>
+
+            <!-- Simulateur Anti-Achat Impulsif -->
+            <button type="button" onclick="openAffordModal()" class="w-full text-left bg-gradient-to-r from-emerald-50/90 to-teal-50/90 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm active:scale-[0.99] transition flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0 text-base">
-                        🎯
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center flex-shrink-0 text-base">
+                        🛒
                     </div>
                     <div class="min-w-0">
-                        <h3 id="goal-card-title" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Définir un objectif d'épargne</h3>
-                        <p id="goal-card-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Appuyez pour simuler un projet (vacances, achat...)</p>
+                        <h3 class="text-xs font-bold text-emerald-950 dark:text-emerald-100 truncate">Puis-je me le permettre ?</h3>
+                        <p class="text-[11px] text-emerald-700/90 dark:text-emerald-300/90 truncate">Testez un achat avant de craquer (impact/jour & heures)</p>
                     </div>
                 </div>
-                <span id="goal-card-badge" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full whitespace-nowrap ml-2">
-                    Configurer
+                <span class="text-[11px] font-extrabold text-white bg-emerald-600 px-3 py-1.5 rounded-xl shadow-sm whitespace-nowrap flex-shrink-0">
+                    Simuler
                 </span>
-            </div>
+            </button>
         </section>
 
         <!-- Carte Supporter bien visible juste au-dessus des onglets (Suggestion testeuse) -->
@@ -297,12 +322,54 @@
 
     </main>
 
-    <!-- Bouton d'action flottant -->
-    <div class="fixed bottom-6 right-6 z-20 md:right-[calc(50%-210px)]">
-        <button type="button" onclick="openAddModal()" class="px-5 h-14 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 font-semibold transition-all" aria-label="Ajouter une opération">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-            <span>Ajouter</span>
+    <!-- Bouton d'action flottant rond et compact (ne recouvre plus les montants) -->
+    <div class="fixed bottom-6 right-5 z-20 md:right-[calc(50%-210px)]">
+        <button type="button" onclick="openAddModal()" class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white rounded-full shadow-xl shadow-emerald-600/35 flex items-center justify-center transition-all border-2 border-white/25" aria-label="Ajouter une opération" title="Ajouter une opération">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" d="M12 4v16m8-8H4"></path></svg>
         </button>
+    </div>
+
+    <!-- Modale Plan de Sauvetage (En cas de déficit) -->
+    <div id="rescue-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🚑</span>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Plan de Sauvetage</h2>
+                </div>
+                <button type="button" onclick="closeRescuePlanModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="rescue-plan-content" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Modale Simulateur "Puis-je me le permettre ?" -->
+    <div id="afford-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🛒</span>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Puis-je me le permettre ?</h2>
+                </div>
+                <button type="button" onclick="closeAffordModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Prix de l'achat envisagé (€)</label>
+                    <input type="number" id="afford-price-input" step="0.01" min="0.01" placeholder="Ex: 79.90" oninput="calculateAffordImpact()"
+                        class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-emerald-500 text-lg font-extrabold outline-none">
+                </div>
+
+                <div id="afford-result-box" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Entrez un montant pour voir instantanément l'impact sur votre reste à vivre et votre budget par jour jusqu'à la fin du mois.
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Modale d'Ajout & Modification d'opération -->
@@ -723,7 +790,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.6.1
+                    BudgetFlow v1.7.0
                 </div>
             </div>
         </div>
@@ -1979,6 +2046,147 @@
             showToast("Élément supprimé");
         }
 
+        // --- REPORTER UNE OPÉRATION AU MOIS SUIVANT ---
+        function postponeItemToNextMonth(id, event) {
+            event.stopPropagation();
+            const currentKey = getSelectedMonthKey();
+            const [y, m] = currentKey.split('-').map(Number);
+            const nextDate = new Date(y, m, 1);
+            const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+            const nextLabel = nextDate.toLocaleDateString('fr-FR', { month: 'long' });
+
+            items = items.map(item => {
+                if (item.id === id) {
+                    return { ...item, startMonth: nextKey };
+                }
+                return item;
+            });
+            saveData();
+            renderApp();
+            checkUpcomingNotifications();
+            showToast(`Reporté à ${nextLabel} ! ⏭️`);
+        }
+
+        // --- PLAN DE SAUVETAGE (DÉFICIT) ---
+        function openRescuePlanModal() {
+            const monthKey = getSelectedMonthKey();
+            const activeItems = getAccountMonthItems();
+            const totalIncome = activeItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+            const expenses = activeItems.filter(i => i.type === 'expense');
+            const totalExpenses = expenses.reduce((s, i) => s + i.amount, 0);
+            const deficit = totalExpenses - totalIncome;
+
+            const box = document.getElementById('rescue-plan-content');
+            if (deficit <= 0) {
+                box.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-semibold">Bonne nouvelle ! Vous n'êtes plus en déficit sur ce mois.</div>`;
+                document.getElementById('rescue-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Priorise les factures non payées, ponctuelles ou abonnements/loisirs
+            const candidates = expenses
+                .filter(e => !(e.paidMonths || []).includes(monthKey))
+                .sort((a, b) => {
+                    const score = (item) => {
+                        let s = 0;
+                        if (item.recurrence === 'once') s += 30;
+                        if (item.category.includes('Abonnements') || item.category.includes('Internet') || item.category.includes('Autre')) s += 20;
+                        return s;
+                    };
+                    return score(b) - score(a) || b.amount - a.amount;
+                });
+
+            let saved = 0;
+            const picks = [];
+            for (const c of candidates) {
+                picks.push(c);
+                saved += c.amount;
+                if (saved >= deficit || picks.length >= 4) break;
+            }
+
+            const newBalance = saved - deficit;
+            box.innerHTML = `
+                <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-900 dark:text-rose-200">
+                    Déficit actuel à combler : <strong class="font-extrabold">${formatCurrency(deficit)}</strong>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    En reportant ou supprimant ces dépenses ce mois-ci, vous pourriez récupérer jusqu'à <strong class="text-emerald-600">${formatCurrency(saved)}</strong>
+                    (${newBalance >= 0 ? `nouveau solde estimé : <strong class="text-emerald-600">+${formatCurrency(newBalance)}</strong>` : `il resterait ${formatCurrency(Math.abs(newBalance))}`}) :
+                </p>
+                <div class="space-y-2">
+                    ${picks.length > 0 ? picks.map(p => `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <div class="min-w-0 pr-2">
+                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHTML(p.name)}</p>
+                                <p class="text-[10px] text-slate-500">${escapeHTML(p.category)} • ${formatCurrency(p.amount)}</p>
+                            </div>
+                            <button type="button" onclick="postponeItemToNextMonth(${p.id}, event); openRescuePlanModal();" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-xl shadow-sm whitespace-nowrap transition">
+                                ⏭️ Reporter
+                            </button>
+                        </div>
+                    `).join('') : `<p class="text-xs text-slate-400">Aucune facture non payée à reporter.</p>`}
+                </div>
+            `;
+            document.getElementById('rescue-modal').classList.remove('hidden');
+        }
+
+        function closeRescuePlanModal() {
+            document.getElementById('rescue-modal').classList.add('hidden');
+        }
+
+        // --- SIMULATEUR "PUIS-JE ME LE PERMETTRE ?" ---
+        function openAffordModal() {
+            document.getElementById('afford-price-input').value = '';
+            calculateAffordImpact();
+            document.getElementById('afford-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('afford-price-input').focus(), 100);
+        }
+
+        function closeAffordModal() {
+            document.getElementById('afford-modal').classList.add('hidden');
+        }
+
+        function calculateAffordImpact() {
+            const box = document.getElementById('afford-result-box');
+            const price = parseFloat(document.getElementById('afford-price-input').value);
+            if (isNaN(price) || price <= 0) {
+                box.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 leading-relaxed";
+                box.innerHTML = "Entrez un montant pour voir instantanément l'impact sur votre reste à vivre et votre budget par jour jusqu'à la fin du mois.";
+                return;
+            }
+
+            const activeItems = getAccountMonthItems();
+            const totalIncome = activeItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+            const totalExpenses = activeItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+            const currentBalance = totalIncome - totalExpenses;
+            const newBalance = currentBalance - price;
+
+            const selectedDate = getSelectedDate();
+            const now = new Date();
+            const daysInMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate();
+            const daysLeft = monthOffset === 0 ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
+
+            const oldDaily = currentBalance > 0 ? (currentBalance / daysLeft) : 0;
+            const newDaily = newBalance > 0 ? (newBalance / daysLeft) : 0;
+            const workTime = settings.hourlyRate > 0 ? formatWorkTime(price) : '';
+
+            const isSafe = newBalance >= 0;
+            box.className = `p-4 rounded-2xl border text-xs leading-relaxed space-y-2 ${
+                isSafe
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'
+            }`;
+
+            box.innerHTML = `
+                <div class="font-extrabold text-sm">
+                    ${isSafe ? '✅ Oui, ça passe dans votre budget !' : '⚠️ Attention : cet achat vous met en déficit !'}
+                </div>
+                <p>Reste à vivre après achat : <strong>${formatCurrency(newBalance)}</strong></p>
+                <p>Budget / jour (${daysLeft} j) : <strong>${formatCurrency(oldDaily)}</strong> → <strong>${formatCurrency(newDaily)}</strong></p>
+                ${workTime ? `<p>⏳ Coût réel : <strong>${workTime}</strong></p>` : ''}
+            `;
+        }
+
         function setTab(tab) {
             currentTab = tab;
             document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2270,6 +2478,11 @@
                     badgesHtml += `<span class="inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded">⏳ ${formatWorkTime(item.amount)}</span>`;
                 }
 
+                // Coût annuel psychologique sur les factures récurrentes
+                if (isExpense && item.recurrence === 'recurring') {
+                    badgesHtml += `<span class="inline-block text-[10px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 rounded">≈ ${Math.round(item.amount * 12).toLocaleString('fr-FR')} €/an</span>`;
+                }
+
                 li.innerHTML = `
                     <div class="flex items-center gap-3 flex-1 min-w-0">
                         ${leftIcon}
@@ -2283,8 +2496,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 ml-2">
+                    <div class="flex items-center gap-0.5 ml-2">
                         <span class="sensitive-amount text-sm font-extrabold whitespace-nowrap mr-1 ${amountColor}">${amountFormatted}</span>
+                        ${isExpense && !isPaid ? `
+                        <button type="button" onclick="postponeItemToNextMonth(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition" aria-label="Reporter au mois prochain" title="Reporter au mois prochain">
+                            <span class="text-xs">⏭️</span>
+                        </button>` : ''}
                         <button type="button" onclick="openEditModal(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-emerald-600 rounded-lg transition" aria-label="Modifier" title="Modifier">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         </button>
@@ -2332,6 +2549,11 @@
         function generateSmartAdvice(income, expenses, balance, ratio) {
             const titleEl = document.getElementById('advice-title');
             const textEl = document.getElementById('advice-text');
+            const rescueBox = document.getElementById('rescue-plan-box');
+
+            if (rescueBox) {
+                rescueBox.classList.toggle('hidden', balance >= 0 || expenses === 0);
+            }
 
             if (income === 0 && expenses === 0) {
                 titleEl.textContent = "Démarrage";
