@@ -1063,6 +1063,7 @@
         };
         let currentTab = 'all';
         let monthOffset = 0;
+        let lastKnownDayKey = `${new Date().getFullYear()}-${new Date().getMonth()}-${new Date().getDate()}`;
 
         const CATEGORIES = {
             expense: [
@@ -1092,7 +1093,29 @@
             restoreGooglePlayPurchases();
             renderApp();
             checkUpcomingNotifications();
+            // Vérifie automatiquement toutes les minutes si on a changé de jour ou de mois
+            setInterval(checkAutoDateRollover, 60000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    checkAutoDateRollover();
+                }
+            });
         });
+
+        function checkAutoDateRollover() {
+            const now = new Date();
+            const newDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+            if (newDayKey !== lastKnownDayKey) {
+                const prevMonth = Number(lastKnownDayKey.split('-')[1]);
+                lastKnownDayKey = newDayKey;
+                // Si on change de mois, on bascule automatiquement sur le nouveau mois actuel
+                if (now.getMonth() !== prevMonth) {
+                    monthOffset = 0;
+                }
+                renderApp();
+                checkUpcomingNotifications();
+            }
+        }
 
         function getSelectedDate() {
             const now = new Date();
@@ -2321,7 +2344,11 @@
 
             const selectedDate = getSelectedDate();
             const monthKey = getSelectedMonthKey();
-            const monthLabel = selectedDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const now = new Date();
+            const isCurrentRealMonth = selectedDate.getFullYear() === now.getFullYear() && selectedDate.getMonth() === now.getMonth();
+            const monthLabel = isCurrentRealMonth
+                ? now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+                : selectedDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
             
             const monthBadge = document.getElementById('current-month-badge');
             monthBadge.textContent = monthLabel;
@@ -2355,7 +2382,6 @@
             balanceEl.textContent = formatCurrency(balance);
             balanceEl.className = `sensitive-amount text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
 
-            const now = new Date();
             const daysInSelectedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate();
             const daysRemaining = monthOffset === 0
                 ? Math.max(1, daysInSelectedMonth - now.getDate() + 1)
