@@ -1156,6 +1156,10 @@
                 if (savedSettings) {
                     settings = { ...settings, ...JSON.parse(savedSettings) };
                 }
+                // Réinitialise l'ancien badge supporter pendant la phase de test
+                if (!ENABLE_SUPPORT_DONATION && settings.isSupporter) {
+                    settings.isSupporter = false;
+                }
             } catch (e) {
                 items = [];
             }
@@ -1193,6 +1197,11 @@
             if (remote.categoryLimits) categoryLimits = remote.categoryLimits;
             if (remote.settings) settings = { ...settings, ...remote.settings };
 
+            // Force la réinitialisation du badge supporter tant que le mode test est actif
+            if (!ENABLE_SUPPORT_DONATION && settings.isSupporter) {
+                settings.isSupporter = false;
+            }
+
             localStorage.setItem('budgetflow_data_v1', JSON.stringify(items));
             localStorage.setItem('budgetflow_settings_v1', JSON.stringify(settings));
             localStorage.setItem('budgetflow_accounts_v1', JSON.stringify(accounts));
@@ -1216,27 +1225,7 @@
             const btnCoffee = document.getElementById('btn-support-coffee');
             const statusText = document.getElementById('supporter-status-text');
 
-            if (settings.isSupporter) {
-                if (bannerCard) {
-                    bannerCard.className = "bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm";
-                }
-                if (bannerIcon) {
-                    bannerIcon.textContent = "⭐";
-                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-300 text-amber-950 flex items-center justify-center flex-shrink-0 text-base shadow-sm";
-                }
-                if (bannerTitle) bannerTitle.textContent = "Membre Supporter ⭐";
-                if (bannerSub) bannerSub.textContent = "Merci beaucoup pour votre soutien ! ❤️";
-                if (bannerBtn) {
-                    bannerBtn.textContent = "Actif ✓";
-                    bannerBtn.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm whitespace-nowrap flex-shrink-0";
-                }
-
-                if (btnCoffee) {
-                    btnCoffee.textContent = "Badge actif ⭐";
-                    btnCoffee.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
-                }
-                if (statusText) statusText.textContent = "Merci beaucoup pour votre soutien ! ❤️";
-            } else if (!ENABLE_SUPPORT_DONATION) {
+            if (!ENABLE_SUPPORT_DONATION) {
                 if (bannerCard) {
                     bannerCard.className = "bg-slate-100/90 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm";
                 }
@@ -1256,6 +1245,26 @@
                     btnCoffee.className = "px-3 py-1.5 bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold rounded-xl transition whitespace-nowrap";
                 }
                 if (statusText) statusText.textContent = "Bientôt disponible à la sortie officielle";
+            } else if (settings.isSupporter) {
+                if (bannerCard) {
+                    bannerCard.className = "bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm";
+                }
+                if (bannerIcon) {
+                    bannerIcon.textContent = "⭐";
+                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-300 text-amber-950 flex items-center justify-center flex-shrink-0 text-base shadow-sm";
+                }
+                if (bannerTitle) bannerTitle.textContent = "Membre Supporter ⭐";
+                if (bannerSub) bannerSub.textContent = "Merci beaucoup pour votre soutien ! ❤️";
+                if (bannerBtn) {
+                    bannerBtn.textContent = "Actif ✓";
+                    bannerBtn.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm whitespace-nowrap flex-shrink-0";
+                }
+
+                if (btnCoffee) {
+                    btnCoffee.textContent = "Badge actif ⭐";
+                    btnCoffee.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
+                }
+                if (statusText) statusText.textContent = "Merci beaucoup pour votre soutien ! ❤️";
             } else {
                 if (bannerCard) {
                     bannerCard.className = "bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200/90 dark:border-amber-800/60 rounded-2xl p-3 shadow-sm";
@@ -1280,6 +1289,7 @@
         }
 
         async function restoreGooglePlayPurchases() {
+            if (!ENABLE_SUPPORT_DONATION) return;
             if (!('getDigitalGoodsService' in window)) return;
             try {
                 const service = await window.getDigitalGoodsService('https://play.google.com/billing');
@@ -1296,13 +1306,13 @@
         }
 
         async function handleGooglePlaySupport() {
-            if (settings.isSupporter) {
-                showToast("Votre badge ⭐ Membre Supporter est déjà actif !");
+            if (!ENABLE_SUPPORT_DONATION) {
+                showToast("Merci ! Le soutien au développeur sera activé dès la sortie officielle sur Google Play. 🙏");
                 return;
             }
 
-            if (!ENABLE_SUPPORT_DONATION) {
-                showToast("Merci ! Le soutien au développeur sera activé dès la sortie officielle sur Google Play. 🙏");
+            if (settings.isSupporter) {
+                showToast("Votre badge ⭐ Membre Supporter est déjà actif !");
                 return;
             }
 
