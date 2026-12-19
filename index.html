@@ -791,7 +791,7 @@
                     <button type="button" onclick="clearAllData()" class="text-rose-500 hover:underline font-semibold">Tout effacer</button>
                 </div>
                 <div class="text-center text-[11px] text-slate-400">
-                    BudgetFlow v1.7.0
+                    BudgetFlow v1.6.2
                 </div>
             </div>
         </div>
@@ -1819,7 +1819,7 @@
             try {
                 const backupPayload = {
                     app: "BudgetFlow",
-                    version: "1.6.1",
+                    version: "1.6.2",
                     exportedAt: new Date().toISOString(),
                     items,
                     accounts,
@@ -1901,7 +1901,7 @@
             if (!message) return;
 
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
-            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.1`);
+            const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.2`);
             
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
             
