@@ -1086,6 +1086,74 @@
         let monthOffset = 0;
         let lastKnownDayKey = `${new Date().getFullYear()}-${new Date().getMonth()}-${new Date().getDate()}`;
 
+        // Catégories de dépenses et revenus
+        const CATEGORIES = {
+            expense: [
+                { label: '🏠 Loyer / Logement' },
+                { label: '🛒 Courses / Alimentation' },
+                { label: '⚡ Électricité / Gaz / Eau' },
+                { label: '📱 Téléphone / Internet' },
+                { label: '📺 Abonnements (Netflix, Spotify...)' },
+                { label: '🚗 Transport / Essence / Navigo' },
+                { label: '🛡️ Assurance / Mutuelle' },
+                { label: '💳 Paiement en 3x / 4x' },
+                { label: '🏛️ Impôts / Taxes' },
+                { label: '🎉 Loisirs / Sorties / Resto' },
+                { label: '🏥 Santé' },
+                { label: '📦 Autre facture' }
+            ],
+            income: [
+                { label: '💼 Salaire' },
+                { label: '🏛️ CAF / Aides' },
+                { label: '📈 Prime / Bonus' },
+                { label: '🔄 Remboursement' },
+                { label: '🎁 Cadeau / Vente' },
+                { label: '💰 Autre revenu' }
+            ]
+        };
+
+        // --- GESTION DES DATES & NAVIGATION ENTRE LES MOIS ---
+        function getSelectedDate() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+        }
+
+        function getSelectedMonthKey() {
+            const d = getSelectedDate();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getMonthIndexFromKey(key) {
+            if (!key || typeof key !== 'string') {
+                const now = new Date();
+                return now.getFullYear() * 12 + now.getMonth();
+            }
+            const [y, m] = key.split('-').map(Number);
+            return y * 12 + (m - 1);
+        }
+
+        function changeMonth(delta) {
+            monthOffset += delta;
+            renderApp();
+            checkUpcomingNotifications();
+        }
+
+        // Détecte automatiquement le changement de jour/mois si l'appli reste ouverte
+        function checkDayRollover() {
+            const now = new Date();
+            const currentDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+            if (currentDayKey !== lastKnownDayKey) {
+                const prevParts = lastKnownDayKey.split('-').map(Number);
+                const monthChanged = prevParts[0] !== now.getFullYear() || prevParts[1] !== now.getMonth();
+                lastKnownDayKey = currentDayKey;
+                if (monthChanged) {
+                    monthOffset = 0;
+                }
+                renderApp();
+                checkUpcomingNotifications();
+            }
+        }
+
         // Dictionnaire de logos automatiques pour les marques et services courants
         const BRAND_LOGOS = [
             { keywords: ['netflix'], label: 'N', bg: 'bg-neutral-950', text: 'text-red-600' },
@@ -2713,6 +2781,20 @@
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
         }
+
+        // --- INITIALISATION AU DÉMARRAGE DE L'APPLICATION ---
+        loadData();
+        applyPrivacyBlurState();
+        applySupporterBadgeState();
+        renderApp();
+        checkUpcomingNotifications();
+        restoreGooglePlayPurchases();
+
+        // Vérification régulière du changement de jour / mois (à minuit ou au retour dans l'appli)
+        setInterval(checkDayRollover, 60000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkDayRollover();
+        });
     </script>
 </body>
 </html>
