@@ -60,16 +60,17 @@
     <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white pt-4 pb-5 px-5 shadow-lg sticky top-0 z-10 rounded-b-3xl">
         <div class="max-w-md mx-auto">
             <!-- Barre supérieure : Titre complet + Icônes outils -->
-            <div class="flex justify-between items-center mb-2">
+            <div class="flex justify-between items-center gap-2 mb-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
                     <h1 class="text-lg font-bold tracking-tight whitespace-nowrap">BudgetFlow</h1>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <!-- Bouton Compte Cloud / Transfert -->
-                    <button type="button" onclick="toggleCloudModal(true)" id="btn-cloud-sync" class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-full transition flex items-center gap-1.5 text-[11px] font-bold" title="Sauvegarde & Transfert de téléphone">
-                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-                        <span id="cloud-btn-label">Sauvegarde</span>
+                    <!-- Bouton Compte Cloud / Transfert (texte masqué automatiquement sur écrans étroits < 400px) -->
+                    <button type="button" onclick="toggleCloudModal(true)" id="btn-cloud-sync" class="p-2 min-[400px]:px-2.5 min-[400px]:py-1.5 bg-white/15 hover:bg-white/25 rounded-full transition flex items-center gap-1.5 text-[11px] font-bold" title="Sauvegarde & Transfert de téléphone">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300 flex-shrink-0"></span>
+                        <svg class="w-3.5 h-3.5 min-[400px]:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                        <span id="cloud-btn-label" class="hidden min-[400px]:inline">Sauvegarde</span>
                     </button>
                     <!-- Bouton Mode Discrétion -->
                     <button type="button" onclick="togglePrivacyBlur()" id="btn-privacy-blur" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Masquer/Afficher les montants">
