@@ -102,10 +102,13 @@
                 <div class="text-center space-y-1.5">
                     <p id="savings-account-label" class="text-[10px] uppercase tracking-[0.16em] text-indigo-100 font-bold">Épargne totale • Livret A</p>
                     <p id="savings-balance" class="text-4xl font-black tracking-tight">0,00 €</p>
-                    <div class="flex justify-center">
+                    <div class="flex flex-col items-center gap-1.5">
                         <span id="savings-goal-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/20 border border-white/15 text-[11px] font-bold text-indigo-50">
                             🎯 Objectif non défini
                         </span>
+                        <p id="savings-success-msg" class="hidden text-[11px] font-semibold text-emerald-50/95 bg-white/12 border border-white/20 rounded-2xl px-3.5 py-2 leading-snug max-w-xs">
+                            Félicitations ! Tu as réussi 💪 Garde ce bel élan et reste vigilant(e) la prochaine fois : je n’ai pas envie de te revoir ici, tu mérites de rester tranquille dans le vert 💚
+                        </p>
                     </div>
                 </div>
                 <div id="savings-goal-progress-wrap" class="hidden space-y-1">
@@ -156,55 +159,75 @@
                 </div>
                 <button type="button" onclick="openAddModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex-shrink-0">Simuler</button>
             </div>
+
+            <div id="overdraft-card" class="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-3 shadow-sm flex items-center justify-between gap-3 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="overdraft-card-icon" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg flex-shrink-0">🛡️</div>
+                    <div class="min-w-0">
+                        <p id="overdraft-card-title" class="text-xs font-extrabold text-amber-950 truncate">En découvert ?</p>
+                        <p id="overdraft-card-sub" class="text-[11px] text-amber-800/80 truncate">Un plan simple et positif pour repartir dans le vert</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openOverdraftModal()" id="overdraft-card-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex-shrink-0 transition">Voir le plan</button>
+            </div>
+
+            <!-- Bulle de conseils personnalisés (discrète et bien incrustée) -->
+            <div id="smart-tip-card" class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-sm flex items-start justify-between gap-2.5 transition-colors">
+                <div class="flex items-start gap-2.5 min-w-0">
+                    <span id="smart-tip-icon" class="text-base leading-none mt-0.5 flex-shrink-0">💡</span>
+                    <div class="min-w-0">
+                        <p id="smart-tip-title" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Conseil du moment</p>
+                        <p id="smart-tip-text" class="text-[11px] font-medium text-slate-700 leading-snug mt-0.5">Ajoute tes revenus et factures pour recevoir des conseils adaptés à ton budget.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" title="Autre conseil">↻</button>
+            </div>
         </section>
 
-        <!-- Onglets -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button type="button" onclick="setTab('all')" id="tab-all" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0">Tout</button>
-            <button type="button" onclick="setTab('expense')" id="tab-expense" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
-            <button type="button" onclick="setTab('upcoming')" id="tab-upcoming" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">⏳ À venir (0)</button>
-            <button type="button" onclick="setTab('split')" id="tab-split" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">💳 3x / 4x (0)</button>
-            <button type="button" onclick="setTab('income')" id="tab-income" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Revenus (0)</button>
-        </div>
+        <!-- Onglets de catégories -->
+        <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" id="tab-all" onclick="setTab('all')" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0">Tout</button>
+            <button type="button" id="tab-expense" onclick="setTab('expense')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
+            <button type="button" id="tab-upcoming" onclick="setTab('upcoming')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">⏳ À venir (0)</button>
+            <button type="button" id="tab-split" onclick="setTab('split')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">💳 3x / 4x (0)</button>
+            <button type="button" id="tab-income" onclick="setTab('income')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Revenus (0)</button>
+        </section>
 
-        <!-- Recherche -->
-        <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-            <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200/80 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-        </div>
+        <!-- Barre de recherche -->
+        <section class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+            <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+        </section>
 
         <!-- Filtres de statut -->
-        <div class="flex items-center justify-between gap-2">
+        <section class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button type="button" onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0">Toutes</button>
-                <button type="button" onclick="setStatusFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">À payer</button>
-                <button type="button" onclick="setStatusFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Payées ✓</button>
-                <button type="button" onclick="setStatusFilter('postponed')" id="filter-postponed" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
+                <button type="button" id="filter-all" onclick="setStatusFilter('all')" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0">Toutes</button>
+                <button type="button" id="filter-unpaid" onclick="setStatusFilter('unpaid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">À payer</button>
+                <button type="button" id="filter-paid" onclick="setStatusFilter('paid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Payées ✓</button>
+                <button type="button" id="filter-postponed" onclick="setStatusFilter('postponed')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
             </div>
-            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 flex-shrink-0">0/0 payées</span>
-        </div>
+            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap flex-shrink-0">0/0 payées</span>
+        </section>
 
         <!-- Liste des opérations -->
-        <div id="operations-list" class="space-y-2.5"></div>
+        <section id="operations-list" class="space-y-2"></section>
 
-        <!-- Section Dashboard & Statistiques -->
-        <section id="dashboard-section" class="pt-4 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-black text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Temps réel</span>
-            </div>
+        <!-- Dashboard & Statistiques -->
+        <section id="dashboard-section" class="pt-3 space-y-3">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Graphique de répartition</h3>
-                    <span id="dash-total-expense" class="text-[11px] font-bold text-slate-400">0,00 € total</span>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Graphique de répartition</span>
+                    <span id="dash-total-expense" class="text-[11px] font-bold text-slate-700">0,00 € total</span>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="relative w-28 h-28 flex-shrink-0">
                         <svg id="donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                            <span class="text-[9px] text-slate-400 font-semibold">Charges</span>
-                            <span id="donut-center-pct" class="text-sm font-extrabold text-slate-800">0%</span>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="donut-center-pct" class="text-base font-black text-slate-900 leading-none">0%</span>
+                            <span class="text-[9px] text-slate-400 font-semibold mt-0.5">des revenus</span>
                         </div>
                     </div>
                     <div id="donut-legend" class="flex-1 space-y-1.5 min-w-0"></div>
@@ -212,13 +235,14 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-                <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Prochains prélèvements</h3>
-                    <span id="upcoming-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">0 à venir</span>
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">📅 Prochains prélèvements</span>
+                    <span id="upcoming-count" class="text-[10px] font-bold text-emerald-700">0 à venir</span>
                 </div>
                 <div id="upcoming-list" class="divide-y divide-slate-100"></div>
             </div>
         </section>
+
     </main>
 
     <!-- CONTENU PRINCIPAL : LIVRET / ÉPARGNE -->
@@ -475,6 +499,58 @@
         </div>
     </div>
 
+    <!-- Modale Plan anti-découvert (version positive & motivante) -->
+    <div id="overdraft-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛡️ Plan anti-découvert</h3>
+                <button type="button" onclick="closeModal('overdraft-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+
+            <!-- Message positif d'encouragement -->
+            <div id="overdraft-motivation-banner" class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3 flex items-start gap-2.5">
+                <span class="text-lg leading-none">💪</span>
+                <p id="overdraft-motivation-text" class="text-[11px] font-bold text-emerald-900 leading-snug">Respire, c’est temporaire ! Un petit pas par jour suffit pour retrouver un budget serein.</p>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Montant actuel de ton découvert (€)</label>
+                <div class="flex items-center gap-2">
+                    <input type="number" step="1" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 120" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    <span class="text-xs font-extrabold text-slate-500">€</span>
+                </div>
+            </div>
+
+            <div id="overdraft-plan-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-600">Cap fin de mois (<span id="overdraft-days-left">0</span> j)</span>
+                    <span id="overdraft-status-pill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Tout va bien ✓</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="bg-white rounded-xl border border-slate-200/70 p-2.5 text-center">
+                        <p class="text-[10px] font-semibold text-slate-400">Petit pas / jour</p>
+                        <p id="overdraft-per-day" class="text-sm font-black text-emerald-700 mt-0.5">0,00 €</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200/70 p-2.5 text-center">
+                        <p class="text-[10px] font-semibold text-slate-400">Cap / semaine</p>
+                        <p id="overdraft-per-week" class="text-sm font-black text-teal-700 mt-0.5">0,00 €</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">3 victoires faciles dès aujourd’hui</p>
+                <ul class="space-y-1.5 text-[11px] font-medium text-slate-700">
+                    <li class="bg-emerald-50/50 border border-emerald-100 rounded-xl px-3 py-2">🌱 <strong>Défi 48h :</strong> mets en pause les petits achats non essentiels — chaque euro compte !</li>
+                    <li class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">↻ <strong>Respirer un peu :</strong> reporte une facture à venir de quelques jours ou au mois prochain.</li>
+                    <li class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">✨ <strong>Tri gagnant :</strong> suspends un abonnement oublié pour récupérer du pouvoir d’achat.</li>
+                </ul>
+            </div>
+
+            <button type="button" onclick="createOverdraftRecoveryGoal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">🚀 Lancer mon défi « Retour dans le vert »</button>
+        </div>
+    </div>
+
     <!-- Petit toast de notification interne -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
@@ -487,7 +563,8 @@
         const APP_RELEASE_NOTES = [
             '↻ Nouveau report rapide : choisissez exactement le jour du mois ou décalez au mois suivant',
             '💳 Paiements en 2x/3x/4x : toute la série se décale automatiquement (comme sur Alma)',
-            '↩️ Nouveau bouton « Annuler le report » pour remettre une facture à sa date d’origine'
+            '↩️ Nouveau bouton « Annuler le report » pour remettre une facture à sa date d’origine',
+            '🛡️ Nouveau Plan anti-découvert positif et motivant pour revenir dans le vert'
         ];
 
         // Configuration Firebase officielle de BudgetFlow
@@ -520,6 +597,7 @@
         let activeTab = 'all';
         let statusFilter = 'all';
         let privacyMode = false;
+        let smartTipIndex = 0;
 
         let accounts = loadAccounts();
         let activeAccountId = 'main';
@@ -827,6 +905,31 @@
                 document.getElementById('kpi-ratio').textContent = ratio + '%';
                 document.getElementById('kpi-ratio-bar').style.width = ratio + '%';
 
+                const odCard = document.getElementById('overdraft-card');
+                const odIcon = document.getElementById('overdraft-card-icon');
+                const odTitle = document.getElementById('overdraft-card-title');
+                const odSub = document.getElementById('overdraft-card-sub');
+                const odBtn = document.getElementById('overdraft-card-btn');
+                if (odCard && odIcon && odTitle && odSub && odBtn) {
+                    if (remaining < 0) {
+                        odCard.className = 'bg-rose-50/90 rounded-2xl border border-rose-200 p-3 shadow-sm flex items-center justify-between gap-3 transition-colors';
+                        odIcon.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg flex-shrink-0';
+                        odTitle.className = 'text-xs font-extrabold text-rose-950 truncate';
+                        odTitle.textContent = 'En découvert ce mois-ci ?';
+                        odSub.className = 'text-[11px] text-rose-800/85 truncate';
+                        odSub.textContent = `Plan positif pour combler ${formatMoney(Math.abs(remaining))}`;
+                        odBtn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold flex-shrink-0 transition';
+                    } else {
+                        odCard.className = 'bg-amber-50/70 rounded-2xl border border-amber-200/80 p-3 shadow-sm flex items-center justify-between gap-3 transition-colors';
+                        odIcon.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg flex-shrink-0';
+                        odTitle.className = 'text-xs font-extrabold text-amber-950 truncate';
+                        odTitle.textContent = 'En découvert ?';
+                        odSub.className = 'text-[11px] text-amber-800/80 truncate';
+                        odSub.textContent = 'Un plan simple et positif pour repartir dans le vert';
+                        odBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex-shrink-0 transition';
+                    }
+                }
+
                 document.getElementById('tab-expense').textContent = `Factures (${expenses.length})`;
                 document.getElementById('tab-upcoming').textContent = `⏳ À venir (${upcoming.length})`;
                 document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
@@ -839,7 +942,62 @@
 
                 renderList();
                 renderDashboard(expenses, totalExpense, ratio);
+                renderSmartTip(remaining, totalIncome, expenses, upcoming, splits);
             }
+        }
+
+        function getSmartTips(remaining, totalIncome, expenses, upcoming, splits) {
+            const tips = [];
+            if (remaining < 0) {
+                tips.push({ icon: '🛡️', title: 'On respire', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Clique sur une facture à venir pour la reporter et souffler un peu.` });
+                tips.push({ icon: '🌱', title: 'Petit pas gagnant', text: 'Mettre en pause les petits achats non essentiels pendant 48h aide souvent à regagner vite du terrain.' });
+                tips.push({ icon: '💪', title: 'Objectif clair', text: 'Lance le défi « Retour au vert » pour voir ton découvert descendre petit à petit vers 0,00 €.' });
+            } else if (totalIncome > 0 && remaining < totalIncome * 0.1) {
+                tips.push({ icon: '⚠️', title: 'Marge serrée', text: `Il te reste moins de 10 % de tes revenus. Utilise « Puis-je me le permettre ? » avant tout achat plaisir.` });
+            } else if (remaining > 0) {
+                tips.push({ icon: '💚', title: 'Bien géré !', text: `Tu as ${formatMoney(remaining)} de marge : pourquoi ne pas glisser 10 ou 20 € sur un livret d’épargne ?` });
+            }
+
+            if (splits.length >= 2) {
+                tips.push({ icon: '💳', title: 'Astuce 3x / 4x', text: `Tu as ${splits.length} paiements échelonnés en cours. Attendre la fin d’un 3x/4x avant d’en reprendre un garde ton budget léger.` });
+            }
+            if (upcoming.length > 0) {
+                const nextUp = [...upcoming].sort((a, b) => (a.day || 1) - (b.day || 1))[0];
+                tips.push({ icon: '📅', title: 'Prochaine échéance', text: `Pense à « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` });
+            }
+            if (expenses.length === 0 && totalIncome === 0) {
+                tips.push({ icon: '💡', title: 'Bienvenue', text: 'Ajoute tes revenus et factures du mois avec le bouton + pour débloquer des conseils personnalisés.' });
+            }
+
+            // Conseils généraux bienveillants
+            tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
+            tips.push({ icon: '🔍', title: 'Tri gagnant', text: 'Un abonnement que tu n’utilises plus ce mois-ci ? Le suspendre, c’est de l’argent gagné immédiatement.' });
+            return tips;
+        }
+
+        function renderSmartTip(remaining, totalIncome, expenses, upcoming, splits) {
+            const iconEl = document.getElementById('smart-tip-icon');
+            const titleEl = document.getElementById('smart-tip-title');
+            const textEl = document.getElementById('smart-tip-text');
+            if (!iconEl || !titleEl || !textEl) return;
+
+            const tips = getSmartTips(remaining, totalIncome, expenses, upcoming, splits);
+            const tip = tips[smartTipIndex % tips.length];
+            iconEl.textContent = tip.icon;
+            titleEl.textContent = tip.title;
+            textEl.textContent = tip.text;
+        }
+
+        function nextSmartTip() {
+            smartTipIndex += 1;
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const incomes = monthItems.filter(i => i.type === 'income');
+            const expenses = monthItems.filter(i => i.type !== 'income');
+            const upcoming = expenses.filter(e => !e._viewPaid);
+            const splits = expenses.filter(e => e._isSplit);
+            const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
+            const totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
+            renderSmartTip(totalIncome - totalExpense, totalIncome, expenses, upcoming, splits);
         }
 
         function renderSavingsDashboard(acc) {
@@ -847,25 +1005,65 @@
             const totalIn = moves.filter(m => m.type === 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
             const totalOut = moves.filter(m => m.type !== 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
             const balance = totalIn - totalOut;
+            const goal = Number(acc.goal || 0);
+            const isRecovery = (acc.name || '').toLowerCase().includes('retour au vert');
 
-            document.getElementById('savings-account-label').textContent = `Épargne totale • ${acc.name}`;
-            document.getElementById('savings-balance').textContent = formatMoney(balance);
+            const labelEl = document.getElementById('savings-account-label');
+            const balEl = document.getElementById('savings-balance');
+            const badge = document.getElementById('savings-goal-badge');
+            const successMsg = document.getElementById('savings-success-msg');
+            const wrap = document.getElementById('savings-goal-progress-wrap');
+            const goalBar = document.getElementById('savings-goal-bar');
+            const header = document.getElementById('app-header');
+
             document.getElementById('savings-total-in').textContent = '+ ' + formatMoney(totalIn);
             document.getElementById('savings-total-out').textContent = '- ' + formatMoney(totalOut);
 
-            const goal = Number(acc.goal || 0);
-            const badge = document.getElementById('savings-goal-badge');
-            const wrap = document.getElementById('savings-goal-progress-wrap');
-            if (goal > 0) {
+            if (isRecovery && goal > 0) {
+                const remainingDebt = Math.max(0, goal - balance);
                 const pct = Math.max(0, Math.min(100, Math.round((balance / goal) * 100)));
-                badge.textContent = `🎯 Objectif : ${formatMoney(goal)} (${pct}%)`;
+                const isDone = remainingDebt <= 0;
+
+                labelEl.textContent = isDone ? 'Bravo • Découvert comblé 🎉' : `Reste à combler • ${acc.name}`;
+                balEl.textContent = isDone ? '0,00 €' : '- ' + formatMoney(remainingDebt);
+                badge.textContent = isDone
+                    ? '✅ Tu es dans le vert !'
+                    : `🎉 ${formatMoney(Math.max(0, balance))} comblés sur ${formatMoney(goal)} (${pct}%)`;
+
+                if (successMsg) {
+                    successMsg.classList.toggle('hidden', !isDone);
+                }
+
                 wrap.classList.remove('hidden');
-                document.getElementById('savings-goal-text').textContent = `${formatMoney(balance)} / ${formatMoney(goal)}`;
+                document.getElementById('savings-goal-text').textContent = isDone
+                    ? `Défi réussi (${formatMoney(goal)} / ${formatMoney(goal)})`
+                    : `${formatMoney(Math.max(0, balance))} / ${formatMoney(goal)} comblés`;
                 document.getElementById('savings-goal-pct').textContent = `${pct}%`;
-                document.getElementById('savings-goal-bar').style.width = `${pct}%`;
+                goalBar.style.width = `${pct}%`;
+                goalBar.className = isDone
+                    ? 'h-full bg-emerald-300 rounded-full transition-all duration-300'
+                    : 'h-full bg-amber-300 rounded-full transition-all duration-300';
+
+                if (isDone) {
+                    header.className = 'bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300';
+                }
             } else {
-                badge.textContent = '🎯 Aucun objectif défini';
-                wrap.classList.add('hidden');
+                labelEl.textContent = `Épargne totale • ${acc.name}`;
+                balEl.textContent = formatMoney(balance);
+                goalBar.className = 'h-full bg-amber-300 rounded-full transition-all duration-300';
+                if (successMsg) successMsg.classList.add('hidden');
+
+                if (goal > 0) {
+                    const pct = Math.max(0, Math.min(100, Math.round((balance / goal) * 100)));
+                    badge.textContent = `🎯 Objectif : ${formatMoney(goal)} (${pct}%)`;
+                    wrap.classList.remove('hidden');
+                    document.getElementById('savings-goal-text').textContent = `${formatMoney(balance)} / ${formatMoney(goal)}`;
+                    document.getElementById('savings-goal-pct').textContent = `${pct}%`;
+                    goalBar.style.width = `${pct}%`;
+                } else {
+                    badge.textContent = '🎯 Aucun objectif défini';
+                    wrap.classList.add('hidden');
+                }
             }
 
             document.getElementById('savings-moves-count').textContent = `${moves.length} mouvement${moves.length > 1 ? 's' : ''}`;
@@ -1352,6 +1550,73 @@
         function openAddModal() { openModal('add-modal'); }
         function openSettingsModal() { openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
+
+        function openOverdraftModal() {
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const totalExpense = monthItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const remaining = totalIncome - totalExpense;
+            const input = document.getElementById('overdraft-amount-input');
+            if (input) {
+                input.value = remaining < 0 ? Math.abs(remaining).toFixed(0) : '';
+            }
+            updateOverdraftPlan();
+            openModal('overdraft-modal');
+        }
+
+        function updateOverdraftPlan() {
+            const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0');
+            const amount = isNaN(val) || val < 0 ? 0 : val;
+            const daysLeft = getDaysLeft();
+            const perDay = amount / daysLeft;
+            const perWeek = Math.min(amount, perDay * 7);
+
+            const daysEl = document.getElementById('overdraft-days-left');
+            const dayEl = document.getElementById('overdraft-per-day');
+            const weekEl = document.getElementById('overdraft-per-week');
+            const pillEl = document.getElementById('overdraft-status-pill');
+            const msgEl = document.getElementById('overdraft-motivation-text');
+
+            if (daysEl) daysEl.textContent = daysLeft;
+            if (dayEl) dayEl.textContent = formatMoney(perDay);
+            if (weekEl) weekEl.textContent = formatMoney(perWeek);
+            if (pillEl) {
+                if (amount > 0) {
+                    pillEl.textContent = 'Objectif atteignable 💪';
+                    pillEl.className = 'px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-extrabold';
+                } else {
+                    pillEl.textContent = 'Tout va bien ✓';
+                    pillEl.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold';
+                }
+            }
+            if (msgEl) {
+                if (amount === 0) {
+                    msgEl.textContent = 'Bravo, tu es déjà dans le vert ! Continue comme ça pour garder ton avance.';
+                } else if (amount <= 100) {
+                    msgEl.textContent = 'Respire, c’est tout à fait rattrapable ! Quelques petits gestes cette semaine et tu repasses dans le vert.';
+                } else {
+                    msgEl.textContent = 'Ne te décourage pas : un objectif clair par jour te permet de reprendre le contrôle en douceur.';
+                }
+            }
+        }
+
+        function createOverdraftRecoveryGoal() {
+            const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0');
+            const amount = isNaN(val) || val <= 0 ? 100 : Math.round(val);
+            const id = 'acc_' + Date.now();
+            accounts.push({
+                id,
+                name: 'Retour au vert',
+                icon: '🌱',
+                type: 'savings',
+                goal: amount
+            });
+            saveAccounts();
+            activeAccountId = id;
+            closeModal('overdraft-modal');
+            showToast(`🌱 Défi « Retour au vert » (${amount} €) lancé !`);
+            renderAll();
+        }
 
         function handleAddOperation(e) {
             e.preventDefault();
