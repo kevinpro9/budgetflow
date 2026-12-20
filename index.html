@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.8.8</title>
+    <title>BudgetFlow - v1.9.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -175,12 +175,13 @@
 
         <!-- Filtres de statut -->
         <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Toutes</button>
-                <button type="button" onclick="setStatusFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold">À payer</button>
-                <button type="button" onclick="setStatusFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold">Payées ✓</button>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0">Toutes</button>
+                <button type="button" onclick="setStatusFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">À payer</button>
+                <button type="button" onclick="setStatusFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Payées ✓</button>
+                <button type="button" onclick="setStatusFilter('postponed')" id="filter-postponed" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
             </div>
-            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700">0/0 payées</span>
+            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 flex-shrink-0">0/0 payées</span>
         </div>
 
         <!-- Liste des opérations -->
@@ -343,6 +344,22 @@
                     <option value="Autre">📌 Autre</option>
                 </select>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Enregistrer les modifications</button>
+
+                <!-- Section Reporter cette échéance -->
+                <div id="edit-postpone-section" class="hidden pt-2 border-t border-slate-100 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 text-center">↻ Reporter cette échéance</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1">
+                            <span class="text-[10px] font-bold text-amber-800 whitespace-nowrap">Le</span>
+                            <input type="number" min="1" max="31" id="edit-postpone-day-input" class="w-full bg-transparent text-center text-xs font-extrabold text-amber-900 focus:outline-none" placeholder="15">
+                            <button type="button" onclick="postponeToSpecificDayFromEditModal()" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-extrabold transition">OK</button>
+                        </div>
+                        <button type="button" onclick="postponeFromEditModal()" class="py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-[11px] font-extrabold transition">Mois suiv.</button>
+                    </div>
+                </div>
+
+                <!-- Bouton Annuler le report -->
+                <button type="button" id="edit-undo-postpone-btn" onclick="undoPostponeFromEditModal()" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold transition">↩️ Annuler le report (remettre à l’origine)</button>
             </form>
         </div>
     </div>
@@ -375,7 +392,7 @@
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
                     <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.8</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.0</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
@@ -427,7 +444,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.8.8</span>
+                <span class="text-xs font-bold text-slate-400">v1.9.0</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -466,11 +483,11 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.8.8';
+        const APP_VERSION = '1.9.0';
         const APP_RELEASE_NOTES = [
-            '✏️ Cliquez sur n’importe quelle facture ou revenu pour ouvrir sa fiche et la modifier',
-            '📅 Le nom du mois s’affiche maintenant à côté du jour (ex: • Le 8 décembre)',
-            '☁️ Sauvegarde Cloud Firebase avec code court BF-XXXX'
+            '↻ Nouveau report rapide : choisissez exactement le jour du mois ou décalez au mois suivant',
+            '💳 Paiements en 2x/3x/4x : toute la série se décale automatiquement (comme sur Alma)',
+            '↩️ Nouveau bouton « Annuler le report » pour remettre une facture à sa date d’origine'
         ];
 
         // Configuration Firebase officielle de BudgetFlow
@@ -618,6 +635,13 @@
             return getMonthKey(next);
         }
 
+        function shiftMonthKey(key, delta) {
+            if (!key) return getMonthKey(currentDate);
+            const [y, m] = key.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            return getMonthKey(d);
+        }
+
         function monthDiff(fromKey, toKey) {
             if (!fromKey || !toKey) return 0;
             const [fy, fm] = fromKey.split('-').map(Number);
@@ -656,7 +680,17 @@
 
             items.forEach(it => {
                 if (String(it.accountId || 'main') !== String(activeAccountId)) return;
-                if (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(viewKey)) return;
+
+                if (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(viewKey)) {
+                    result.push({
+                        ...it,
+                        _viewPaid: false,
+                        _movedOut: true,
+                        _installmentLabel: null,
+                        _isSplit: isSplitItem(it)
+                    });
+                    return;
+                }
 
                 const startKey = it.startMonth || it.month || viewKey;
                 const diff = monthDiff(startKey, viewKey);
@@ -667,6 +701,7 @@
                         result.push({
                             ...it,
                             _viewPaid: isItemPaidForMonth(it, viewKey),
+                            _movedOut: false,
                             _installmentLabel: `${diff + 1}/${totalInst}`,
                             _isSplit: true
                         });
@@ -679,6 +714,7 @@
                         result.push({
                             ...it,
                             _viewPaid: isItemPaidForMonth(it, viewKey),
+                            _movedOut: false,
                             _installmentLabel: null,
                             _isSplit: isSplitItem(it)
                         });
@@ -690,6 +726,7 @@
                     result.push({
                         ...it,
                         _viewPaid: isItemPaidForMonth(it, viewKey),
+                        _movedOut: false,
                         _installmentLabel: null,
                         _isSplit: isSplitItem(it)
                     });
@@ -769,8 +806,9 @@
                 document.getElementById('kpi-account-label').textContent = `Reste à vivre • ${currentAcc.name}`;
 
                 const monthItems = getMonthItems();
-                const incomes = monthItems.filter(i => i.type === 'income');
-                const expenses = monthItems.filter(i => i.type !== 'income');
+                const activeItems = monthItems.filter(i => !i._movedOut);
+                const incomes = activeItems.filter(i => i.type === 'income');
+                const expenses = activeItems.filter(i => i.type !== 'income');
                 const upcoming = expenses.filter(e => !e._viewPaid);
                 const splits = expenses.filter(e => e._isSplit);
 
@@ -794,7 +832,10 @@
                 document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
                 document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
                 const paidCount = expenses.filter(e => e._viewPaid).length;
+                const postponedCount = monthItems.filter(e => e._movedOut || e.postponed || (e.name || '').toLowerCase().includes('(reportée)')).length;
                 document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} payées`;
+                const filterPostponedBtn = document.getElementById('filter-postponed');
+                if (filterPostponedBtn) filterPostponedBtn.textContent = `Reportées (${postponedCount})`;
 
                 renderList();
                 renderDashboard(expenses, totalExpense, ratio);
@@ -924,11 +965,12 @@
             let filtered = getMonthItems();
 
             if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income');
-            if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid);
-            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit);
+            if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
+            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
             if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
-            if (statusFilter === 'paid') filtered = filtered.filter(i => i._viewPaid);
-            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid);
+            if (statusFilter === 'paid') filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
+            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
+            if (statusFilter === 'postponed') filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (filtered.length === 0) {
@@ -939,31 +981,34 @@
             const monthName = getCurrentMonthName();
             listEl.innerHTML = filtered.map(it => {
                 const isIncome = it.type === 'income';
-                const letter = (it.name || '?').trim().charAt(0).toUpperCase();
+                const isMovedOut = Boolean(it._movedOut);
+                const cleanName = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
+                const letter = (cleanName || '?').trim().charAt(0).toUpperCase();
                 const safeId = String(it.id ?? '').replace(/'/g, "\\'");
-                const postponeBtn = (!isIncome && !it._viewPaid)
-                    ? `<button type="button" onclick="postponeItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-sm font-bold flex items-center justify-center" title="Reporter au mois suivant">↻</button>`
-                    : '';
-                const instBadge = it._installmentLabel
+                const instBadge = (!isMovedOut && it._installmentLabel)
                     ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">${it._installmentLabel}</span>`
-                    : (it.recurring ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold">↻</span>` : '');
+                    : ((!isMovedOut && it.recurring) ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold">↻</span>` : '');
+                const postponedBadge = isMovedOut
+                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[9px] font-bold">→ Reportée</span>`
+                    : ((it.postponed || (it.name || '').toLowerCase().includes('(reportée)'))
+                        ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[9px] font-bold">Reportée</span>`
+                        : '');
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2 ${isMovedOut ? 'opacity-65' : ''}">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <input type="checkbox" ${it._viewPaid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                            <input type="checkbox" ${it._viewPaid ? 'checked' : ''} ${isMovedOut ? 'disabled' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
                             <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                                 <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid ? 'line-through opacity-60' : ''}">
-                                        <span class="truncate">${it.name}</span>${instBadge}
+                                    <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
+                                        <span class="truncate">${cleanName}</span>${instBadge}${postponedBadge}
                                     </p>
-                                    <p class="text-[10px] text-slate-400 truncate">${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}</p>
+                                    <p class="text-[10px] text-slate-400 truncate">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}`}</p>
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                            <button type="button" onclick="openEditModal('${safeId}')" class="text-xs font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap mr-0.5 hover:opacity-80 transition">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</button>
-                            ${postponeBtn}
+                            <button type="button" onclick="openEditModal('${safeId}')" class="text-xs font-extrabold ${isMovedOut ? 'text-slate-400' : (isIncome ? 'text-emerald-600' : 'text-rose-600')} whitespace-nowrap mr-0.5 hover:opacity-80 transition">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</button>
                             <button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 text-base font-bold flex items-center justify-center" title="Supprimer">×</button>
                         </div>
                     </div>`;
@@ -973,14 +1018,63 @@
         function openEditModal(id) {
             const it = items.find(i => String(i.id) === String(id));
             if (!it) return;
+            const viewKey = getMonthKey(currentDate);
+            const isMovedOut = Array.isArray(it.skippedMonths) && it.skippedMonths.includes(viewKey);
+
             document.getElementById('edit-op-id').value = it.id;
             const typeRadio = document.querySelector(`input[name="edit-op-type"][value="${it.type === 'income' ? 'income' : 'expense'}"]`);
             if (typeRadio) typeRadio.checked = true;
-            document.getElementById('edit-op-name').value = it.name || '';
+            document.getElementById('edit-op-name').value = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
             document.getElementById('edit-op-amount').value = it.amount || '';
             document.getElementById('edit-op-day').value = it.day || 1;
+            const dayInput = document.getElementById('edit-postpone-day-input');
+            if (dayInput) dayInput.value = it.day || 15;
             document.getElementById('edit-op-category').value = it.category || 'Autre';
+
+            const postponeSection = document.getElementById('edit-postpone-section');
+            const undoBtn = document.getElementById('edit-undo-postpone-btn');
+            const isPaid = isItemPaidForMonth(it, viewKey);
+            const isPostponedState = isMovedOut || Boolean(it.postponed) || Boolean(it.originalMonth);
+
+            if (postponeSection) {
+                if (it.type !== 'income' && !isPaid && !isMovedOut) {
+                    postponeSection.classList.remove('hidden');
+                } else {
+                    postponeSection.classList.add('hidden');
+                }
+            }
+
+            if (undoBtn) {
+                if (isPostponedState) {
+                    undoBtn.classList.remove('hidden');
+                } else {
+                    undoBtn.classList.add('hidden');
+                }
+            }
+
             openModal('edit-modal');
+        }
+
+        function postponeFromEditModal() {
+            const id = document.getElementById('edit-op-id').value;
+            if (!id) return;
+            closeModal('edit-modal');
+            postponeItem(id);
+        }
+
+        function postponeToSpecificDayFromEditModal() {
+            const id = document.getElementById('edit-op-id').value;
+            const dayVal = parseInt(document.getElementById('edit-postpone-day-input').value, 10);
+            if (!id || isNaN(dayVal) || dayVal < 1 || dayVal > 31) return;
+            closeModal('edit-modal');
+            postponeItemToDay(id, dayVal);
+        }
+
+        function undoPostponeFromEditModal() {
+            const id = document.getElementById('edit-op-id').value;
+            if (!id) return;
+            closeModal('edit-modal');
+            undoPostponeItem(id);
         }
 
         function handleEditOperation(e) {
@@ -1007,36 +1101,115 @@
             renderAll();
         }
 
-        function postponeItem(id) {
+        function postponeItemToDay(id, targetDay) {
             const it = items.find(i => String(i.id) === String(id));
             if (!it) return;
-            const currentKey = getMonthKey(currentDate);
+            if (it.originalDay === undefined) it.originalDay = Number(it.day || 1);
+            it.day = Math.min(31, Math.max(1, targetDay));
+            it.postponed = true;
+            saveItems();
+            const isSeries = Number(it.installmentTotal || 0) > 1;
+            showToast(isSeries
+                ? `↻ Série « ${it.name} » décalée au ${it.day} de chaque mois`
+                : `↻ « ${it.name} » reportée au ${it.day} ${getCurrentMonthName()}`);
+            renderAll();
+        }
+
+        function postponeItem(id, explicitMonthKey) {
+            const it = items.find(i => String(i.id) === String(id));
+            if (!it) return;
+            const currentKey = explicitMonthKey || getMonthKey(currentDate);
             const nextKey = getNextMonthKey(currentDate);
 
-            if (it.recurring || Number(it.installmentTotal || 0) > 1) {
-                if (!Array.isArray(it.skippedMonths)) it.skippedMonths = [];
-                if (!it.skippedMonths.includes(currentKey)) it.skippedMonths.push(currentKey);
+            if (!Array.isArray(it.skippedMonths)) it.skippedMonths = [];
+            if (!it.skippedMonths.includes(currentKey)) it.skippedMonths.push(currentKey);
 
-                const copyName = it.name.includes('(reportée)') ? it.name : `${it.name} (reportée)`;
-                items.push({
-                    id: 'rep_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-                    accountId: it.accountId || 'main',
-                    type: it.type || 'expense',
-                    name: copyName,
-                    amount: Number(it.amount || 0),
-                    day: it.day || 1,
-                    category: it.category || 'Autre',
-                    paid: false,
-                    recurring: false,
-                    month: nextKey
-                });
-                showToast(`↻ « ${it.name} » ajoutée au mois suivant (récurrence conservée)`);
+            it.name = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
+            it.postponed = true;
+
+            const totalInst = Number(it.installmentTotal || 0);
+            if (totalInst > 1) {
+                if (!it.originalStartMonth) it.originalStartMonth = it.startMonth || it.month || currentKey;
+                it.startMonth = shiftMonthKey(it.startMonth || it.month || currentKey, 1);
+                it.month = it.startMonth;
+                showToast(`↻ Série « ${it.name} » décalée automatiquement d'un mois`);
+            } else if (it.recurring) {
+                showToast(`↻ « ${it.name} » reportée au mois suivant (pas de doublon)`);
             } else {
+                if (!it.originalMonth) it.originalMonth = currentKey;
                 it.month = nextKey;
                 showToast(`↻ « ${it.name} » reportée au mois suivant`);
             }
 
             saveItems();
+            renderAll();
+        }
+
+        function undoPostponeItem(id) {
+            const it = items.find(i => String(i.id) === String(id));
+            if (!it) return;
+            const currentKey = getMonthKey(currentDate);
+
+            if (it.sourceId) {
+                const parent = items.find(p => String(p.id) === String(it.sourceId));
+                if (parent && Array.isArray(parent.skippedMonths)) {
+                    parent.skippedMonths = parent.skippedMonths.filter(m => m !== it.sourceMonth);
+                    if (parent.skippedMonths.length === 0) parent.postponed = false;
+                }
+                items = items.filter(i => String(i.id) !== String(id));
+                saveItems();
+                showToast(`↩️ Report annulé pour « ${it.name} »`);
+                renderAll();
+                return;
+            }
+
+            if (Number(it.installmentTotal || 0) > 1) {
+                if (it.originalStartMonth) {
+                    it.startMonth = it.originalStartMonth;
+                    it.month = it.originalStartMonth;
+                    delete it.originalStartMonth;
+                }
+                if (it.originalDay !== undefined) {
+                    it.day = it.originalDay;
+                    delete it.originalDay;
+                }
+                it.skippedMonths = [];
+                it.postponed = false;
+                saveItems();
+                showToast(`↩️ Série « ${it.name} » remise à ses dates d’origine`);
+                renderAll();
+                return;
+            }
+
+            if (it.recurring) {
+                if (Array.isArray(it.skippedMonths)) {
+                    it.skippedMonths = it.skippedMonths.filter(m => m !== currentKey);
+                }
+                items = items.filter(x => !(String(x.sourceId) === String(it.id) && x.sourceMonth === currentKey));
+                if (!it.skippedMonths || it.skippedMonths.length === 0) it.postponed = false;
+                if (it.originalDay !== undefined) {
+                    it.day = it.originalDay;
+                    delete it.originalDay;
+                }
+                saveItems();
+                showToast(`↩️ Report annulé pour « ${it.name} »`);
+                renderAll();
+                return;
+            }
+
+            if (it.originalMonth) {
+                it.month = it.originalMonth;
+                delete it.originalMonth;
+            }
+            if (it.originalDay !== undefined) {
+                it.day = it.originalDay;
+                delete it.originalDay;
+            }
+            it.skippedMonths = [];
+            it.postponed = false;
+
+            saveItems();
+            showToast(`↩️ « ${it.name} » remise à sa date d’origine`);
             renderAll();
         }
 
@@ -1122,11 +1295,12 @@
 
         function setStatusFilter(f) {
             statusFilter = f;
-            ['all', 'unpaid', 'paid'].forEach(s => {
+            ['all', 'unpaid', 'paid', 'postponed'].forEach(s => {
                 const btn = document.getElementById(`filter-${s}`);
+                if (!btn) return;
                 btn.className = s === f
-                    ? 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold'
-                    : 'px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold';
+                    ? 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0'
+                    : 'px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0';
             });
             renderList();
         }
@@ -1274,9 +1448,6 @@
             renderAll();
         }
 
-        // ==============================
-        // SAUVEGARDE CLOUD FIREBASE (BF-XXXX)
-        // ==============================
         function openBackupCodeModal() {
             document.getElementById('backup-status').classList.add('hidden');
             const input = document.getElementById('backup-short-code');
