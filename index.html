@@ -66,7 +66,11 @@
                     <h1 class="text-lg font-bold tracking-tight whitespace-nowrap">BudgetFlow</h1>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <!-- Bouton Compte Cloud / Transfert (texte masqué automatiquement sur écrans étroits < 400px) -->
+                    <!-- Bouton Dashboard (affiche / masque le Dashboard en bas) -->
+                    <button type="button" onclick="toggleDashboardBottom()" id="btn-dashboard-toggle" class="p-2 bg-white/15 hover:bg-white/25 rounded-full transition" title="Afficher / Masquer le Dashboard en bas">
+                        <span class="text-xs leading-none">📊</span>
+                    </button>
+                    <!-- Bouton Compte Cloud / Transfert -->
                     <button type="button" onclick="toggleCloudModal(true)" id="btn-cloud-sync" class="p-2 min-[400px]:px-2.5 min-[400px]:py-1.5 bg-white/15 hover:bg-white/25 rounded-full transition flex items-center gap-1.5 text-[11px] font-bold" title="Sauvegarde & Transfert de téléphone">
                         <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300 flex-shrink-0"></span>
                         <svg class="w-3.5 h-3.5 min-[400px]:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
@@ -88,7 +92,7 @@
                 </div>
             </div>
 
-            <!-- Barre Multi-comptes (Sélecteur de compte + Bouton gérer) -->
+            <!-- Barre Multi-comptes -->
             <div class="flex items-center gap-1.5 mb-2.5 overflow-x-auto no-scrollbar pb-0.5">
                 <div id="accounts-pills" class="flex items-center gap-1.5"></div>
                 <button type="button" onclick="toggleAccountsModal(true)" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold whitespace-nowrap transition flex items-center gap-1" title="Gérer mes comptes">
@@ -96,7 +100,7 @@
                 </button>
             </div>
 
-            <!-- Sélecteur de Mois Interactif avec Surbrillance sur le mois en cours -->
+            <!-- Sélecteur de Mois Interactif -->
             <div class="flex items-center justify-between bg-black/20 backdrop-blur-sm rounded-2xl px-2 py-1.5 mb-3 border border-white/10">
                 <button type="button" onclick="changeMonth(-1)" class="p-1.5 hover:bg-white/15 rounded-xl transition active:scale-90" aria-label="Mois précédent">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
@@ -114,7 +118,6 @@
                 <p id="balance-subtitle" class="text-emerald-100 text-[11px] uppercase tracking-wider font-medium">Reste à vivre prévisionnel</p>
                 <div id="balance-display" class="sensitive-amount text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">0,00 €</div>
                 
-                <!-- Badge Budget Quotidien Autorisé + Total Tous Comptes -->
                 <div class="mt-2 flex flex-wrap justify-center items-center gap-1.5">
                     <div class="inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-emerald-50 border border-white/10">
                         <span>💰 Jour :</span>
@@ -188,7 +191,6 @@
                         Ajoutez votre salaire et vos factures mensuelles pour obtenir une analyse personnalisée.
                     </p>
                     <p id="work-hours-summary" class="hidden text-[11px] font-semibold text-amber-800 dark:text-amber-300 mt-1.5 pt-1.5 border-t border-amber-200/70 dark:border-amber-800/50"></p>
-                    <!-- Bouton Plan de Sauvetage (affiché uniquement en cas de déficit) -->
                     <div id="rescue-plan-box" class="hidden mt-2.5 pt-2 border-t border-rose-200/70 dark:border-rose-800/50">
                         <button type="button" onclick="openRescuePlanModal()" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-extrabold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
                             <span>🚑</span>
@@ -218,7 +220,6 @@
                 </div>
             </div>
 
-            <!-- Simulateur Anti-Achat Impulsif -->
             <button type="button" onclick="openAffordModal()" class="w-full text-left bg-gradient-to-r from-emerald-50/90 to-teal-50/90 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm active:scale-[0.99] transition flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-emerald-600/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center flex-shrink-0 text-base">
@@ -235,7 +236,7 @@
             </button>
         </section>
 
-        <!-- Carte Supporter (en mode "Bientôt" pendant la phase de test) -->
+        <!-- Carte Supporter -->
         <section id="supporter-banner-card" class="bg-slate-100/90 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -253,7 +254,7 @@
             </div>
         </section>
 
-        <!-- Onglets de filtrage (avec Enveloppes / Plafonds, 3x/4x et Calendrier) -->
+        <!-- Onglets de filtrage -->
         <nav class="flex gap-1 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-2xl overflow-x-auto no-scrollbar">
             <button type="button" onclick="setTab('all')" id="tab-all" class="tab-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition">Tout</button>
             <button type="button" onclick="setTab('expense')" id="tab-expense" class="tab-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition">Factures (<span id="count-expense">0</span>)</button>
@@ -317,6 +318,9 @@
                 <button type="button" onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap transition">Toutes</button>
                 <button type="button" onclick="setStatusFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap transition">À payer</button>
                 <button type="button" onclick="setStatusFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 whitespace-nowrap transition">Payées ✓</button>
+                <button type="button" onclick="toggleDashboardBottom()" class="ml-auto px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap flex items-center gap-1 transition">
+                    <span>📊</span><span>Dashboard</span>
+                </button>
             </div>
         </div>
 
@@ -332,6 +336,55 @@
             <p class="text-xs text-slate-400 mt-1">Appuyez sur + Ajouter en bas pour planifier ce mois.</p>
         </div>
 
+        <!-- SECTION DASHBOARD EN BAS DE L'APPLICATION (s'affiche uniquement quand on appuie sur 📊 Dashboard) -->
+        <section id="dashboard-bottom-section" class="hidden space-y-3 pt-2 animate-slide-up">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">📊 Dashboard & Statistiques</h2>
+                <button type="button" onclick="toggleDashboardBottom()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-300 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">
+                    Masquer ✕
+                </button>
+            </div>
+
+            <!-- Camembert des dépenses -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Répartition des dépenses</h3>
+                    <span id="dash-bottom-total-exp" class="sensitive-amount text-[11px] font-bold text-slate-400">0,00 €</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-28 h-28 flex-shrink-0">
+                        <svg id="dash-bottom-donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-[10px] text-slate-400 font-semibold">Charges</span>
+                            <span id="dash-bottom-donut-pct" class="text-sm font-extrabold text-slate-800 dark:text-white">0%</span>
+                        </div>
+                    </div>
+                    <div id="dash-bottom-donut-legend" class="flex-1 space-y-1.5 min-w-0"></div>
+                </div>
+            </div>
+
+            <!-- Évolution sur 4 mois -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Évolution sur 4 mois</h3>
+                    <div class="flex items-center gap-2 text-[10px] font-semibold text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Revenus</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Dépenses</span>
+                    </div>
+                </div>
+                <div id="dash-bottom-bar-chart" class="grid grid-cols-4 gap-3 items-end h-28 pt-2"></div>
+            </div>
+
+            <!-- Prochains prélèvements -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Prochains prélèvements</h3>
+                    <span id="dash-bottom-upcoming-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">0 à venir</span>
+                </div>
+                <div id="dash-bottom-upcoming-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+        </section>
+
         <!-- Bouton discret de suggestion d'amélioration tout en bas -->
         <div class="pt-3 pb-2 flex justify-center">
             <button type="button" onclick="toggleFeedbackModal(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-900/80 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
@@ -342,14 +395,14 @@
 
     </main>
 
-    <!-- Bouton d'action flottant rond et compact (ne recouvre plus les montants) -->
+    <!-- Bouton d'action flottant rond et compact -->
     <div class="fixed bottom-6 right-5 z-20 md:right-[calc(50%-210px)]">
         <button type="button" onclick="openAddModal()" class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white rounded-full shadow-xl shadow-emerald-600/35 flex items-center justify-center transition-all border-2 border-white/25" aria-label="Ajouter une opération" title="Ajouter une opération">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" d="M12 4v16m8-8H4"></path></svg>
         </button>
     </div>
 
-    <!-- Modale Plan de Sauvetage (En cas de déficit) -->
+    <!-- Modale Plan de Sauvetage -->
     <div id="rescue-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-3">
@@ -377,14 +430,12 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Prix de l'achat envisagé (€)</label>
                     <input type="number" id="afford-price-input" step="0.01" min="0.01" placeholder="Ex: 79.90" oninput="calculateAffordImpact()"
                         class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-emerald-500 text-lg font-extrabold outline-none">
                 </div>
-
                 <div id="afford-result-box" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     Entrez un montant pour voir instantanément l'impact sur votre reste à vivre et votre budget par jour jusqu'à la fin du mois.
                 </div>
@@ -423,7 +474,6 @@
                     </label>
                 </div>
 
-                <!-- Sélecteur de compte dans le formulaire -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Compte concerné</label>
                     <select id="item-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm font-semibold outline-none"></select>
@@ -490,15 +540,10 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
                 Séparez votre compte courant, votre compte commun ou votre Livret A / Épargne.
             </p>
-
-            <!-- Liste des comptes existants -->
             <div id="accounts-manager-list" class="space-y-2 mb-4"></div>
-
-            <!-- Ajouter un nouveau compte -->
             <form onsubmit="handleAddAccount(event)" class="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Créer un nouveau compte</label>
                 <div class="flex gap-2">
@@ -519,7 +564,7 @@
         </div>
     </div>
 
-    <!-- Modale Réglages (Notifications, Taux horaire, Objectif & Sauvegarde) -->
+    <!-- Modale Réglages -->
     <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-4">
@@ -530,7 +575,6 @@
             </div>
 
             <form onsubmit="saveUserSettings(event)" class="space-y-4">
-                <!-- Section 0 : Alertes & Notifications personnalisables avant prélèvement -->
                 <div class="p-4 bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl border border-rose-200/70 dark:border-rose-800/50 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -558,7 +602,6 @@
                     </div>
                 </div>
 
-                <!-- Section 1 : Coût en heures de travail -->
                 <div class="p-4 bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl border border-amber-200/70 dark:border-amber-800/50 space-y-2.5">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">⏳</span>
@@ -574,7 +617,6 @@
                     </div>
                 </div>
 
-                <!-- Section 2 : Simulateur d'Objectif / Projet -->
                 <div class="p-4 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200/70 dark:border-indigo-800/50 space-y-2.5">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">🎯</span>
@@ -606,7 +648,6 @@
                     </div>
                 </div>
 
-                <!-- Section 3 : Sauvegarde & Transfert -->
                 <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -631,7 +672,6 @@
                     </div>
                 </div>
 
-                <!-- Section 4 : Soutenir le développeur (En mode Bientôt pendant la phase de test) -->
                 <div class="p-4 bg-slate-100/90 dark:bg-slate-800/70 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
@@ -654,7 +694,7 @@
         </div>
     </div>
 
-    <!-- Modale Sauvegarde Rapide (Continuer avec Google OU Code de transfert anonyme) -->
+    <!-- Modale Sauvegarde Rapide -->
     <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-slide-up">
             <div class="flex justify-between items-center mb-4">
@@ -667,7 +707,6 @@
                 </button>
             </div>
 
-            <!-- Vue Synchronisation Active (Google ou Code) -->
             <div id="cloud-logged-in-view" class="hidden space-y-4">
                 <div class="p-4 bg-emerald-50 dark:bg-emerald-950/50 rounded-2xl border border-emerald-200 dark:border-emerald-800 space-y-2">
                     <div class="flex items-center gap-2.5">
@@ -701,13 +740,11 @@
                 </div>
             </div>
 
-            <!-- Vue Choix : Google en 1 clic OU Code anonyme sans email -->
             <div id="cloud-auth-view" class="space-y-4">
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     Sauvegardez automatiquement votre budget pour le retrouver instantanément sur un nouveau téléphone :
                 </p>
 
-                <!-- Option 1 : Bouton Google en 1 clic -->
                 <button type="button" onclick="handleGoogleLogin()" id="btn-google-login" class="w-full py-3.5 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-bold flex items-center justify-center gap-3 shadow-sm transition">
                     <svg class="w-5 h-5" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
@@ -724,7 +761,6 @@
                     <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
                 </div>
 
-                <!-- Option 2 : Code de transfert anonyme à 6 caractères -->
                 <div class="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-3">
                     <div>
                         <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">🔑 Code de transfert anonyme</h3>
@@ -732,11 +768,9 @@
                             Zéro inscription : générez un code secret (ex: <strong>BF-4829</strong>) ou saisissez celui de votre ancien téléphone.
                         </p>
                     </div>
-
                     <button type="button" onclick="handleCreateAnonymousCode()" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
                         ✨ Générer mon code secret
                     </button>
-
                     <form onsubmit="handleConnectWithCode(event)" class="flex gap-2 pt-1">
                         <input type="text" id="transfer-code-input" placeholder="Ex: BF-4829" maxlength="10" required
                             class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-extrabold uppercase tracking-wider outline-none focus:ring-2 focus:ring-emerald-600">
@@ -763,7 +797,6 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-
             <form onsubmit="sendFeedbackEmail(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Type de retour</label>
@@ -773,13 +806,11 @@
                         <option value="Signalement de bug">🛠️ Signaler un problème technique</option>
                     </select>
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Votre suggestion</label>
                     <textarea id="feedback-message" rows="4" required placeholder="Décrivez brièvement ce que vous aimeriez voir dans la prochaine mise à jour..."
                         class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-emerald-600 text-sm outline-none resize-none"></textarea>
                 </div>
-
                 <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
                     Envoyer ma suggestion
                 </button>
@@ -796,13 +827,11 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            
             <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
                 <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-900">
                     <h3 class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">🔒 100% Privé & Sécurisé</h3>
                     <p class="text-xs leading-relaxed">Vos données restent sur votre téléphone en mode local, ou sont sauvegardées de façon privée et chiffrée sur votre compte personnel si vous activez la synchronisation cloud.</p>
                 </div>
-
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
                     <button type="button" onclick="togglePrivacyModal(false); toggleFeedbackModal(true);" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
                         💡 Proposer une idée
@@ -839,7 +868,6 @@
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuration Firebase officielle du projet budgetflow-ad622
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'budgetflow-ad622';
         const firebaseConfig = typeof __firebase_config !== 'undefined'
             ? JSON.parse(__firebase_config)
@@ -1061,7 +1089,6 @@
 
         const SUPPORT_EMAIL = 'contact.budgetflow3@gmail.com';
         const GOOGLE_PLAY_PRODUCT_ID = 'supporter_2eur';
-        // Passez à true le jour de la sortie officielle sur Google Play !
         const ENABLE_SUPPORT_DONATION = false;
         let items = [];
         let accounts = [
@@ -1069,6 +1096,7 @@
         ];
         let activeAccountId = 'main';
         let categoryLimits = {};
+        let isDashboardOpen = false;
 
         let settings = {
             hourlyRate: 0,
@@ -1086,7 +1114,6 @@
         let monthOffset = 0;
         let lastKnownDayKey = `${new Date().getFullYear()}-${new Date().getMonth()}-${new Date().getDate()}`;
 
-        // Catégories de dépenses et revenus
         const CATEGORIES = {
             expense: [
                 { label: '🏠 Loyer / Logement' },
@@ -1112,7 +1139,6 @@
             ]
         };
 
-        // --- GESTION DES DATES & NAVIGATION ENTRE LES MOIS ---
         function getSelectedDate() {
             const now = new Date();
             return new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -1138,7 +1164,6 @@
             checkUpcomingNotifications();
         }
 
-        // Détecte automatiquement le changement de jour/mois si l'appli reste ouverte
         function checkDayRollover() {
             const now = new Date();
             const currentDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
@@ -1154,7 +1179,6 @@
             }
         }
 
-        // Dictionnaire de logos automatiques pour les marques et services courants
         const BRAND_LOGOS = [
             { keywords: ['netflix'], label: 'N', bg: 'bg-neutral-950', text: 'text-red-600' },
             { keywords: ['bouygues', 'b&you', 'bbox'], label: 'B', bg: 'bg-sky-500', text: 'text-white' },
@@ -1197,7 +1221,6 @@
                 const fontSize = match.small ? 'text-[9px]' : 'text-xs';
                 return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg ${match.bg} ${match.text} ${fontSize} font-black tracking-tighter flex-shrink-0 shadow-sm">${match.label}</span>`;
             }
-            // Fallback : récupère l'émoji de la catégorie
             const emoji = (category || '').split(' ')[0] || '📄';
             return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs flex-shrink-0">${emoji}</span>`;
         }
@@ -1239,6 +1262,120 @@
             renderApp();
         }
 
+        // --- DASHBOARD EN BAS DE L'APPLICATION ---
+        function toggleDashboardBottom() {
+            const section = document.getElementById('dashboard-bottom-section');
+            isDashboardOpen = !isDashboardOpen;
+            section.classList.toggle('hidden', !isDashboardOpen);
+            if (isDashboardOpen) {
+                renderBottomDashboard();
+                setTimeout(() => {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+            }
+        }
+
+        function renderBottomDashboard() {
+            const monthKey = getSelectedMonthKey();
+            const activeItems = getAccountMonthItems();
+            const expenses = activeItems.filter(i => i.type === 'expense');
+            const incomes = activeItems.filter(i => i.type === 'income');
+            const totalInc = incomes.reduce((s, i) => s + i.amount, 0);
+            const totalExp = expenses.reduce((s, i) => s + i.amount, 0);
+
+            document.getElementById('dash-bottom-total-exp').textContent = formatCurrency(totalExp);
+            document.getElementById('dash-bottom-donut-pct').textContent = (totalInc > 0 ? Math.min(100, Math.round((totalExp / totalInc) * 100)) : 0) + '%';
+
+            // 1. Camembert
+            const colors = ['#059669', '#0d9488', '#f59e0b', '#6366f1', '#f43f5e', '#10b981'];
+            const byCat = {};
+            expenses.forEach(e => {
+                const k = (e.category || 'Autre').replace(/^[^\w\sÀ-ÿ]+\s*/, '');
+                byCat[k] = (byCat[k] || 0) + e.amount;
+            });
+            const catList = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+            const svg = document.getElementById('dash-bottom-donut-chart');
+            const legend = document.getElementById('dash-bottom-donut-legend');
+            const r = 46;
+            const circ = 2 * Math.PI * r;
+            let offset = 0;
+            svg.innerHTML = '';
+            legend.innerHTML = '';
+
+            if (catList.length === 0) {
+                const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                bg.setAttribute('cx', '60'); bg.setAttribute('cy', '60'); bg.setAttribute('r', String(r));
+                bg.setAttribute('fill', 'transparent'); bg.setAttribute('stroke', '#e2e8f0'); bg.setAttribute('stroke-width', '16');
+                svg.appendChild(bg);
+                legend.innerHTML = '<p class="text-xs text-slate-400">Aucune dépense enregistrée ce mois-ci.</p>';
+            } else {
+                catList.forEach(([name, amount], idx) => {
+                    const color = colors[idx % colors.length];
+                    const pct = totalExp > 0 ? amount / totalExp : 0;
+                    const dash = pct * circ;
+                    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    c.setAttribute('cx', '60'); c.setAttribute('cy', '60'); c.setAttribute('r', String(r));
+                    c.setAttribute('fill', 'transparent'); c.setAttribute('stroke', color);
+                    c.setAttribute('stroke-width', '16'); c.setAttribute('stroke-dasharray', `${dash} ${circ}`);
+                    c.setAttribute('stroke-dashoffset', String(-offset));
+                    svg.appendChild(c);
+                    offset += dash;
+
+                    legend.innerHTML += `<div class="flex items-center justify-between text-xs gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${color}"></span>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHTML(name)}</span>
+                        </div>
+                        <span class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${Math.round(pct * 100)}%</span>
+                    </div>`;
+                });
+            }
+
+            // 2. Barres 4 mois
+            const barEl = document.getElementById('dash-bottom-bar-chart');
+            const selectedDate = getSelectedDate();
+            const months = [];
+            for (let i = -3; i <= 0; i++) {
+                const d = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + i, 1);
+                const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const mItems = items.filter(it => it.accountId === activeAccountId && isItemActiveInMonth(it, mKey));
+                months.push({
+                    label: d.toLocaleDateString('fr-FR', { month: 'short' }),
+                    inc: mItems.filter(it => it.type === 'income').reduce((s, it) => s + it.amount, 0),
+                    exp: mItems.filter(it => it.type === 'expense').reduce((s, it) => s + it.amount, 0)
+                });
+            }
+            const maxVal = Math.max(...months.map(m => Math.max(m.inc, m.exp)), 1);
+            barEl.innerHTML = months.map(m => `
+                <div class="flex flex-col items-center gap-1">
+                    <div class="flex items-end gap-1 h-20">
+                        <div class="w-3.5 rounded-t-md bg-emerald-500 transition-all" style="height:${Math.round((m.inc / maxVal) * 76)}px"></div>
+                        <div class="w-3.5 rounded-t-md bg-rose-400 transition-all" style="height:${Math.round((m.exp / maxVal) * 76)}px"></div>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">${m.label}</span>
+                </div>
+            `).join('');
+
+            // 3. Prochains prélèvements avec logos automatiques
+            const upcoming = expenses
+                .filter(e => !(e.paidMonths || []).includes(monthKey))
+                .sort((a, b) => (a.day || 99) - (b.day || 99));
+            document.getElementById('dash-bottom-upcoming-count').textContent = `${upcoming.length} à venir`;
+            document.getElementById('dash-bottom-upcoming-list').innerHTML = upcoming.length > 0
+                ? upcoming.map(e => `<div class="px-4 py-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${getBrandBadgeHtml(e.name, e.category)}
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(e.name)}</p>
+                            <p class="text-[11px] text-slate-400">${e.day ? 'Prévu le ' + e.day : 'Date non définie'}</p>
+                        </div>
+                    </div>
+                    <span class="sensitive-amount text-sm font-extrabold text-rose-600 dark:text-rose-400 whitespace-nowrap">- ${formatCurrency(e.amount)}</span>
+                </div>`).join('')
+                : '<p class="px-4 py-3 text-xs text-slate-400">Aucun prélèvement à venir ce mois-ci.</p>';
+        }
+
         function loadData() {
             try {
                 const savedAccounts = localStorage.getItem('budgetflow_accounts_v1');
@@ -1276,7 +1413,6 @@
                 if (savedSettings) {
                     settings = { ...settings, ...JSON.parse(savedSettings) };
                 }
-                // Réinitialise l'ancien badge supporter pendant la phase de test
                 if (!ENABLE_SUPPORT_DONATION && settings.isSupporter) {
                     settings.isSupporter = false;
                 }
@@ -1300,7 +1436,6 @@
             }
         }
 
-        // Ponts de synchronisation entre le stockage local et le Cloud
         window.getBudgetItems = () => items;
         window.getBudgetAccounts = () => accounts;
         window.getBudgetLimits = () => categoryLimits;
@@ -1316,8 +1451,6 @@
             }
             if (remote.categoryLimits) categoryLimits = remote.categoryLimits;
             if (remote.settings) settings = { ...settings, ...remote.settings };
-
-            // Force la réinitialisation du badge supporter tant que le mode test est actif
             if (!ENABLE_SUPPORT_DONATION && settings.isSupporter) {
                 settings.isSupporter = false;
             }
@@ -1334,77 +1467,23 @@
             checkUpcomingNotifications();
         };
 
-        // --- GESTION GOOGLE PLAY BILLING (DIGITAL GOODS API + PAYMENT REQUEST API) ---
         function applySupporterBadgeState() {
             const bannerCard = document.getElementById('supporter-banner-card');
             const bannerIcon = document.getElementById('supporter-banner-icon');
             const bannerTitle = document.getElementById('supporter-banner-title');
             const bannerSub = document.getElementById('supporter-banner-subtitle');
             const bannerBtn = document.getElementById('btn-supporter-banner');
-
             const btnCoffee = document.getElementById('btn-support-coffee');
             const statusText = document.getElementById('supporter-status-text');
 
             if (!ENABLE_SUPPORT_DONATION) {
-                if (bannerCard) {
-                    bannerCard.className = "bg-slate-100/90 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm";
-                }
-                if (bannerIcon) {
-                    bannerIcon.textContent = "☕";
-                    bannerIcon.className = "w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center flex-shrink-0 text-base";
-                }
+                if (bannerCard) bannerCard.className = "bg-slate-100/90 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm";
+                if (bannerIcon) { bannerIcon.textContent = "☕"; bannerIcon.className = "w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center flex-shrink-0 text-base"; }
                 if (bannerTitle) bannerTitle.textContent = "Soutenir le développeur";
                 if (bannerSub) bannerSub.textContent = "Bientôt disponible à la sortie officielle";
-                if (bannerBtn) {
-                    bannerBtn.textContent = "Bientôt";
-                    bannerBtn.className = "px-3 py-1.5 bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold rounded-xl transition whitespace-nowrap flex-shrink-0";
-                }
-
-                if (btnCoffee) {
-                    btnCoffee.textContent = "Bientôt";
-                    btnCoffee.className = "px-3 py-1.5 bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold rounded-xl transition whitespace-nowrap";
-                }
+                if (bannerBtn) { bannerBtn.textContent = "Bientôt"; bannerBtn.className = "px-3 py-1.5 bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold rounded-xl transition whitespace-nowrap flex-shrink-0"; }
+                if (btnCoffee) { btnCoffee.textContent = "Bientôt"; btnCoffee.className = "px-3 py-1.5 bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-extrabold rounded-xl transition whitespace-nowrap"; }
                 if (statusText) statusText.textContent = "Bientôt disponible à la sortie officielle";
-            } else if (settings.isSupporter) {
-                if (bannerCard) {
-                    bannerCard.className = "bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-3 shadow-sm";
-                }
-                if (bannerIcon) {
-                    bannerIcon.textContent = "⭐";
-                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-300 text-amber-950 flex items-center justify-center flex-shrink-0 text-base shadow-sm";
-                }
-                if (bannerTitle) bannerTitle.textContent = "Membre Supporter ⭐";
-                if (bannerSub) bannerSub.textContent = "Merci beaucoup pour votre soutien ! ❤️";
-                if (bannerBtn) {
-                    bannerBtn.textContent = "Actif ✓";
-                    bannerBtn.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm whitespace-nowrap flex-shrink-0";
-                }
-
-                if (btnCoffee) {
-                    btnCoffee.textContent = "Badge actif ⭐";
-                    btnCoffee.className = "px-3 py-1.5 bg-emerald-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
-                }
-                if (statusText) statusText.textContent = "Merci beaucoup pour votre soutien ! ❤️";
-            } else {
-                if (bannerCard) {
-                    bannerCard.className = "bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200/90 dark:border-amber-800/60 rounded-2xl p-3 shadow-sm";
-                }
-                if (bannerIcon) {
-                    bannerIcon.textContent = "☕";
-                    bannerIcon.className = "w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 text-base";
-                }
-                if (bannerTitle) bannerTitle.textContent = "Soutenir le développeur";
-                if (bannerSub) bannerSub.textContent = "Offrir un café (2,00 €) • Badge ⭐ Supporter";
-                if (bannerBtn) {
-                    bannerBtn.textContent = "Soutenir 2 €";
-                    bannerBtn.className = "px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap flex-shrink-0";
-                }
-
-                if (btnCoffee) {
-                    btnCoffee.textContent = "Offrir 2 € ☕";
-                    btnCoffee.className = "px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold rounded-xl shadow-sm transition whitespace-nowrap";
-                }
-                if (statusText) statusText.textContent = "Active le badge ⭐ Membre Supporter sur l'accueil";
             }
         }
 
@@ -1420,9 +1499,7 @@
                     saveData();
                     applySupporterBadgeState();
                 }
-            } catch (err) {
-                console.warn("Vérification achats Google Play :", err);
-            }
+            } catch (err) {}
         }
 
         async function handleGooglePlaySupport() {
@@ -1430,83 +1507,29 @@
                 showToast("Merci ! Le soutien au développeur sera activé dès la sortie officielle sur Google Play. 🙏");
                 return;
             }
-
-            if (settings.isSupporter) {
-                showToast("Votre badge ⭐ Membre Supporter est déjà actif !");
-                return;
-            }
-
-            if (!('getDigitalGoodsService' in window) || !('PaymentRequest' in window)) {
-                showToast("Ouvrez l'application installée depuis Google Play pour soutenir (2,00 €).");
-                return;
-            }
-
-            try {
-                const service = await window.getDigitalGoodsService('https://play.google.com/billing');
-                const details = await service.getDetails([GOOGLE_PLAY_PRODUCT_ID]);
-
-                if (!details || details.length === 0) {
-                    showToast("Produit Google Play en cours de validation (supporter_2eur).");
-                    return;
-                }
-
-                const paymentMethods = [{
-                    supportedMethods: 'https://play.google.com/billing',
-                    data: { sku: GOOGLE_PLAY_PRODUCT_ID }
-                }];
-
-                const paymentDetails = {
-                    total: {
-                        label: details[0].title || 'Soutien BudgetFlow (Badge Supporter)',
-                        amount: details[0].price || { currency: 'EUR', value: '2.00' }
-                    }
-                };
-
-                const request = new PaymentRequest(paymentMethods, paymentDetails);
-                const paymentResponse = await request.show();
-                await paymentResponse.complete('success');
-
-                settings.isSupporter = true;
-                saveData();
-                applySupporterBadgeState();
-                showToast("Merci infiniment ! Badge ⭐ Supporter activé ! ❤️");
-            } catch (err) {
-                if (err && err.name === 'AbortError') {
-                    showToast("Paiement annulé");
-                } else {
-                    showToast("Paiement disponible uniquement sur la version Google Play.");
-                }
-            }
         }
 
-        // --- GESTION MODALE SAUVEGARDE (GOOGLE + CODE DE TRANSFERT ANONYME) ---
         function toggleCloudModal(show) {
             const modal = document.getElementById('cloud-modal');
             const errBox = document.getElementById('cloud-auth-error');
             if (errBox) errBox.classList.add('hidden');
-            if (show) {
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
-            }
+            modal.classList.toggle('hidden', !show);
         }
 
         async function handleGoogleLogin() {
             const errBox = document.getElementById('cloud-auth-error');
             errBox.classList.add('hidden');
-
             if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
-                errBox.textContent = "Configuration Firebase requise dans index.html pour activer la sauvegarde cloud.";
+                errBox.textContent = "Configuration Firebase requise.";
                 errBox.classList.remove('hidden');
                 return;
             }
-
             try {
                 await window.firebaseAuthActions.loginWithGoogle();
                 toggleCloudModal(false);
                 showToast("Connecté avec Google ! Budget synchronisé ✓");
             } catch (err) {
-                errBox.textContent = "Connexion Google annulée ou bloquée. Vous pouvez utiliser le code anonyme juste en dessous !";
+                errBox.textContent = "Connexion Google annulée ou bloquée. Utilisez le code anonyme !";
                 errBox.classList.remove('hidden');
             }
         }
@@ -1514,13 +1537,6 @@
         async function handleCreateAnonymousCode() {
             const errBox = document.getElementById('cloud-auth-error');
             errBox.classList.add('hidden');
-
-            if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
-                errBox.textContent = "Configuration Firebase requise dans index.html pour générer un code cloud.";
-                errBox.classList.remove('hidden');
-                return;
-            }
-
             try {
                 const newCode = await window.firebaseAuthActions.createAnonymousCode();
                 showToast(`Code secret ${newCode} créé ! Notez-le bien 🔑`);
@@ -1535,15 +1551,7 @@
             const codeVal = document.getElementById('transfer-code-input').value.trim();
             const errBox = document.getElementById('cloud-auth-error');
             errBox.classList.add('hidden');
-
             if (!codeVal) return;
-
-            if (!window.firebaseAuthActions || !window.firebaseAuthActions.isConfigured()) {
-                errBox.textContent = "Configuration Firebase requise dans index.html.";
-                errBox.classList.remove('hidden');
-                return;
-            }
-
             try {
                 const loadedCode = await window.firebaseAuthActions.connectWithCode(codeVal);
                 document.getElementById('transfer-code-input').value = '';
@@ -1551,7 +1559,7 @@
                 showToast(`Budget restauré avec le code ${loadedCode} ! ✓`);
             } catch (err) {
                 errBox.textContent = err.message === "CODE_NOT_FOUND"
-                    ? "Code introuvable. Vérifiez les lettres et chiffres (ex: BF-4829)."
+                    ? "Code introuvable. Vérifiez les lettres et chiffres."
                     : "Erreur lors de la récupération du budget.";
                 errBox.classList.remove('hidden');
             }
@@ -1582,7 +1590,6 @@
             }
         }
 
-        // --- GESTION MULTI-COMPTES ---
         function selectAccount(accId) {
             activeAccountId = accId;
             saveData();
@@ -1617,13 +1624,11 @@
         function renderAccountsManager() {
             const list = document.getElementById('accounts-manager-list');
             const monthKey = getSelectedMonthKey();
-
             list.innerHTML = accounts.map(acc => {
                 const accItems = items.filter(i => i.accountId === acc.id && isItemActiveInMonth(i, monthKey));
                 const accInc = accItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
                 const accExp = accItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
                 const accBal = accInc - accExp;
-
                 return `<div class="flex items-center justify-between p-3 rounded-2xl border ${
                     acc.id === activeAccountId
                         ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'
@@ -1652,7 +1657,6 @@
             const icon = document.getElementById('new-account-icon').value;
             const name = document.getElementById('new-account-name').value.trim();
             if (!name) return;
-
             const newId = 'acc_' + Date.now();
             accounts.push({ id: newId, name, icon });
             activeAccountId = newId;
@@ -1667,23 +1671,17 @@
             if (accounts.length <= 1) return;
             accounts = accounts.filter(a => a.id !== accId);
             items = items.filter(i => i.accountId !== accId);
-            if (activeAccountId === accId) {
-                activeAccountId = accounts[0].id;
-            }
+            if (activeAccountId === accId) activeAccountId = accounts[0].id;
             saveData();
             renderAccountsManager();
             renderApp();
             showToast("Compte supprimé");
         }
 
-        // --- GESTION ENVELOPPES / PLAFONDS PAR CATÉGORIE ---
         function updateCategoryLimit(categoryLabel, value) {
             const num = parseFloat(value);
-            if (!isNaN(num) && num > 0) {
-                categoryLimits[categoryLabel] = num;
-            } else {
-                delete categoryLimits[categoryLabel];
-            }
+            if (!isNaN(num) && num > 0) categoryLimits[categoryLabel] = num;
+            else delete categoryLimits[categoryLabel];
             saveData();
             renderEnvelopes(getAccountMonthItems());
         }
@@ -1691,67 +1689,46 @@
         function renderEnvelopes(monthItems) {
             const list = document.getElementById('envelopes-list');
             const expenses = monthItems.filter(i => i.type === 'expense');
-
             list.innerHTML = CATEGORIES.expense.map(cat => {
-                const spent = expenses
-                    .filter(e => e.category === cat.label)
-                    .reduce((sum, e) => sum + e.amount, 0);
+                const spent = expenses.filter(e => e.category === cat.label).reduce((sum, e) => sum + e.amount, 0);
                 const limit = categoryLimits[cat.label] || 0;
-
                 let progressHtml = '';
                 if (limit > 0) {
                     const pct = Math.min(100, Math.round((spent / limit) * 100));
                     const remaining = limit - spent;
                     const barColor = spent > limit ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500';
-                    const statusText = remaining >= 0
-                        ? `Reste ${formatCurrency(remaining)}`
-                        : `Dépassé de ${formatCurrency(Math.abs(remaining))}`;
+                    const statusText = remaining >= 0 ? `Reste ${formatCurrency(remaining)}` : `Dépassé de ${formatCurrency(Math.abs(remaining))}`;
                     const statusColor = remaining >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400 font-bold';
-
-                    progressHtml = `
-                        <div class="mt-2">
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="sensitive-amount text-slate-600 dark:text-slate-300 font-semibold">${formatCurrency(spent)} / ${formatCurrency(limit)}</span>
-                                <span class="sensitive-amount ${statusColor}">${statusText}</span>
-                            </div>
-                            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
-                                <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-                            </div>
+                    progressHtml = `<div class="mt-2">
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="sensitive-amount text-slate-600 dark:text-slate-300 font-semibold">${formatCurrency(spent)} / ${formatCurrency(limit)}</span>
+                            <span class="sensitive-amount ${statusColor}">${statusText}</span>
                         </div>
-                    `;
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
                 } else if (spent > 0) {
-                    progressHtml = `
-                        <div class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                            Dépensé ce mois-ci : <span class="sensitive-amount font-bold text-slate-700 dark:text-slate-200">${formatCurrency(spent)}</span> (aucun plafond défini)
-                        </div>
-                    `;
+                    progressHtml = `<div class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">Dépensé ce mois-ci : <span class="sensitive-amount font-bold text-slate-700 dark:text-slate-200">${formatCurrency(spent)}</span> (aucun plafond défini)</div>`;
                 }
-
-                return `
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(cat.label)}</span>
-                            <div class="flex items-center gap-1.5 flex-shrink-0">
-                                <span class="text-[10px] text-slate-400">Plafond :</span>
-                                <input type="number" min="0" step="10" placeholder="Aucun"
-                                    value="${limit > 0 ? limit : ''}"
-                                    onchange="updateCategoryLimit('${cat.label.replace(/'/g, "\\'")}', this.value)"
-                                    class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500">
-                                <span class="text-xs font-bold text-slate-400">€</span>
-                            </div>
+                return `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(cat.label)}</span>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <span class="text-[10px] text-slate-400">Plafond :</span>
+                            <input type="number" min="0" step="10" placeholder="Aucun" value="${limit > 0 ? limit : ''}" onchange="updateCategoryLimit('${cat.label.replace(/'/g, "\\'")}', this.value)" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="text-xs font-bold text-slate-400">€</span>
                         </div>
-                        ${progressHtml}
                     </div>
-                `;
+                    ${progressHtml}
+                </div>`;
             }).join('');
         }
 
-        // --- RÉCURRENCE & FILTRAGE ---
         function isItemActiveInMonth(item, targetMonthKey) {
             const startIdx = getMonthIndexFromKey(item.startMonth);
             const targetIdx = getMonthIndexFromKey(targetMonthKey);
             const diff = targetIdx - startIdx;
-
             if (diff < 0) return false;
             if (item.recurrence === 'once') return diff === 0;
             if (item.recurrence === 'installments') {
@@ -1770,12 +1747,9 @@
             if (item.recurrence !== 'installments') return null;
             const startIdx = getMonthIndexFromKey(item.startMonth);
             const targetIdx = getMonthIndexFromKey(targetMonthKey);
-            const currentNum = (targetIdx - startIdx) + 1;
-            const total = item.installmentsCount || 3;
-            return { current: currentNum, total };
+            return { current: (targetIdx - startIdx) + 1, total: item.installmentsCount || 3 };
         }
 
-        // --- NOTIFICATIONS & RÉGLAGES (COMPATIBLE TWA ANDROID & WEB) ---
         function getReminderLabel(days) {
             const val = Number(days);
             if (val === 0) return 'le jour même';
@@ -1805,16 +1779,12 @@
                 if ('serviceWorker' in navigator) {
                     const reg = await navigator.serviceWorker.ready;
                     if (reg && reg.showNotification) {
-                        await reg.showNotification(title, {
-                            body: body,
-                            tag: 'budgetflow-reminder',
-                            renotify: true
-                        });
+                        await reg.showNotification(title, { body, tag: 'budgetflow-reminder', renotify: true });
                         return true;
                     }
                 }
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(title, { body: body });
+                    new Notification(title, { body });
                     return true;
                 }
             } catch (e) {}
@@ -1829,22 +1799,14 @@
                 showToast("Rappels désactivés");
                 return;
             }
-
             if ('Notification' in window && Notification.permission === 'default') {
-                try {
-                    await Notification.requestPermission();
-                } catch (e) {}
+                try { await Notification.requestPermission(); } catch (e) {}
             }
-
             settings.notificationsEnabled = true;
             saveData();
             updateNotifButtonUI();
-
             const leadLabel = getReminderLabel(document.getElementById('setting-reminder-days').value);
-            await sendSystemNotification(
-                "BudgetFlow : Rappels activés 🔔",
-                `Vous serez alerté ${leadLabel} de chaque prélèvement.`
-            );
+            await sendSystemNotification("BudgetFlow : Rappels activés 🔔", `Vous serez alerté ${leadLabel} de chaque prélèvement.`);
             showToast(`Rappels activés (${leadLabel}) ✓`);
             checkUpcomingNotifications(true);
         }
@@ -1855,7 +1817,6 @@
             const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             const leadDays = settings.reminderDays !== undefined ? Number(settings.reminderDays) : 2;
             const maxDayDiff = Math.ceil(leadDays);
-
             const soonBills = items.filter(item => {
                 if (item.type !== 'expense' || !item.day) return false;
                 if (!isItemActiveInMonth(item, currentKey)) return false;
@@ -1863,25 +1824,19 @@
                 const diffDays = item.day - today;
                 return diffDays >= 0 && diffDays <= maxDayDiff;
             });
-
             const banner = document.getElementById('upcoming-alert-banner');
             const alertTitle = document.getElementById('upcoming-alert-title');
             const alertText = document.getElementById('upcoming-alert-text');
-
             if (soonBills.length > 0 && monthOffset === 0) {
                 const names = soonBills.map(b => `${b.name} (${formatCurrency(b.amount)} le ${b.day})`).join(', ');
                 alertTitle.textContent = `Prélèvement(s) à venir (${getReminderLabel(leadDays)})`;
                 alertText.textContent = names;
                 banner.classList.remove('hidden');
-
                 if (settings.notificationsEnabled) {
                     const lastNotifDate = localStorage.getItem('budgetflow_last_notif');
                     const todayStr = now.toISOString().slice(0, 10);
                     if (lastNotifDate !== todayStr || forceTest) {
-                        await sendSystemNotification(
-                            `BudgetFlow : Rappel (${getReminderLabel(leadDays)})`,
-                            `Prélèvement(s) prévu(s) : ${names}`
-                        );
+                        await sendSystemNotification(`BudgetFlow : Rappel (${getReminderLabel(leadDays)})`, `Prélèvement(s) prévu(s) : ${names}`);
                         localStorage.setItem('budgetflow_last_notif', todayStr);
                     }
                 }
@@ -1926,7 +1881,6 @@
             settings.goalName = document.getElementById('setting-goal-name').value.trim();
             settings.goalAmount = parseFloat(document.getElementById('setting-goal-amount').value) || 0;
             settings.goalPercent = parseInt(document.getElementById('setting-goal-percent').value, 10) || 20;
-            
             saveData();
             renderApp();
             checkUpcomingNotifications();
@@ -1936,19 +1890,10 @@
 
         function exportBackup() {
             try {
-                const backupPayload = {
-                    app: "BudgetFlow",
-                    version: "1.6.2",
-                    exportedAt: new Date().toISOString(),
-                    items,
-                    accounts,
-                    categoryLimits,
-                    settings
-                };
+                const backupPayload = { app: "BudgetFlow", version: "1.6.2", exportedAt: new Date().toISOString(), items, accounts, categoryLimits, settings };
                 const dataStr = JSON.stringify(backupPayload, null, 2);
                 const blob = new Blob([dataStr], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
-                
                 const dateTag = new Date().toISOString().slice(0, 10);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1957,7 +1902,6 @@
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                
                 showToast("Fichier de sauvegarde téléchargé !");
             } catch (err) {
                 showToast("Impossible d'exporter la sauvegarde");
@@ -1967,26 +1911,15 @@
         function importBackup(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.items)) {
-                        showToast("Fichier de sauvegarde invalide");
-                        return;
-                    }
+                    if (!parsed || !Array.isArray(parsed.items)) { showToast("Fichier de sauvegarde invalide"); return; }
                     items = parsed.items;
-                    if (Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
-                        accounts = parsed.accounts;
-                        activeAccountId = accounts[0].id;
-                    }
-                    if (parsed.categoryLimits) {
-                        categoryLimits = parsed.categoryLimits;
-                    }
-                    if (parsed.settings) {
-                        settings = { ...settings, ...parsed.settings };
-                    }
+                    if (Array.isArray(parsed.accounts) && parsed.accounts.length > 0) { accounts = parsed.accounts; activeAccountId = accounts[0].id; }
+                    if (parsed.categoryLimits) categoryLimits = parsed.categoryLimits;
+                    if (parsed.settings) settings = { ...settings, ...parsed.settings };
                     saveData();
                     applyPrivacyBlurState();
                     applySupporterBadgeState();
@@ -2018,12 +1951,9 @@
             const type = document.getElementById('feedback-type').value;
             const message = document.getElementById('feedback-message').value.trim();
             if (!message) return;
-
             const subject = encodeURIComponent(`[BudgetFlow] ${type}`);
             const body = encodeURIComponent(`Bonjour,\n\nVoici mon retour concernant l'application BudgetFlow :\n\n${message}\n\n---\nVersion : 1.6.2`);
-            
             window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-            
             document.getElementById('feedback-message').value = '';
             toggleFeedbackModal(false);
             showToast("Ouverture de votre messagerie...");
@@ -2032,9 +1962,7 @@
         function formatWorkTime(amount) {
             if (!settings.hourlyRate || settings.hourlyRate <= 0) return '';
             const totalMinutes = Math.round((amount / settings.hourlyRate) * 60);
-            if (totalMinutes < 60) {
-                return `${totalMinutes} min de travail`;
-            }
+            if (totalMinutes < 60) return `${totalMinutes} min de travail`;
             const hours = Math.floor(totalMinutes / 60);
             const mins = totalMinutes % 60;
             return mins > 0 ? `${hours}h${mins < 10 ? '0' : ''}${mins} de travail` : `${hours}h de travail`;
@@ -2042,9 +1970,7 @@
 
         function populateAccountDropdown(selectedAccId) {
             const select = document.getElementById('item-account');
-            select.innerHTML = accounts.map(acc =>
-                `<option value="${acc.id}" ${acc.id === selectedAccId ? 'selected' : ''}>${acc.icon} ${escapeHTML(acc.name)}</option>`
-            ).join('');
+            select.innerHTML = accounts.map(acc => `<option value="${acc.id}" ${acc.id === selectedAccId ? 'selected' : ''}>${acc.icon} ${escapeHTML(acc.name)}</option>`).join('');
         }
 
         function updateCategoryOptions() {
@@ -2068,7 +1994,6 @@
             document.getElementById('installments-box').classList.toggle('hidden', val !== 'installments');
         }
 
-        // --- AJOUT ET MODIFICATION D'OPÉRATION ---
         function openAddModal() {
             document.getElementById('editing-item-id').value = '';
             document.getElementById('budget-form').reset();
@@ -2076,12 +2001,10 @@
             updateCategoryOptions();
             toggleInstallmentsInput();
             populateAccountDropdown(activeAccountId);
-
             const monthLabel = getSelectedDate().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
             document.getElementById('modal-form-title').textContent = 'Ajouter une opération';
             document.getElementById('modal-target-month-label').textContent = `À partir de ${monthLabel}`;
             document.getElementById('modal-submit-btn').textContent = 'Enregistrer';
-
             document.getElementById('add-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('item-name').focus(), 100);
         }
@@ -2090,11 +2013,9 @@
             event.stopPropagation();
             const item = items.find(i => i.id === id);
             if (!item) return;
-
             document.getElementById('editing-item-id').value = item.id;
             document.querySelector(`input[name="type"][value="${item.type}"]`).checked = true;
             updateCategoryOptions();
-
             populateAccountDropdown(item.accountId || activeAccountId);
             document.getElementById('item-name').value = item.name;
             document.getElementById('item-amount').value = item.amount;
@@ -2102,14 +2023,10 @@
             document.getElementById('item-category').value = item.category;
             document.getElementById('item-recurrence').value = item.recurrence || 'recurring';
             toggleInstallmentsInput();
-            if (item.recurrence === 'installments') {
-                document.getElementById('item-installments-count').value = item.installmentsCount || 3;
-            }
-
+            if (item.recurrence === 'installments') document.getElementById('item-installments-count').value = item.installmentsCount || 3;
             document.getElementById('modal-form-title').textContent = '✏️ Modifier l’opération';
             document.getElementById('modal-target-month-label').textContent = `Modification de "${item.name}"`;
             document.getElementById('modal-submit-btn').textContent = 'Mettre à jour';
-
             document.getElementById('add-modal').classList.remove('hidden');
         }
 
@@ -2128,48 +2045,16 @@
             const day = (!isNaN(dayVal) && dayVal >= 1 && dayVal <= 31) ? dayVal : null;
             const category = document.getElementById('item-category').value;
             const recurrence = document.getElementById('item-recurrence').value;
-            const installmentsCount = recurrence === 'installments'
-                ? Math.max(2, parseInt(document.getElementById('item-installments-count').value, 10) || 3)
-                : null;
-
+            const installmentsCount = recurrence === 'installments' ? Math.max(2, parseInt(document.getElementById('item-installments-count').value, 10) || 3) : null;
             if (!name || isNaN(amount) || amount <= 0) return;
-
             if (editingId) {
                 const numId = Number(editingId);
-                items = items.map(item => {
-                    if (item.id === numId) {
-                        return {
-                            ...item,
-                            type,
-                            accountId,
-                            name,
-                            amount,
-                            day,
-                            category,
-                            recurrence,
-                            installmentsCount
-                        };
-                    }
-                    return item;
-                });
+                items = items.map(item => item.id === numId ? { ...item, type, accountId, name, amount, day, category, recurrence, installmentsCount } : item);
                 showToast("Opération modifiée !");
             } else {
-                items.unshift({
-                    id: Date.now(),
-                    type,
-                    accountId,
-                    name,
-                    amount,
-                    day,
-                    category,
-                    recurrence,
-                    installmentsCount,
-                    startMonth: getSelectedMonthKey(),
-                    paidMonths: []
-                });
+                items.unshift({ id: Date.now(), type, accountId, name, amount, day, category, recurrence, installmentsCount, startMonth: getSelectedMonthKey(), paidMonths: [] });
                 showToast(recurrence === 'installments' ? `Paiement en ${installmentsCount}x programmé !` : "Opération enregistrée !");
             }
-
             saveData();
             renderApp();
             checkUpcomingNotifications();
@@ -2182,10 +2067,7 @@
                 if (item.id === id && item.type === 'expense') {
                     const paidList = item.paidMonths || [];
                     const isAlreadyPaid = paidList.includes(monthKey);
-                    const updatedPaid = isAlreadyPaid
-                        ? paidList.filter(m => m !== monthKey)
-                        : [...paidList, monthKey];
-                    return { ...item, paidMonths: updatedPaid };
+                    return { ...item, paidMonths: isAlreadyPaid ? paidList.filter(m => m !== monthKey) : [...paidList, monthKey] };
                 }
                 return item;
             });
@@ -2203,7 +2085,6 @@
             showToast("Élément supprimé");
         }
 
-        // --- REPORTER UNE OPÉRATION AU MOIS SUIVANT ---
         function postponeItemToNextMonth(id, event) {
             event.stopPropagation();
             const currentKey = getSelectedMonthKey();
@@ -2211,20 +2092,13 @@
             const nextDate = new Date(y, m, 1);
             const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
             const nextLabel = nextDate.toLocaleDateString('fr-FR', { month: 'long' });
-
-            items = items.map(item => {
-                if (item.id === id) {
-                    return { ...item, startMonth: nextKey };
-                }
-                return item;
-            });
+            items = items.map(item => item.id === id ? { ...item, startMonth: nextKey } : item);
             saveData();
             renderApp();
             checkUpcomingNotifications();
             showToast(`Reporté à ${nextLabel} ! ⏭️`);
         }
 
-        // --- PLAN DE SAUVETAGE (DÉFICIT) ---
         function openRescuePlanModal() {
             const monthKey = getSelectedMonthKey();
             const activeItems = getAccountMonthItems();
@@ -2232,58 +2106,19 @@
             const expenses = activeItems.filter(i => i.type === 'expense');
             const totalExpenses = expenses.reduce((s, i) => s + i.amount, 0);
             const deficit = totalExpenses - totalIncome;
-
             const box = document.getElementById('rescue-plan-content');
             if (deficit <= 0) {
                 box.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-semibold">Bonne nouvelle ! Vous n'êtes plus en déficit sur ce mois.</div>`;
                 document.getElementById('rescue-modal').classList.remove('hidden');
                 return;
             }
-
-            // Priorise les factures non payées, ponctuelles ou abonnements/loisirs
-            const candidates = expenses
-                .filter(e => !(e.paidMonths || []).includes(monthKey))
-                .sort((a, b) => {
-                    const score = (item) => {
-                        let s = 0;
-                        if (item.recurrence === 'once') s += 30;
-                        if (item.category.includes('Abonnements') || item.category.includes('Internet') || item.category.includes('Autre')) s += 20;
-                        return s;
-                    };
-                    return score(b) - score(a) || b.amount - a.amount;
-                });
-
-            let saved = 0;
-            const picks = [];
-            for (const c of candidates) {
-                picks.push(c);
-                saved += c.amount;
-                if (saved >= deficit || picks.length >= 4) break;
-            }
-
+            const candidates = expenses.filter(e => !(e.paidMonths || []).includes(monthKey)).sort((a, b) => b.amount - a.amount);
+            let saved = 0; const picks = [];
+            for (const c of candidates) { picks.push(c); saved += c.amount; if (saved >= deficit || picks.length >= 4) break; }
             const newBalance = saved - deficit;
-            box.innerHTML = `
-                <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-900 dark:text-rose-200">
-                    Déficit actuel à combler : <strong class="font-extrabold">${formatCurrency(deficit)}</strong>
-                </div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    En reportant ou supprimant ces dépenses ce mois-ci, vous pourriez récupérer jusqu'à <strong class="text-emerald-600">${formatCurrency(saved)}</strong>
-                    (${newBalance >= 0 ? `nouveau solde estimé : <strong class="text-emerald-600">+${formatCurrency(newBalance)}</strong>` : `il resterait ${formatCurrency(Math.abs(newBalance))}`}) :
-                </p>
-                <div class="space-y-2">
-                    ${picks.length > 0 ? picks.map(p => `
-                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                            <div class="min-w-0 pr-2">
-                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHTML(p.name)}</p>
-                                <p class="text-[10px] text-slate-500">${escapeHTML(p.category)} • ${formatCurrency(p.amount)}</p>
-                            </div>
-                            <button type="button" onclick="postponeItemToNextMonth(${p.id}, event); openRescuePlanModal();" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-xl shadow-sm whitespace-nowrap transition">
-                                ⏭️ Reporter
-                            </button>
-                        </div>
-                    `).join('') : `<p class="text-xs text-slate-400">Aucune facture non payée à reporter.</p>`}
-                </div>
-            `;
+            box.innerHTML = `<div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-900 dark:text-rose-200">Déficit actuel à combler : <strong class="font-extrabold">${formatCurrency(deficit)}</strong></div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">En reportant ces dépenses, vous récupérez jusqu'à <strong class="text-emerald-600">${formatCurrency(saved)}</strong>.</p>
+                <div class="space-y-2">${picks.map(p => `<div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><div class="min-w-0 pr-2"><p class="text-xs font-bold truncate">${escapeHTML(p.name)}</p><p class="text-[10px] text-slate-500">${formatCurrency(p.amount)}</p></div><button type="button" onclick="postponeItemToNextMonth(${p.id}, event); openRescuePlanModal();" class="px-3 py-1.5 bg-indigo-600 text-white text-[11px] font-bold rounded-xl">⏭️ Reporter</button></div>`).join('')}</div>`;
             document.getElementById('rescue-modal').classList.remove('hidden');
         }
 
@@ -2291,7 +2126,6 @@
             document.getElementById('rescue-modal').classList.add('hidden');
         }
 
-        // --- SIMULATEUR "PUIS-JE ME LE PERMETTRE ?" ---
         function openAffordModal() {
             document.getElementById('afford-price-input').value = '';
             calculateAffordImpact();
@@ -2311,37 +2145,24 @@
                 box.innerHTML = "Entrez un montant pour voir instantanément l'impact sur votre reste à vivre et votre budget par jour jusqu'à la fin du mois.";
                 return;
             }
-
             const activeItems = getAccountMonthItems();
             const totalIncome = activeItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
             const totalExpenses = activeItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
             const currentBalance = totalIncome - totalExpenses;
             const newBalance = currentBalance - price;
-
             const selectedDate = getSelectedDate();
             const now = new Date();
             const daysInMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate();
             const daysLeft = monthOffset === 0 ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
-
             const oldDaily = currentBalance > 0 ? (currentBalance / daysLeft) : 0;
             const newDaily = newBalance > 0 ? (newBalance / daysLeft) : 0;
             const workTime = settings.hourlyRate > 0 ? formatWorkTime(price) : '';
-
             const isSafe = newBalance >= 0;
-            box.className = `p-4 rounded-2xl border text-xs leading-relaxed space-y-2 ${
-                isSafe
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
-                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'
-            }`;
-
-            box.innerHTML = `
-                <div class="font-extrabold text-sm">
-                    ${isSafe ? '✅ Oui, ça passe dans votre budget !' : '⚠️ Attention : cet achat vous met en déficit !'}
-                </div>
+            box.className = `p-4 rounded-2xl border text-xs leading-relaxed space-y-2 ${isSafe ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'}`;
+            box.innerHTML = `<div class="font-extrabold text-sm">${isSafe ? '✅ Oui, ça passe dans votre budget !' : '⚠️ Attention : cet achat vous met en déficit !'}</div>
                 <p>Reste à vivre après achat : <strong>${formatCurrency(newBalance)}</strong></p>
                 <p>Budget / jour (${daysLeft} j) : <strong>${formatCurrency(oldDaily)}</strong> → <strong>${formatCurrency(newDaily)}</strong></p>
-                ${workTime ? `<p>⏳ Coût réel : <strong>${workTime}</strong></p>` : ''}
-            `;
+                ${workTime ? `<p>⏳ Coût réel : <strong>${workTime}</strong></p>` : ''}`;
         }
 
         function setTab(tab) {
@@ -2349,8 +2170,7 @@
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.className = "tab-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap transition";
             });
-            const active = document.getElementById(`tab-${tab}`);
-            active.className = "tab-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition";
+            document.getElementById(`tab-${tab}`).className = "tab-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition";
             renderApp();
         }
 
@@ -2378,58 +2198,26 @@
             const selectedDate = getSelectedDate();
             const year = selectedDate.getFullYear();
             const month = selectedDate.getMonth();
-
             const firstDay = new Date(year, month, 1).getDay();
             const startOffset = firstDay === 0 ? 6 : firstDay - 1;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-
             const now = new Date();
             const isCurrentMonth = now.getFullYear() === year && now.getMonth() === month;
-
             grid.innerHTML = '';
             detailsBox.innerHTML = 'Appuyez sur un jour avec un point pour voir les opérations prévues.';
-
-            for (let i = 0; i < startOffset; i++) {
-                grid.innerHTML += `<div></div>`;
-            }
-
+            for (let i = 0; i < startOffset; i++) grid.innerHTML += `<div></div>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 const dayOps = monthItems.filter(op => op.day === d);
                 const hasExpense = dayOps.some(op => op.type === 'expense');
                 const hasIncome = dayOps.some(op => op.type === 'income');
                 const isToday = isCurrentMonth && now.getDate() === d;
-
                 const cell = document.createElement('button');
                 cell.type = 'button';
-                cell.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold relative transition ${
-                    isToday ? 'bg-emerald-600 text-white shadow-sm' :
-                    dayOps.length > 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' :
-                    'text-slate-400 dark:text-slate-500'
-                }`;
-
-                let dots = '';
-                if (hasExpense || hasIncome) {
-                    dots = `<div class="flex gap-0.5 mt-0.5">
-                        ${hasExpense ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
-                        ${hasIncome ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
-                    </div>`;
-                }
-
-                cell.innerHTML = `<span>${d}</span>${dots}`;
+                cell.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold relative transition ${isToday ? 'bg-emerald-600 text-white shadow-sm' : dayOps.length > 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`;
+                cell.innerHTML = `<span>${d}</span>${(hasExpense || hasIncome) ? `<div class="flex gap-0.5 mt-0.5">${hasExpense ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}${hasIncome ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}</div>` : ''}`;
                 cell.onclick = () => {
-                    if (dayOps.length === 0) {
-                        detailsBox.innerHTML = `<span class="text-slate-400">Aucune opération prévue le ${d}.</span>`;
-                        return;
-                    }
-                    detailsBox.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-100 mb-1.5">Opérations du ${d} :</div>` +
-                        dayOps.map(op => `
-                            <div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800 last:border-none">
-                                <span>${escapeHTML(op.name)}</span>
-                                <span class="font-bold ${op.type === 'expense' ? 'text-rose-600' : 'text-emerald-600'}">
-                                    ${op.type === 'expense' ? '-' : '+'} ${formatCurrency(op.amount)}
-                                </span>
-                            </div>
-                        `).join('');
+                    if (dayOps.length === 0) { detailsBox.innerHTML = `<span class="text-slate-400">Aucune opération prévue le ${d}.</span>`; return; }
+                    detailsBox.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-100 mb-1.5">Opérations du ${d} :</div>` + dayOps.map(op => `<div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800 last:border-none"><span>${escapeHTML(op.name)}</span><span class="font-bold ${op.type === 'expense' ? 'text-rose-600' : 'text-emerald-600'}">${op.type === 'expense' ? '-' : '+'} ${formatCurrency(op.amount)}</span></div>`).join('');
                 };
                 grid.appendChild(cell);
             }
@@ -2437,7 +2225,6 @@
 
         function renderApp() {
             renderAccountPills();
-
             const selectedDate = getSelectedDate();
             const monthKey = getSelectedMonthKey();
             const now = new Date();
@@ -2445,14 +2232,11 @@
             const monthLabel = isCurrentRealMonth
                 ? now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
                 : selectedDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-            
             const monthBadge = document.getElementById('current-month-badge');
             monthBadge.textContent = monthLabel;
-            if (monthOffset === 0) {
-                monthBadge.className = "text-sm font-extrabold capitalize tracking-wide px-4 py-1 rounded-xl bg-white text-emerald-800 shadow-sm transition";
-            } else {
-                monthBadge.className = "text-sm font-bold capitalize tracking-wide px-4 py-1 rounded-xl text-white/90 hover:bg-white/10 transition";
-            }
+            monthBadge.className = monthOffset === 0
+                ? "text-sm font-extrabold capitalize tracking-wide px-4 py-1 rounded-xl bg-white text-emerald-800 shadow-sm transition"
+                : "text-sm font-bold capitalize tracking-wide px-4 py-1 rounded-xl text-white/90 hover:bg-white/10 transition";
 
             const activeItems = getAccountMonthItems();
             const currentAccount = accounts.find(a => a.id === activeAccountId) || accounts[0];
@@ -2479,14 +2263,10 @@
             balanceEl.className = `sensitive-amount text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? 'text-rose-200' : 'text-white'}`;
 
             const daysInSelectedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0).getDate();
-            const daysRemaining = monthOffset === 0
-                ? Math.max(1, daysInSelectedMonth - now.getDate() + 1)
-                : daysInSelectedMonth;
+            const daysRemaining = monthOffset === 0 ? Math.max(1, daysInSelectedMonth - now.getDate() + 1) : daysInSelectedMonth;
             const dailyAllowance = balance > 0 ? (balance / daysRemaining) : 0;
-
             document.getElementById('daily-budget-display').textContent = `${formatCurrency(dailyAllowance)}`;
             document.getElementById('days-left-badge').textContent = monthOffset === 0 ? `(${daysRemaining} j)` : `(${daysInSelectedMonth} j)`;
-
             document.getElementById('total-income').textContent = `+ ${formatCurrency(totalIncome)}`;
             document.getElementById('total-expenses').textContent = `- ${formatCurrency(totalExpenses)}`;
 
@@ -2496,23 +2276,14 @@
             document.getElementById('count-income').textContent = activeItems.filter(i => i.type === 'income').length;
 
             const paidCount = expenses.filter(e => (e.paidMonths || []).includes(monthKey)).length;
-            const remainingToPay = expenses
-                .filter(e => !(e.paidMonths || []).includes(monthKey))
-                .reduce((sum, e) => sum + e.amount, 0);
+            const remainingToPay = expenses.filter(e => !(e.paidMonths || []).includes(monthKey)).reduce((sum, e) => sum + e.amount, 0);
             document.getElementById('paid-bills-status').textContent = `${paidCount}/${expenses.length} payées (Reste: ${formatCurrency(remainingToPay)})`;
 
-            let ratio = 0;
-            if (totalIncome > 0) {
-                ratio = Math.min(Math.round((totalExpenses / totalIncome) * 100), 100);
-            } else if (totalExpenses > 0) {
-                ratio = 100;
-            }
+            let ratio = totalIncome > 0 ? Math.min(Math.round((totalExpenses / totalIncome) * 100), 100) : (totalExpenses > 0 ? 100 : 0);
             document.getElementById('ratio-text').textContent = `${ratio}%`;
             const ratioBar = document.getElementById('ratio-bar');
             ratioBar.style.width = `${ratio}%`;
-            ratioBar.className = ratio > 80 ? "bg-rose-400 h-2 rounded-full transition-all duration-500" :
-                                 ratio > 55 ? "bg-amber-300 h-2 rounded-full transition-all duration-500" :
-                                 "bg-emerald-300 h-2 rounded-full transition-all duration-500";
+            ratioBar.className = ratio > 80 ? "bg-rose-400 h-2 rounded-full transition-all duration-500" : ratio > 55 ? "bg-amber-300 h-2 rounded-full transition-all duration-500" : "bg-emerald-300 h-2 rounded-full transition-all duration-500";
 
             const ratePill = document.getElementById('hourly-rate-pill');
             const workSummaryEl = document.getElementById('work-hours-summary');
@@ -2520,8 +2291,7 @@
                 ratePill.textContent = `⏳ ${settings.hourlyRate.toLocaleString('fr-FR')} €/h`;
                 if (totalExpenses > 0) {
                     const totalHours = Math.round((totalExpenses / settings.hourlyRate) * 10) / 10;
-                    const workDays = (totalHours / 7).toFixed(1);
-                    workSummaryEl.textContent = `💼 Vos factures représentent ${totalHours}h de travail ce mois-ci (~${workDays} j).`;
+                    workSummaryEl.textContent = `💼 Vos factures représentent ${totalHours}h de travail ce mois-ci (~${(totalHours / 7).toFixed(1)} j).`;
                     workSummaryEl.classList.remove('hidden');
                 } else {
                     workSummaryEl.classList.add('hidden');
@@ -2547,21 +2317,18 @@
 
             if (currentTab === 'envelopes') {
                 envelopesSection.classList.remove('hidden');
-                list.classList.add('hidden');
-                emptyState.classList.add('hidden');
-                summaryBar.style.display = 'none';
+                list.classList.add('hidden'); emptyState.classList.add('hidden'); summaryBar.style.display = 'none';
                 if (searchFilterBar) searchFilterBar.classList.add('hidden');
                 renderEnvelopes(activeItems);
+                if (isDashboardOpen) renderBottomDashboard();
                 return;
             }
-
             if (currentTab === 'calendar') {
                 calendarSection.classList.remove('hidden');
-                list.classList.add('hidden');
-                emptyState.classList.add('hidden');
-                summaryBar.style.display = 'none';
+                list.classList.add('hidden'); emptyState.classList.add('hidden'); summaryBar.style.display = 'none';
                 if (searchFilterBar) searchFilterBar.classList.add('hidden');
                 renderCalendar(activeItems);
+                if (isDashboardOpen) renderBottomDashboard();
                 return;
             }
 
@@ -2574,179 +2341,87 @@
                 if (currentTab === 'expense' && item.type !== 'expense') return false;
                 if (currentTab === 'installments' && !(item.type === 'expense' && item.recurrence === 'installments')) return false;
                 if (currentTab === 'income' && item.type !== 'income') return false;
-
-                // Filtre par statut (payée / à payer) pour les factures
                 if (currentTab !== 'income' && statusFilter !== 'all') {
                     const isPaid = item.type === 'expense' && (item.paidMonths || []).includes(monthKey);
                     if (statusFilter === 'paid' && !isPaid) return false;
                     if (statusFilter === 'unpaid' && (item.type !== 'expense' || isPaid)) return false;
                 }
-
-                // Filtre par barre de recherche (libellé ou catégorie)
-                if (searchQuery) {
-                    const haystack = `${item.name} ${item.category}`.toLowerCase();
-                    if (!haystack.includes(searchQuery)) return false;
-                }
+                if (searchQuery && !`${item.name} ${item.category}`.toLowerCase().includes(searchQuery)) return false;
                 return true;
-            });
-
-            filtered = [...filtered].sort((a, b) => {
-                if (a.day && b.day) return a.day - b.day;
-                if (a.day) return -1;
-                if (b.day) return 1;
-                return 0;
-            });
+            }).sort((a, b) => (a.day && b.day) ? a.day - b.day : a.day ? -1 : b.day ? 1 : 0);
 
             list.innerHTML = '';
-
             if (filtered.length === 0) {
                 emptyState.classList.remove('hidden');
-                return;
+            } else {
+                emptyState.classList.add('hidden');
+                const today = now.getDate();
+                const maxDayDiff = Math.ceil(settings.reminderDays !== undefined ? Number(settings.reminderDays) : 2);
+                filtered.forEach(item => {
+                    const isExpense = item.type === 'expense';
+                    const isPaid = isExpense && (item.paidMonths || []).includes(monthKey);
+                    const li = document.createElement('li');
+                    if (isExpense) li.onclick = () => togglePaid(item.id);
+                    li.className = `flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-2xl border ${isPaid ? 'border-slate-100 dark:border-slate-800/40 opacity-60' : 'border-slate-200/80 dark:border-slate-800 shadow-sm'} ${isExpense ? 'cursor-pointer active:scale-[0.99]' : ''} transition-all`;
+                    const leftIcon = isExpense
+                        ? `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${isPaid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">${isPaid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}</div>`
+                        : `<div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">+</div>`;
+                    const amountFormatted = `${isExpense ? '-' : '+'} ${formatCurrency(item.amount)}`;
+                    const amountColor = isExpense ? (isPaid ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400') : 'text-emerald-600 dark:text-emerald-400';
+                    let badgesHtml = '';
+                    if (item.day) {
+                        const isSoon = monthOffset === 0 && isExpense && !isPaid && item.day >= today && item.day <= today + maxDayDiff;
+                        badgesHtml += `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${isSoon ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">Le ${item.day}</span>`;
+                    }
+                    const inst = getInstallmentProgress(item, monthKey);
+                    if (inst) badgesHtml += `<span class="inline-block text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">💳 Échéance ${inst.current}/${inst.total}</span>`;
+                    else if (item.recurrence === 'once') badgesHtml += `<span class="inline-block text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">Ponctuel</span>`;
+                    if (isExpense && settings.hourlyRate > 0) badgesHtml += `<span class="inline-block text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">⏳ ${formatWorkTime(item.amount)}</span>`;
+                    if (isExpense && item.recurrence === 'recurring') badgesHtml += `<span class="inline-block text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">≈ ${Math.round(item.amount * 12).toLocaleString('fr-FR')} €/an</span>`;
+                    li.innerHTML = `<div class="flex items-center gap-2.5 flex-1 min-w-0">${leftIcon}${getBrandBadgeHtml(item.name, item.category)}<div class="min-w-0"><p class="text-sm font-bold truncate ${isPaid ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHTML(item.name)}</p><div class="flex flex-wrap items-center gap-1.5 mt-0.5"><span class="text-[11px] text-slate-400 truncate">${escapeHTML(item.category)}</span>${badgesHtml}</div></div></div>
+                        <div class="flex items-center gap-0.5 ml-2"><span class="sensitive-amount text-sm font-extrabold whitespace-nowrap mr-1 ${amountColor}">${amountFormatted}</span>${isExpense && !isPaid ? `<button type="button" onclick="postponeItemToNextMonth(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition" title="Reporter"><span class="text-xs">⏭️</span></button>` : ''}<button type="button" onclick="openEditModal(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-emerald-600 rounded-lg transition" title="Modifier"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button><button type="button" onclick="deleteItem(${item.id}, event)" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition" title="Supprimer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div>`;
+                    list.appendChild(li);
+                });
             }
 
-            emptyState.classList.add('hidden');
-            const today = now.getDate();
-            const maxDayDiff = Math.ceil(settings.reminderDays !== undefined ? Number(settings.reminderDays) : 2);
-
-            filtered.forEach(item => {
-                const isExpense = item.type === 'expense';
-                const isPaid = isExpense && (item.paidMonths || []).includes(monthKey);
-                const li = document.createElement('li');
-                
-                if (isExpense) {
-                    li.onclick = () => togglePaid(item.id);
-                }
-
-                li.className = `flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-2xl border ${
-                    isPaid
-                        ? 'border-slate-100 dark:border-slate-800/40 opacity-60' 
-                        : 'border-slate-200/80 dark:border-slate-800 shadow-sm'
-                } ${isExpense ? 'cursor-pointer active:scale-[0.99]' : ''} transition-all`;
-
-                const leftIcon = isExpense
-                    ? `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                        isPaid ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
-                      }">
-                        ${isPaid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
-                       </div>`
-                    : `<div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">
-                        +
-                       </div>`;
-
-                const amountFormatted = `${isExpense ? '-' : '+'} ${formatCurrency(item.amount)}`;
-                const amountColor = isExpense 
-                    ? (isPaid ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400') 
-                    : 'text-emerald-600 dark:text-emerald-400';
-
-                let badgesHtml = '';
-                if (item.day) {
-                    const isSoon = monthOffset === 0 && isExpense && !isPaid && item.day >= today && item.day <= today + maxDayDiff;
-                    badgesHtml += `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                        isSoon ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                    }">Le ${item.day}</span>`;
-                }
-
-                const inst = getInstallmentProgress(item, monthKey);
-                if (inst) {
-                    badgesHtml += `<span class="inline-block text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">💳 Échéance ${inst.current}/${inst.total}</span>`;
-                } else if (item.recurrence === 'once') {
-                    badgesHtml += `<span class="inline-block text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Ponctuel</span>`;
-                }
-
-                if (isExpense && settings.hourlyRate > 0) {
-                    badgesHtml += `<span class="inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded">⏳ ${formatWorkTime(item.amount)}</span>`;
-                }
-
-                // Coût annuel psychologique sur les factures récurrentes
-                if (isExpense && item.recurrence === 'recurring') {
-                    badgesHtml += `<span class="inline-block text-[10px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 rounded">≈ ${Math.round(item.amount * 12).toLocaleString('fr-FR')} €/an</span>`;
-                }
-
-                li.innerHTML = `
-                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                        ${leftIcon}
-                        ${getBrandBadgeHtml(item.name, item.category)}
-                        <div class="min-w-0">
-                            <p class="text-sm font-bold truncate ${isPaid ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
-                                ${escapeHTML(item.name)}
-                            </p>
-                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                <span class="text-[11px] text-slate-400 truncate">${escapeHTML(item.category)}</span>
-                                ${badgesHtml}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-0.5 ml-2">
-                        <span class="sensitive-amount text-sm font-extrabold whitespace-nowrap mr-1 ${amountColor}">${amountFormatted}</span>
-                        ${isExpense && !isPaid ? `
-                        <button type="button" onclick="postponeItemToNextMonth(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition" aria-label="Reporter au mois prochain" title="Reporter au mois prochain">
-                            <span class="text-xs">⏭️</span>
-                        </button>` : ''}
-                        <button type="button" onclick="openEditModal(${item.id}, event)" class="p-1.5 text-slate-400 hover:text-emerald-600 rounded-lg transition" aria-label="Modifier" title="Modifier">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                        </button>
-                        <button type="button" onclick="deleteItem(${item.id}, event)" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition" aria-label="Supprimer" title="Supprimer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </div>
-                `;
-                list.appendChild(li);
-            });
+            if (isDashboardOpen) renderBottomDashboard();
         }
 
         function updateGoalCard(balance) {
             const titleEl = document.getElementById('goal-card-title');
             const subEl = document.getElementById('goal-card-subtitle');
             const badgeEl = document.getElementById('goal-card-badge');
-
             if (!settings.goalAmount || settings.goalAmount <= 0) {
                 titleEl.textContent = "Définir un objectif d'épargne";
                 subEl.textContent = "Appuyez pour simuler un projet (vacances, achat...)";
                 badgeEl.textContent = "Configurer";
                 return;
             }
-
-            const projectName = settings.goalName || "Objectif épargne";
-            titleEl.textContent = `${projectName} (${formatCurrency(settings.goalAmount)})`;
-
-            if (balance <= 0) {
-                subEl.textContent = "Reste à vivre insuffisant pour épargner ce mois-ci";
-                badgeEl.textContent = "En pause";
-                return;
-            }
-
+            titleEl.textContent = `${settings.goalName || "Objectif épargne"} (${formatCurrency(settings.goalAmount)})`;
+            if (balance <= 0) { subEl.textContent = "Reste à vivre insuffisant pour épargner ce mois-ci"; badgeEl.textContent = "En pause"; return; }
             const monthlySavings = (balance * settings.goalPercent) / 100;
             const monthsNeeded = Math.ceil(settings.goalAmount / monthlySavings);
-            
             const targetDate = getSelectedDate();
             targetDate.setMonth(targetDate.getMonth() + monthsNeeded);
-            const dateStr = targetDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-
             subEl.textContent = `En épargnant ${settings.goalPercent}% (${formatCurrency(monthlySavings)}/mois)`;
-            badgeEl.textContent = `🏁 ${dateStr}`;
+            badgeEl.textContent = `🏁 ${targetDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`;
         }
 
         function generateSmartAdvice(income, expenses, balance, ratio) {
             const titleEl = document.getElementById('advice-title');
             const textEl = document.getElementById('advice-text');
             const rescueBox = document.getElementById('rescue-plan-box');
-
-            if (rescueBox) {
-                rescueBox.classList.toggle('hidden', balance >= 0 || expenses === 0);
-            }
-
+            if (rescueBox) rescueBox.classList.toggle('hidden', balance >= 0 || expenses === 0);
             if (income === 0 && expenses === 0) {
                 titleEl.textContent = "Démarrage";
                 textEl.textContent = "Ajoutez votre salaire et vos factures récurrentes : ils se reporteront automatiquement sur les prochains mois !";
                 return;
             }
-
             if (income === 0 && expenses > 0) {
                 titleEl.textContent = "Revenus manquants";
                 textEl.textContent = `Vous avez ${formatCurrency(expenses)} de factures sur ce compte. Ajoutez vos revenus pour voir votre reste à vivre.`;
                 return;
             }
-
             if (balance < 0) {
                 titleEl.textContent = "⚠️ Alerte Déficit sur ce mois";
                 textEl.textContent = `Vos factures dépassent vos revenus de ${formatCurrency(Math.abs(balance))}.`;
@@ -2754,9 +2429,8 @@
                 titleEl.textContent = "Charges élevées (" + ratio + "%)";
                 textEl.textContent = `Vos factures absorbent ${ratio}% de vos revenus. Il vous reste ${formatCurrency(balance)} pour vivre.`;
             } else if (ratio <= 50) {
-                const suggestedSavings = Math.round(balance * 0.25);
                 titleEl.textContent = "✅ Équilibre excellent (" + ratio + "%)";
-                textEl.textContent = `Charges maîtrisées ! Vous pouvez épargner environ ${suggestedSavings} € sur ce mois.`;
+                textEl.textContent = `Charges maîtrisées ! Vous pouvez épargner environ ${Math.round(balance * 0.25)} € sur ce mois.`;
             } else {
                 titleEl.textContent = "👍 Budget équilibré";
                 textEl.textContent = `Après vos factures et mensualités, il vous reste ${formatCurrency(balance)} sur ce compte.`;
@@ -2777,12 +2451,9 @@
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag]));
+            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
         }
 
-        // --- INITIALISATION AU DÉMARRAGE DE L'APPLICATION ---
         loadData();
         applyPrivacyBlurState();
         applySupporterBadgeState();
@@ -2790,7 +2461,6 @@
         checkUpcomingNotifications();
         restoreGooglePlayPurchases();
 
-        // Vérification régulière du changement de jour / mois (à minuit ou au retour dans l'appli)
         setInterval(checkDayRollover, 60000);
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) checkDayRollover();
