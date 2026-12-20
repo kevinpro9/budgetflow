@@ -43,7 +43,7 @@
                     <button type="button" onclick="openSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Paramètres">
                         ⚙️
                     </button>
-                    <button type="button" onclick="openReleaseModal(true)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Nouveautés v1.7.0">
+                    <button type="button" onclick="openReleaseModal(true)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Nouveautés v1.7.5">
                         ℹ️
                     </button>
                 </div>
@@ -63,7 +63,7 @@
             <div class="bg-emerald-950/35 rounded-2xl p-1.5 flex items-center justify-between mb-4">
                 <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-lg font-bold">‹</button>
                 <span id="current-date-label" class="px-4 py-1 rounded-full bg-white text-emerald-900 text-xs font-extrabold shadow-sm">
-                    20 Décembre 2026
+                    Décembre 2026
                 </span>
                 <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-lg font-bold">›</button>
             </div>
@@ -244,7 +244,7 @@
                         <p class="font-extrabold text-emerald-900">Version installée</p>
                         <p class="text-[11px] text-emerald-700">Synchronisation locale active</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold">v1.7.0</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold">v1.7.5</span>
                 </div>
                 <button type="button" onclick="closeSettingsModal(); openReleaseModal(true);" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-bold text-slate-700 flex items-center justify-between">
                     <span>🎉 Voir les nouveautés de la mise à jour</span>
@@ -258,10 +258,42 @@
                     <span>💾 Exporter mes données (JSON)</span>
                     <span class="text-slate-400">›</span>
                 </button>
+                <button type="button" onclick="closeSettingsModal(); openContactModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-left font-bold text-indigo-800 flex items-center justify-between">
+                    <span>📩 Contacter le développeur</span>
+                    <span class="text-indigo-400">›</span>
+                </button>
             </div>
             <button type="button" onclick="closeSettingsModal()" class="w-full mt-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">
                 Fermer
             </button>
+        </div>
+    </div>
+
+    <!-- MODALE CONTACT INTÉGRÉ (envoi direct sans ouvrir Gmail) -->
+    <div id="contact-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <span>📩</span><span>Contacter le développeur</span>
+                </h2>
+                <button type="button" onclick="closeContactModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3">
+                Un bug, une idée d'amélioration ? Envoyez votre message directement depuis l'application :
+            </p>
+            <form id="contact-form" onsubmit="sendContactFeedback(event)" class="space-y-2.5">
+                <select id="contact-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="Idée d'amélioration">💡 Idée d'amélioration</option>
+                    <option value="Bug / Problème">🐛 Signaler un bug</option>
+                    <option value="Question">❓ Poser une question</option>
+                </select>
+                <input id="contact-email" type="email" placeholder="Votre e-mail (facultatif, pour vous répondre)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <textarea id="contact-message" required rows="4" placeholder="Écrivez votre message ici..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+                <p id="contact-status" class="text-[11px] font-bold hidden"></p>
+                <button id="contact-submit-btn" type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
+                    Envoyer le message 🚀
+                </button>
+            </form>
         </div>
     </div>
 
@@ -272,10 +304,13 @@
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
                     🎉 Nouvelle version disponible
                 </span>
-                <span id="release-version-badge" class="text-xs font-bold text-slate-400">v1.7.0</span>
+                <span id="release-version-badge" class="text-xs font-bold text-slate-400">v1.7.5</span>
             </div>
             <h2 class="text-lg font-black text-slate-900 mb-2">Quoi de neuf sur BudgetFlow ?</h2>
-            <ul id="release-notes-list" class="space-y-2 text-xs text-slate-700 leading-relaxed mb-5"></ul>
+            <ul id="release-notes-list" class="space-y-2 text-xs text-slate-700 leading-relaxed mb-4"></ul>
+            <button type="button" onclick="dismissReleaseModal(); openContactModal();" class="w-full py-2.5 px-3.5 mb-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                <span>📩</span><span>Contacter le développeur (bug, idée…)</span>
+            </button>
             <button type="button" onclick="dismissReleaseModal()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
                 Super, découvrir !
             </button>
@@ -318,13 +353,14 @@
         // ============================================================
         // CONFIGURATION DES MISES À JOUR LIVE
         // ============================================================
-        const APP_VERSION = '1.7.0';
+        const APP_VERSION = '1.7.5';
         const APP_RELEASE_NOTES = [
-            '📊 Nouveau bouton Dashboard en bas de l’application (graphique de répartition & prochains prélèvements)',
-            '🔔 Notification automatique des nouveautés dès qu’une mise à jour est en ligne',
-            '🔍 Recherche rapide et logos automatiques (Netflix, SFR, EDF, Leclerc...)'
+            '📩 Envoi direct des messages vers le développeur (sans ouvrir Gmail)',
+            '📅 Affichage du jour complet sur le mois en cours, et uniquement mois + année sur les autres mois',
+            '📊 Bouton Dashboard en bas de l’application (graphique de répartition & prochains prélèvements)'
         ];
 
+        const DEVELOPER_EMAIL = 'contact.budgetflow3@gmail.com';
         const STORAGE_KEY = 'budgetflow_data_v1';
         const VERSION_KEY = 'budgetflow_last_seen_version';
 
@@ -334,6 +370,7 @@
         let currentFilter = 'all';
         let addType = 'expense';
         let viewDate = new Date();
+        viewDate.setDate(1);
         let dashboardOpen = false;
 
         function loadData() {
@@ -373,10 +410,19 @@
             return { label: (name || '?').charAt(0).toUpperCase(), cls: 'bg-slate-100 text-slate-700' };
         }
 
-        function changeMonth(delta) {
-            viewDate.setMonth(viewDate.getMonth() + delta);
-            const label = viewDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        function updateDateLabel() {
+            const now = new Date();
+            const isCurrentMonth = viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() === now.getMonth();
+            const label = isCurrentMonth
+                ? now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+                : viewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
             document.getElementById('current-date-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        }
+
+        function changeMonth(delta) {
+            viewDate.setDate(1);
+            viewDate.setMonth(viewDate.getMonth() + delta);
+            updateDateLabel();
             renderAll();
         }
 
@@ -396,6 +442,66 @@
             const modal = document.getElementById('settings-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        function openContactModal() {
+            const status = document.getElementById('contact-status');
+            status.classList.add('hidden');
+            status.textContent = '';
+            const modal = document.getElementById('contact-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function sendContactFeedback(e) {
+            e.preventDefault();
+            const btn = document.getElementById('contact-submit-btn');
+            const status = document.getElementById('contact-status');
+            const type = document.getElementById('contact-type').value;
+            const email = document.getElementById('contact-email').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+
+            if (!message) return;
+
+            btn.disabled = true;
+            btn.textContent = 'Envoi en cours...';
+            status.classList.add('hidden');
+
+            try {
+                const res = await fetch(`https://formsubmit.co/ajax/${DEVELOPER_EMAIL}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        _subject: `[BudgetFlow v${APP_VERSION}] ${type}`,
+                        type,
+                        email: email || 'non-renseigne@budgetflow.app',
+                        message,
+                        version: `v${APP_VERSION}`
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && (data.success === 'true' || data.success === true)) {
+                    status.textContent = '✅ Merci ! Ton message a bien été envoyé au développeur.';
+                    status.className = 'text-[11px] font-bold text-emerald-700';
+                    status.classList.remove('hidden');
+                    e.target.reset();
+                } else {
+                    throw new Error('Erreur');
+                }
+            } catch (err) {
+                status.textContent = '❌ Impossible d’envoyer pour le moment. Vérifie ta connexion.';
+                status.className = 'text-[11px] font-bold text-rose-600';
+                status.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Envoyer le message 🚀';
+            }
         }
 
         function exportBackup() {
@@ -457,8 +563,10 @@
             const totalIn = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
             const totalOut = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
             const balance = totalIn - totalOut;
+            const now = new Date();
             const daysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
-            const remainingDays = Math.max(1, daysInMonth - viewDate.getDate() + 1);
+            const isCurrentMonth = viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() === now.getMonth();
+            const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
             const daily = balance / remainingDays;
             const pct = totalIn > 0 ? Math.min(100, Math.round((totalOut / totalIn) * 100)) : 0;
 
@@ -683,6 +791,7 @@
         }
 
         loadData();
+        updateDateLabel();
         renderAll();
         openReleaseModal(false);
     </script>
