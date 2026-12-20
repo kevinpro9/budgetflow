@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.8.7</title>
+    <title>BudgetFlow - v1.8.8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -307,6 +307,46 @@
         </div>
     </div>
 
+    <!-- Modale Modifier une opération -->
+    <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">✏️ Modifier l’opération</h3>
+                <button type="button" onclick="closeModal('edit-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <form onsubmit="handleEditOperation(event)" class="space-y-3">
+                <input type="hidden" id="edit-op-id">
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="edit-op-type" value="expense" class="peer sr-only">
+                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-700 transition">Facture / Sortie</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="edit-op-type" value="income" class="peer sr-only">
+                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-700 transition">Revenu / Entrée</div>
+                    </label>
+                </div>
+                <input type="text" id="edit-op-name" required placeholder="Nom" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" step="0.01" min="0.01" id="edit-op-amount" required placeholder="Montant (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="number" min="1" max="31" id="edit-op-day" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                </div>
+                <select id="edit-op-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="Logement">🏠 Logement</option>
+                    <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
+                    <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
+                    <option value="Internet / Mobile">📱 Internet / Mobile</option>
+                    <option value="Énergie / Factures">⚡ Énergie / Factures</option>
+                    <option value="Abonnements">📺 Abonnements</option>
+                    <option value="Courses">🛒 Courses</option>
+                    <option value="Revenu">💰 Revenu</option>
+                    <option value="Autre">📌 Autre</option>
+                </select>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Enregistrer les modifications</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Modale Déposer / Retirer sur un Livret -->
     <div id="savings-move-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
@@ -335,7 +375,7 @@
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
                     <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.7</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.8</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
@@ -387,7 +427,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.8.7</span>
+                <span class="text-xs font-bold text-slate-400">v1.8.8</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -426,11 +466,11 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.8.7';
+        const APP_VERSION = '1.8.8';
         const APP_RELEASE_NOTES = [
-            '☁️ Vraie sauvegarde Cloud Firebase rebranchée avec votre code court BF-XXXX',
-            '📱 Changez de téléphone facilement en tapant simplement votre code',
-            '💾 Export fichier (.json) et mode hors ligne toujours disponibles'
+            '✏️ Cliquez sur n’importe quelle facture ou revenu pour ouvrir sa fiche et la modifier',
+            '📅 Le nom du mois s’affiche maintenant à côté du jour (ex: • Le 8 décembre)',
+            '☁️ Sauvegarde Cloud Firebase avec code court BF-XXXX'
         ];
 
         // Configuration Firebase officielle de BudgetFlow
@@ -567,6 +607,10 @@
 
         function getMonthKey(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getCurrentMonthName() {
+            return currentDate.toLocaleDateString('fr-FR', { month: 'long' });
         }
 
         function getNextMonthKey(d) {
@@ -892,6 +936,7 @@
                 return;
             }
 
+            const monthName = getCurrentMonthName();
             listEl.innerHTML = filtered.map(it => {
                 const isIncome = it.type === 'income';
                 const letter = (it.name || '?').trim().charAt(0).toUpperCase();
@@ -904,23 +949,62 @@
                     : (it.recurring ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold">↻</span>` : '');
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <input type="checkbox" ${it._viewPaid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
-                            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid ? 'line-through opacity-60' : ''}">
-                                    <span class="truncate">${it.name}</span>${instBadge}
-                                </p>
-                                <p class="text-[10px] text-slate-400 truncate">${it.category || 'Autre'} • Le ${it.day || 1}</p>
+                            <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid ? 'line-through opacity-60' : ''}">
+                                        <span class="truncate">${it.name}</span>${instBadge}
+                                    </p>
+                                    <p class="text-[10px] text-slate-400 truncate">${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}</p>
+                                </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                            <span class="text-xs font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap mr-0.5">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</span>
+                            <button type="button" onclick="openEditModal('${safeId}')" class="text-xs font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap mr-0.5 hover:opacity-80 transition">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</button>
                             ${postponeBtn}
                             <button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 text-base font-bold flex items-center justify-center" title="Supprimer">×</button>
                         </div>
                     </div>`;
             }).join('');
+        }
+
+        function openEditModal(id) {
+            const it = items.find(i => String(i.id) === String(id));
+            if (!it) return;
+            document.getElementById('edit-op-id').value = it.id;
+            const typeRadio = document.querySelector(`input[name="edit-op-type"][value="${it.type === 'income' ? 'income' : 'expense'}"]`);
+            if (typeRadio) typeRadio.checked = true;
+            document.getElementById('edit-op-name').value = it.name || '';
+            document.getElementById('edit-op-amount').value = it.amount || '';
+            document.getElementById('edit-op-day').value = it.day || 1;
+            document.getElementById('edit-op-category').value = it.category || 'Autre';
+            openModal('edit-modal');
+        }
+
+        function handleEditOperation(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-op-id').value;
+            const it = items.find(i => String(i.id) === String(id));
+            if (!it) return;
+            const type = document.querySelector('input[name="edit-op-type"]:checked')?.value || 'expense';
+            const name = document.getElementById('edit-op-name').value.trim();
+            const amount = parseFloat(document.getElementById('edit-op-amount').value);
+            const day = parseInt(document.getElementById('edit-op-day').value, 10) || 1;
+            const category = document.getElementById('edit-op-category').value;
+            if (!name || isNaN(amount)) return;
+
+            it.type = type;
+            it.name = name;
+            it.amount = amount;
+            it.day = Math.min(31, Math.max(1, day));
+            it.category = category;
+
+            saveItems();
+            closeModal('edit-modal');
+            showToast(`✅ « ${name} » modifiée`);
+            renderAll();
         }
 
         function postponeItem(id) {
@@ -1013,11 +1097,12 @@
             if (upcoming.length === 0) {
                 upList.innerHTML = `<p class="px-4 py-3 text-xs text-slate-400">Aucun prélèvement en attente 🎉</p>`;
             } else {
+                const monthName = getCurrentMonthName();
                 upList.innerHTML = upcoming.map(u => `
                     <div class="px-4 py-2.5 flex items-center justify-between text-xs">
                         <div class="min-w-0">
                             <p class="font-bold text-slate-800 truncate">${u.name}</p>
-                            <p class="text-[10px] text-slate-400">Prévu le ${u.day || 1}</p>
+                            <p class="text-[10px] text-slate-400">Prévu le ${u.day || 1} ${monthName}</p>
                         </div>
                         <span class="font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span>
                     </div>`).join('');
