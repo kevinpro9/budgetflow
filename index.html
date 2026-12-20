@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.8.3</title>
+    <title>BudgetFlow - v1.8.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -61,7 +61,6 @@
                 <div class="text-center space-y-1.5 pt-1">
                     <p id="kpi-account-label" class="text-[10px] uppercase tracking-[0.16em] text-emerald-100/90 font-bold">Reste à vivre • Compte Principal</p>
                     <p id="kpi-remaining" class="text-4xl font-black tracking-tight">0,00 €</p>
-                    <!-- Message d'équilibre de retour ! -->
                     <div class="flex flex-col items-center gap-1.5">
                         <span id="kpi-balance-msg" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-white">
                             ⚖️ Budget équilibré
@@ -159,7 +158,7 @@
             </div>
         </section>
 
-        <!-- Onglets (Tout / Factures / À venir / 3x-4x / Revenus) -->
+        <!-- Onglets -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button type="button" onclick="setTab('all')" id="tab-all" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0">Tout</button>
             <button type="button" onclick="setTab('expense')" id="tab-expense" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
@@ -277,14 +276,15 @@
                         <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-700 transition">Revenu / Entrée</div>
                     </label>
                 </div>
-                <input type="text" id="op-name" required placeholder="Nom (ex: Netflix, Klarna, Loyer...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <input type="text" id="op-name" required placeholder="Nom (ex: Cantine, Netflix, Klarna...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="Montant (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="Montant / mois (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                     <input type="number" min="1" max="31" id="op-day" value="5" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
                 <select id="op-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                     <option value="Logement">🏠 Logement</option>
                     <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
+                    <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
                     <option value="Internet / Mobile">📱 Internet / Mobile</option>
                     <option value="Énergie / Factures">⚡ Énergie / Factures</option>
                     <option value="Abonnements">📺 Abonnements</option>
@@ -292,6 +292,16 @@
                     <option value="Revenu">💰 Revenu</option>
                     <option value="Autre">📌 Autre</option>
                 </select>
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fréquence</label>
+                    <select id="op-frequency" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <option value="once">Ponctuelle (ce mois uniquement)</option>
+                        <option value="recurring">Récurrente (tous les mois)</option>
+                        <option value="2">Paiement en 2x (1/2 → 2/2)</option>
+                        <option value="3">Paiement en 3x (1/3 → 3/3)</option>
+                        <option value="4">Paiement en 4x (1/4 → 4/4)</option>
+                    </select>
+                </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter au compte actif</button>
             </form>
         </div>
@@ -325,7 +335,7 @@
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
                     <p class="text-[11px] text-emerald-700 font-medium">Sauvegarde hors ligne active</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.3</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.4</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
@@ -355,7 +365,7 @@
                 <h3 class="text-base font-extrabold text-slate-900">🔐 Code de sauvegarde</h3>
                 <button type="button" onclick="closeModal('backup-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">Copie ce code (ou envoie-le-toi par mail) pour sauvegarder tous tes comptes et opérations. Colle-le ici sur un autre appareil pour tout récupérer !</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Copie ce code pour sauvegarder tous tes comptes et opérations. Colle-le ici sur un autre appareil pour tout récupérer !</p>
             <textarea id="backup-code-area" rows="4" placeholder="Ton code apparaîtra ici..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] font-mono text-slate-700 resize-none"></textarea>
             <p id="backup-status" class="hidden text-[11px] font-bold text-emerald-700"></p>
             <div class="grid grid-cols-2 gap-2">
@@ -370,7 +380,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.8.3</span>
+                <span class="text-xs font-bold text-slate-400">v1.8.4</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -405,13 +415,12 @@
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
     <script>
-        const APP_VERSION = '1.8.3';
+        const APP_VERSION = '1.8.4';
         const APP_RELEASE_NOTES = [
-            '⚖️ Message d’équilibre de retour sous le Reste à vivre',
-            '⏳ Nouvel onglet « À venir » + bouton « ↻ » pour reporter une facture au mois suivant',
-            '✕ Suppression d’opération réparée sur toutes les lignes',
-            '🔐 Nouveau code de sauvegarde / restauration dans Paramètres',
-            '🟢 Indicateur En ligne / Hors ligne intégré (100 % utilisable sans réseau)'
+            '↻ Report réparé : reporter une facture récurrente l’ajoute au mois suivant SANS effacer celle déjà présente ni les mois d’après',
+            '💳 Vrais paiements 2x / 3x / 4x : progression auto (1/3 → 2/3 → 3/3) et arrêt automatique à la fin',
+            '📅 Calculs & statut « payé » maintenant indépendants pour chaque mois',
+            '⚖️ Message d’équilibre, onglet « À venir » et code de sauvegarde conservés'
         ];
 
         const STORAGE_KEY = 'budgetflow_data_v1';
@@ -433,7 +442,7 @@
             if (!el) return;
             el.textContent = msg;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2600);
+            setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         function updateNetworkStatus() {
@@ -534,6 +543,13 @@
             return getMonthKey(next);
         }
 
+        function monthDiff(fromKey, toKey) {
+            if (!fromKey || !toKey) return 0;
+            const [fy, fm] = fromKey.split('-').map(Number);
+            const [ty, tm] = toKey.split('-').map(Number);
+            return (ty - fy) * 12 + (tm - fm);
+        }
+
         function updateMonthLabel() {
             const label = document.getElementById('current-month-label');
             const now = new Date();
@@ -551,16 +567,69 @@
             renderAll();
         }
 
+        function isItemPaidForMonth(it, monthKey) {
+            if (it.paidMonths && typeof it.paidMonths === 'object' && monthKey in it.paidMonths) {
+                return Boolean(it.paidMonths[monthKey]);
+            }
+            if (!it.recurring && !it.installmentTotal) return Boolean(it.paid);
+            return false;
+        }
+
+        // Retourne les opérations projetées pour le mois affiché (récurrences + 2x/3x/4x + ponctuelles)
         function getMonthItems() {
-            const key = getMonthKey(currentDate);
-            return items.filter(it => {
-                const accMatch = String(it.accountId || 'main') === String(activeAccountId);
-                const monthMatch = !it.month || it.month === key || it.recurring;
-                return accMatch && monthMatch;
+            const viewKey = getMonthKey(currentDate);
+            const result = [];
+
+            items.forEach(it => {
+                if (String(it.accountId || 'main') !== String(activeAccountId)) return;
+                if (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(viewKey)) return;
+
+                const startKey = it.startMonth || it.month || viewKey;
+                const diff = monthDiff(startKey, viewKey);
+
+                // Cas 1 : Paiement en plusieurs fois (2x, 3x, 4x)
+                const totalInst = Number(it.installmentTotal || 0);
+                if (totalInst > 1) {
+                    if (diff >= 0 && diff < totalInst) {
+                        result.push({
+                            ...it,
+                            _viewPaid: isItemPaidForMonth(it, viewKey),
+                            _installmentLabel: `${diff + 1}/${totalInst}`,
+                            _isSplit: true
+                        });
+                    }
+                    return;
+                }
+
+                // Cas 2 : Facture / revenu récurrent (tous les mois à partir du mois de début)
+                if (it.recurring) {
+                    if (diff >= 0) {
+                        result.push({
+                            ...it,
+                            _viewPaid: isItemPaidForMonth(it, viewKey),
+                            _installmentLabel: null,
+                            _isSplit: isSplitItem(it)
+                        });
+                    }
+                    return;
+                }
+
+                // Cas 3 : Opération ponctuelle
+                if (!it.month || it.month === viewKey) {
+                    result.push({
+                        ...it,
+                        _viewPaid: isItemPaidForMonth(it, viewKey),
+                        _installmentLabel: null,
+                        _isSplit: isSplitItem(it)
+                    });
+                }
             });
+
+            return result;
         }
 
         function isSplitItem(it) {
+            if (Number(it.installmentTotal || 0) > 1) return true;
             const cat = (it.category || '').toLowerCase();
             const name = (it.name || '').toLowerCase();
             return cat.includes('3x') || cat.includes('4x') || name.includes('klarna') || name.includes('scalapay') || name.includes('alma') || name.includes('oney');
@@ -631,8 +700,8 @@
                 const monthItems = getMonthItems();
                 const incomes = monthItems.filter(i => i.type === 'income');
                 const expenses = monthItems.filter(i => i.type !== 'income');
-                const upcoming = expenses.filter(e => !e.paid);
-                const splits = expenses.filter(isSplitItem);
+                const upcoming = expenses.filter(e => !e._viewPaid);
+                const splits = expenses.filter(e => e._isSplit);
 
                 const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
                 const totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
@@ -653,7 +722,7 @@
                 document.getElementById('tab-upcoming').textContent = `⏳ À venir (${upcoming.length})`;
                 document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
                 document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
-                const paidCount = expenses.filter(e => e.paid).length;
+                const paidCount = expenses.filter(e => e._viewPaid).length;
                 document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} payées`;
 
                 renderList();
@@ -784,11 +853,11 @@
             let filtered = getMonthItems();
 
             if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income');
-            if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i.paid);
-            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && isSplitItem(i));
+            if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid);
+            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit);
             if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
-            if (statusFilter === 'paid') filtered = filtered.filter(i => i.paid);
-            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i.paid);
+            if (statusFilter === 'paid') filtered = filtered.filter(i => i._viewPaid);
+            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid);
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (filtered.length === 0) {
@@ -800,16 +869,21 @@
                 const isIncome = it.type === 'income';
                 const letter = (it.name || '?').trim().charAt(0).toUpperCase();
                 const safeId = String(it.id ?? '').replace(/'/g, "\\'");
-                const postponeBtn = (!isIncome && !it.paid)
+                const postponeBtn = (!isIncome && !it._viewPaid)
                     ? `<button type="button" onclick="postponeItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-sm font-bold flex items-center justify-center" title="Reporter au mois suivant">↻</button>`
                     : '';
+                const instBadge = it._installmentLabel
+                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">${it._installmentLabel}</span>`
+                    : (it.recurring ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold">↻</span>` : '');
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <input type="checkbox" ${it.paid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                            <input type="checkbox" ${it._viewPaid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
                             <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
                             <div class="min-w-0">
-                                <p class="text-xs font-extrabold text-slate-800 truncate ${it.paid ? 'line-through opacity-60' : ''}">${it.name}</p>
+                                <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid ? 'line-through opacity-60' : ''}">
+                                    <span class="truncate">${it.name}</span>${instBadge}
+                                </p>
                                 <p class="text-[10px] text-slate-400 truncate">${it.category || 'Autre'} • Le ${it.day || 1}</p>
                             </div>
                         </div>
@@ -822,13 +896,40 @@
             }).join('');
         }
 
+        // Report intelligent : ne supprime JAMAIS la facture récurrente des mois suivants !
         function postponeItem(id) {
             const it = items.find(i => String(i.id) === String(id));
             if (!it) return;
-            it.month = getNextMonthKey(currentDate);
-            it.recurring = false;
+            const currentKey = getMonthKey(currentDate);
+            const nextKey = getNextMonthKey(currentDate);
+
+            if (it.recurring || Number(it.installmentTotal || 0) > 1) {
+                // 1. Masque uniquement sur le mois en cours
+                if (!Array.isArray(it.skippedMonths)) it.skippedMonths = [];
+                if (!it.skippedMonths.includes(currentKey)) it.skippedMonths.push(currentKey);
+
+                // 2. Ajoute une copie ponctuelle sur le mois suivant (sans écraser l'échéance déjà présente !)
+                const copyName = it.name.includes('(reportée)') ? it.name : `${it.name} (reportée)`;
+                items.push({
+                    id: 'rep_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    accountId: it.accountId || 'main',
+                    type: it.type || 'expense',
+                    name: copyName,
+                    amount: Number(it.amount || 0),
+                    day: it.day || 1,
+                    category: it.category || 'Autre',
+                    paid: false,
+                    recurring: false,
+                    month: nextKey
+                });
+                showToast(`↻ « ${it.name} » ajoutée au mois suivant (récurrence conservée)`);
+            } else {
+                // Facture ponctuelle : simple déplacement vers le mois suivant
+                it.month = nextKey;
+                showToast(`↻ « ${it.name} » reportée au mois suivant`);
+            }
+
             saveItems();
-            showToast(`↻ « ${it.name} » reportée au mois suivant`);
             renderAll();
         }
 
@@ -883,7 +984,7 @@
                 });
             }
 
-            const upcoming = expenses.filter(e => !e.paid).sort((a, b) => (a.day || 1) - (b.day || 1)).slice(0, 5);
+            const upcoming = expenses.filter(e => !e._viewPaid).sort((a, b) => (a.day || 1) - (b.day || 1)).slice(0, 5);
             document.getElementById('upcoming-count').textContent = `${upcoming.length} à venir`;
             const upList = document.getElementById('upcoming-list');
             if (upcoming.length === 0) {
@@ -924,7 +1025,14 @@
 
         function togglePaid(id) {
             const it = items.find(i => String(i.id) === String(id));
-            if (it) { it.paid = !it.paid; saveItems(); renderAll(); }
+            if (!it) return;
+            const key = getMonthKey(currentDate);
+            if (!it.paidMonths || typeof it.paidMonths !== 'object') it.paidMonths = {};
+            const currentVal = isItemPaidForMonth(it, key);
+            it.paidMonths[key] = !currentVal;
+            if (!it.recurring && !it.installmentTotal) it.paid = !currentVal;
+            saveItems();
+            renderAll();
         }
 
         function deleteItem(id) {
@@ -970,9 +1078,11 @@
             const amount = parseFloat(document.getElementById('op-amount').value);
             const day = parseInt(document.getElementById('op-day').value, 10) || 1;
             const category = document.getElementById('op-category').value;
+            const freq = document.getElementById('op-frequency').value;
             if (!name || isNaN(amount)) return;
 
-            items.push({
+            const monthKey = getMonthKey(currentDate);
+            const newItem = {
                 id: 'op_' + Date.now(),
                 accountId: activeAccountId,
                 type,
@@ -981,8 +1091,15 @@
                 day: Math.min(31, Math.max(1, day)),
                 category,
                 paid: false,
-                month: getMonthKey(currentDate)
-            });
+                paidMonths: {},
+                skippedMonths: [],
+                month: monthKey,
+                startMonth: monthKey,
+                recurring: freq === 'recurring',
+                installmentTotal: (freq === '2' || freq === '3' || freq === '4') ? Number(freq) : 0
+            };
+
+            items.push(newItem);
             saveItems();
             e.target.reset();
             closeModal('add-modal');
@@ -1142,7 +1259,6 @@
             formData.append('Email', email || 'Non renseigné');
             formData.append('Message', message);
 
-            // Envoi en arrière-plan sans bloquer l'utilisateur si FormSubmit tarde
             fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
                 method: 'POST',
                 body: formData,
