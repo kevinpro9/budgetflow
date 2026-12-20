@@ -1,5 +1,6 @@
 // Nom du cache à incrémenter à chaque grosse mise à jour pour vider l'ancien cache (ex: v1.0.0)
-const CACHE_NAME = 'budgetflow-cache-v1.8.8';
+const CACHE_NAME = 'budgetflow-cache-v1.9.0';
+
 
 // Ressources minimales à mettre en cache dès l'installation
 const ASSETS_TO_CACHE = [
