@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.8.4</title>
+    <title>BudgetFlow - v1.8.7</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -333,13 +333,13 @@
             <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between">
                 <div>
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
-                    <p class="text-[11px] text-emerald-700 font-medium">Sauvegarde hors ligne active</p>
+                    <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.4</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.7</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
-                    <span>🔐 Code de sauvegarde / Restaurer</span><span>›</span>
+                    <span>☁️ Sauvegarde Cloud (code BF-XXXX)</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openReleaseModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
                     <span>🎉 Voir les nouveautés de la mise à jour</span><span>›</span>
@@ -358,19 +358,26 @@
         </div>
     </div>
 
-    <!-- Modale Code de Sauvegarde / Restauration -->
+    <!-- Modale Sauvegarde & Transfert Cloud -->
     <div id="backup-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">🔐 Code de sauvegarde</h3>
+                <h3 class="text-base font-extrabold text-slate-900">☁️ Sauvegarde Cloud</h3>
                 <button type="button" onclick="closeModal('backup-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">Copie ce code pour sauvegarder tous tes comptes et opérations. Colle-le ici sur un autre appareil pour tout récupérer !</p>
-            <textarea id="backup-code-area" rows="4" placeholder="Ton code apparaîtra ici..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] font-mono text-slate-700 resize-none"></textarea>
-            <p id="backup-status" class="hidden text-[11px] font-bold text-emerald-700"></p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Enregistre ton budget sur le Cloud avec un petit code <strong>BF-XXXX</strong> facile à retenir, puis tape ce code sur n’importe quel autre téléphone pour tout retrouver :</p>
+            <div class="flex items-center gap-2">
+                <input type="text" id="backup-short-code" maxlength="10" placeholder="BF-4829" class="flex-1 px-4 py-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center text-lg font-black tracking-widest text-indigo-900 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <button type="button" onclick="copyShortCode()" class="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition" title="Copier le code">📋</button>
+            </div>
+            <p id="backup-status" class="hidden text-[11px] font-bold text-emerald-700 leading-snug"></p>
             <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="generateAndCopyBackupCode()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📋 Générer & Copier</button>
-                <button type="button" onclick="restoreFromBackupCode()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">♻️ Restaurer</button>
+                <button type="button" onclick="saveToCloudByCode()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">☁️ Sauvegarder</button>
+                <button type="button" onclick="restoreByShortCode()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">♻️ Restaurer</button>
+            </div>
+            <button type="button" onclick="generateNewShortCodeOnly()" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">✨ Générer un nouveau code</button>
+            <div class="pt-2 border-t border-slate-100">
+                <button type="button" onclick="exportDataJson()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">💾 Exporter le fichier de secours (.json)</button>
             </div>
         </div>
     </div>
@@ -380,7 +387,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.8.4</span>
+                <span class="text-xs font-bold text-slate-400">v1.8.7</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -414,20 +421,44 @@
     <!-- Petit toast de notification interne -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
+    <!-- Firebase SDK (Compat Firestore pour fonctionnement direct sur navigateur/WebView) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <script>
-        const APP_VERSION = '1.8.4';
+        const APP_VERSION = '1.8.7';
         const APP_RELEASE_NOTES = [
-            '↻ Report réparé : reporter une facture récurrente l’ajoute au mois suivant SANS effacer celle déjà présente ni les mois d’après',
-            '💳 Vrais paiements 2x / 3x / 4x : progression auto (1/3 → 2/3 → 3/3) et arrêt automatique à la fin',
-            '📅 Calculs & statut « payé » maintenant indépendants pour chaque mois',
-            '⚖️ Message d’équilibre, onglet « À venir » et code de sauvegarde conservés'
+            '☁️ Vraie sauvegarde Cloud Firebase rebranchée avec votre code court BF-XXXX',
+            '📱 Changez de téléphone facilement en tapant simplement votre code',
+            '💾 Export fichier (.json) et mode hors ligne toujours disponibles'
         ];
+
+        // Configuration Firebase officielle de BudgetFlow
+        const firebaseConfig = {
+            apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
+            authDomain: "budgetflow-ad622.firebaseapp.com",
+            projectId: "budgetflow-ad622",
+            storageBucket: "budgetflow-ad622.firebasestorage.app",
+            messagingSenderId: "792313440267",
+            appId: "1:792313440267:web:ae79a88fd0d5d38ddd3f0e",
+            measurementId: "G-8NNZCC11BE"
+        };
+
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            }
+        } catch (e) {
+            console.warn('Firebase init warning:', e);
+        }
 
         const STORAGE_KEY = 'budgetflow_data_v1';
         const ACCOUNTS_KEY = 'budgetflow_accounts_v1';
+        const BACKUP_CODE_KEY = 'budgetflow_short_code_v1';
         const LAST_VERSION_KEY = 'budgetflow_last_seen_version';
         const CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
-
         let currentDate = new Date();
         let activeTab = 'all';
         let statusFilter = 'all';
@@ -575,7 +606,6 @@
             return false;
         }
 
-        // Retourne les opérations projetées pour le mois affiché (récurrences + 2x/3x/4x + ponctuelles)
         function getMonthItems() {
             const viewKey = getMonthKey(currentDate);
             const result = [];
@@ -587,7 +617,6 @@
                 const startKey = it.startMonth || it.month || viewKey;
                 const diff = monthDiff(startKey, viewKey);
 
-                // Cas 1 : Paiement en plusieurs fois (2x, 3x, 4x)
                 const totalInst = Number(it.installmentTotal || 0);
                 if (totalInst > 1) {
                     if (diff >= 0 && diff < totalInst) {
@@ -601,7 +630,6 @@
                     return;
                 }
 
-                // Cas 2 : Facture / revenu récurrent (tous les mois à partir du mois de début)
                 if (it.recurring) {
                     if (diff >= 0) {
                         result.push({
@@ -614,7 +642,6 @@
                     return;
                 }
 
-                // Cas 3 : Opération ponctuelle
                 if (!it.month || it.month === viewKey) {
                     result.push({
                         ...it,
@@ -759,7 +786,7 @@
             document.getElementById('savings-moves-count').textContent = `${moves.length} mouvement${moves.length > 1 ? 's' : ''}`;
             const list = document.getElementById('savings-moves-list');
             if (moves.length === 0) {
-                list.innerHTML = `<p class="px-4 py-5 text-center text-xs text-slate-400 font-semibold">Aucun mouvement sur ce livret.<br>Appuyez sur <strong>+100 €</strong> ou <strong>+ Déposer</strong> pour commencer !</p>`;
+                list.innerHTML = `<div class="px-4 py-6 text-center text-xs text-slate-400 font-semibold">Aucun mouvement pour le moment.<br>Appuie sur <strong>+100 €</strong> ci-dessus pour commencer !</div>`;
             } else {
                 list.innerHTML = moves.map(m => {
                     const isDeposit = m.type === 'income';
@@ -767,10 +794,10 @@
                     return `
                         <div class="px-4 py-3 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-8 h-8 rounded-xl ${isDeposit ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center text-sm font-black flex-shrink-0">${isDeposit ? '↓' : '↑'}</span>
+                                <span class="w-8 h-8 rounded-xl ${isDeposit ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} text-sm font-black flex items-center justify-center flex-shrink-0">${isDeposit ? '↑' : '↓'}</span>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-extrabold text-slate-800 truncate">${m.name}</p>
-                                    <p class="text-[10px] text-slate-400">${m.dateLabel || 'Aujourd’hui'}</p>
+                                    <p class="text-xs font-extrabold text-slate-800 truncate">${m.name || (isDeposit ? 'Dépôt' : 'Retrait')}</p>
+                                    <p class="text-[10px] text-slate-400">${m.dateLabel || ''}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 flex-shrink-0">
@@ -896,7 +923,6 @@
             }).join('');
         }
 
-        // Report intelligent : ne supprime JAMAIS la facture récurrente des mois suivants !
         function postponeItem(id) {
             const it = items.find(i => String(i.id) === String(id));
             if (!it) return;
@@ -904,11 +930,9 @@
             const nextKey = getNextMonthKey(currentDate);
 
             if (it.recurring || Number(it.installmentTotal || 0) > 1) {
-                // 1. Masque uniquement sur le mois en cours
                 if (!Array.isArray(it.skippedMonths)) it.skippedMonths = [];
                 if (!it.skippedMonths.includes(currentKey)) it.skippedMonths.push(currentKey);
 
-                // 2. Ajoute une copie ponctuelle sur le mois suivant (sans écraser l'échéance déjà présente !)
                 const copyName = it.name.includes('(reportée)') ? it.name : `${it.name} (reportée)`;
                 items.push({
                     id: 'rep_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -924,7 +948,6 @@
                 });
                 showToast(`↻ « ${it.name} » ajoutée au mois suivant (récurrence conservée)`);
             } else {
-                // Facture ponctuelle : simple déplacement vers le mois suivant
                 it.month = nextKey;
                 showToast(`↻ « ${it.name} » reportée au mois suivant`);
             }
@@ -1166,44 +1189,129 @@
             renderAll();
         }
 
+        // ==============================
+        // SAUVEGARDE CLOUD FIREBASE (BF-XXXX)
+        // ==============================
         function openBackupCodeModal() {
             document.getElementById('backup-status').classList.add('hidden');
+            const input = document.getElementById('backup-short-code');
+            let savedCode = '';
+            try { savedCode = localStorage.getItem(BACKUP_CODE_KEY) || ''; } catch (e) {}
+            if (!savedCode) {
+                savedCode = createRandomShortCode();
+                try { localStorage.setItem(BACKUP_CODE_KEY, savedCode); } catch (e) {}
+            }
+            input.value = savedCode;
             openModal('backup-modal');
         }
 
-        function generateAndCopyBackupCode() {
-            const area = document.getElementById('backup-code-area');
+        function createRandomShortCode() {
+            const digits = Math.floor(1000 + Math.random() * 9000);
+            return `BF-${digits}`;
+        }
+
+        function generateNewShortCodeOnly() {
+            const code = createRandomShortCode();
+            document.getElementById('backup-short-code').value = code;
+            try { localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {}
             const status = document.getElementById('backup-status');
-            const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ accounts, items }))));
-            area.value = payload;
-            area.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            status.textContent = '✅ Code généré et copié ! Garde-le précieusement (mail / notes).';
-            status.className = 'text-[11px] font-bold text-emerald-700';
+            status.textContent = `✨ Nouveau code prêt : ${code}. Appuie sur « ☁️ Sauvegarder » pour l'enregistrer sur le Cloud.`;
+            status.className = 'text-[11px] font-bold text-indigo-700 leading-snug';
             status.classList.remove('hidden');
         }
 
-        function restoreFromBackupCode() {
-            const raw = (document.getElementById('backup-code-area').value || '').trim();
+        function copyShortCode() {
+            const input = document.getElementById('backup-short-code');
             const status = document.getElementById('backup-status');
-            if (!raw) return;
+            input.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            status.textContent = `✅ Code ${input.value} copié !`;
+            status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
+            status.classList.remove('hidden');
+        }
+
+        async function saveToCloudByCode() {
+            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase();
+            const status = document.getElementById('backup-status');
+            if (!code) return;
+
             try {
-                const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-                if (Array.isArray(decoded.accounts) && Array.isArray(decoded.items)) {
-                    accounts = decoded.accounts;
-                    items = decoded.items;
+                localStorage.setItem(BACKUP_CODE_KEY, code);
+                localStorage.setItem(`budgetflow_backup_${code}`, JSON.stringify({ accounts, items }));
+            } catch (e) {}
+
+            if (!db) {
+                status.textContent = `⚠️ Connexion Firebase indisponible. Sauvegarde enregistrée localement sous ${code}.`;
+                status.className = 'text-[11px] font-bold text-amber-600 leading-snug';
+                status.classList.remove('hidden');
+                return;
+            }
+
+            status.textContent = '⏳ Sauvegarde en cours sur Firebase...';
+            status.className = 'text-[11px] font-bold text-slate-600 leading-snug';
+            status.classList.remove('hidden');
+
+            try {
+                await db.collection('backups').doc(code).set({
+                    code,
+                    accounts,
+                    items,
+                    appVersion: APP_VERSION,
+                    updatedAt: Date.now()
+                });
+                status.textContent = `✅ Budget sauvegardé sur le Cloud ! Retrouve-le sur n’importe quel téléphone avec le code ${code}.`;
+                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
+            } catch (err) {
+                status.textContent = '❌ Erreur lors de l’envoi vers Firebase. Vérifie ta connexion internet et les règles Firestore.';
+                status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+            }
+        }
+
+        async function restoreByShortCode() {
+            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase();
+            const status = document.getElementById('backup-status');
+            if (!code) return;
+
+            const applyBackup = (data) => {
+                if (data && Array.isArray(data.accounts) && Array.isArray(data.items)) {
+                    accounts = data.accounts;
+                    items = data.items;
                     saveAccounts();
                     saveItems();
+                    try { localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {}
                     renderAll();
-                    status.textContent = '✅ Sauvegarde restaurée avec succès !';
-                    status.className = 'text-[11px] font-bold text-emerald-700';
+                    status.textContent = `✅ Budget restauré avec succès depuis le code ${code} !`;
+                    status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
                     status.classList.remove('hidden');
+                    return true;
                 }
-            } catch (e) {
-                status.textContent = '❌ Code invalide. Vérifie qu’il est bien copié en entier.';
-                status.className = 'text-[11px] font-bold text-rose-600';
+                return false;
+            };
+
+            if (db && navigator.onLine) {
+                status.textContent = '⏳ Recherche sur Firebase Cloud...';
+                status.className = 'text-[11px] font-bold text-slate-600 leading-snug';
                 status.classList.remove('hidden');
+                try {
+                    const doc = await db.collection('backups').doc(code).get();
+                    if (doc.exists && applyBackup(doc.data())) return;
+                    status.textContent = `❌ Aucune sauvegarde Cloud trouvée pour le code ${code}.`;
+                    status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+                    return;
+                } catch (err) {
+                    status.textContent = '⚠️ Impossible de joindre Firebase, vérification en local...';
+                    status.className = 'text-[11px] font-bold text-amber-600 leading-snug';
+                }
             }
+
+            try {
+                const raw = localStorage.getItem(`budgetflow_backup_${code}`);
+                if (raw && applyBackup(JSON.parse(raw))) return;
+            } catch (e) {}
+
+            status.textContent = `❌ Aucune sauvegarde trouvée pour ${code}.`;
+            status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+            status.classList.remove('hidden');
         }
 
         function openReleaseModal() {
