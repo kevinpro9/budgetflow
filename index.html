@@ -3,198 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#059669">
-    <title>BudgetFlow - Budget & Factures</title>
+    <title>BudgetFlow - v1.8.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        input, textarea, select {
-            user-select: text;
-        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-900 pb-24">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- EN-TÊTE PRINCIPAL (design exact BudgetFlow) -->
-    <header class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white px-4 pt-4 pb-5 rounded-b-[28px] shadow-lg sticky top-0 z-20">
-        <div class="max-w-md mx-auto">
-            <!-- Ligne 1 : Logo + Actions -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-sm shadow-inner">€</div>
-                    <h1 class="text-lg font-extrabold tracking-tight">BudgetFlow</h1>
+    <!-- En-tête vert émeraude BudgetFlow (s'adapte selon le type de compte) -->
+    <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
+        <div class="max-w-md mx-auto space-y-3.5">
+
+            <!-- Ligne 1 : Logo + Boutons d'action -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
+                    <h1 class="text-base font-extrabold tracking-tight truncate">BudgetFlow</h1>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="toggleDashboardSection()" id="btn-dashboard-toggle" class="px-2.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 text-[11px] font-bold flex items-center gap-1 transition">
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="scrollToDashboard()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold flex items-center gap-1 transition">
                         <span>📊</span><span>Dashboard</span>
                     </button>
-                    <button type="button" onclick="togglePrivacy()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Masquer les montants">
-                        <span id="eye-icon">👁</span>
-                    </button>
-                    <button type="button" onclick="openSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Paramètres">
-                        ⚙️
-                    </button>
-                    <button type="button" onclick="openReleaseModal(true)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm" title="Nouveautés v1.7.5">
-                        ℹ️
-                    </button>
+                    <button type="button" onclick="togglePrivacyMode()" id="btn-privacy" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Mode discrétion">👁</button>
+                    <button type="button" onclick="openSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Paramètres">⚙️</button>
+                    <button type="button" onclick="openReleaseModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Nouveautés">ℹ️</button>
                 </div>
             </div>
 
-            <!-- Ligne 2 : Sélecteur de compte -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-3">
-                <button type="button" class="px-3 py-1 rounded-full bg-white text-emerald-900 text-xs font-extrabold shadow-sm flex items-center gap-1.5 whitespace-nowrap">
-                    <span>💳</span><span>Compte Principal</span>
-                </button>
-                <button type="button" onclick="alert('Gestion multi-comptes conservée avec vos sauvegardes existantes.')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 whitespace-nowrap">
-                    + Compte
-                </button>
+            <!-- Ligne 2 : Barre des comptes (Compte Principal / Livrets / + Compte) -->
+            <div id="accounts-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+            <!-- Ligne 3 : Sélecteur de mois (affiché pour les comptes courants) -->
+            <div id="month-selector-row" class="flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1.5 border border-white/10">
+                <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">‹</button>
+                <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">20 décembre 2026</span>
+                <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">›</button>
             </div>
 
-            <!-- Ligne 3 : Barre de date sombre -->
-            <div class="bg-emerald-950/35 rounded-2xl p-1.5 flex items-center justify-between mb-4">
-                <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-lg font-bold">‹</button>
-                <span id="current-date-label" class="px-4 py-1 rounded-full bg-white text-emerald-900 text-xs font-extrabold shadow-sm">
-                    Décembre 2026
-                </span>
-                <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-lg font-bold">›</button>
-            </div>
-
-            <!-- Reste à vivre -->
-            <div class="text-center mb-3">
-                <p class="text-[11px] uppercase tracking-widest text-emerald-100/90 font-bold">Reste à vivre • Compte Principal</p>
-                <p id="kpi-balance" class="text-4xl font-black tracking-tight mt-0.5 tabular-nums">0,00 €</p>
-                <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-emerald-950/35 border border-white/15 text-xs font-bold">
-                    <span>💰</span>
-                    <span id="kpi-daily">Jour : 0,00 €</span>
-                    <span id="kpi-days" class="text-emerald-200">(12 j)</span>
-                </div>
-            </div>
-
-            <!-- Cartes Revenus / Factures -->
-            <div class="grid grid-cols-2 gap-2.5 mb-3">
-                <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
-                    <div class="flex items-center gap-1.5 text-[11px] text-emerald-100 font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                        <span>Revenus (Entrées)</span>
+            <!-- VUE HEADER : COMPTE COURANT -->
+            <div id="header-checking-view" class="space-y-3">
+                <div class="text-center space-y-1.5 pt-1">
+                    <p id="kpi-account-label" class="text-[10px] uppercase tracking-[0.16em] text-emerald-100/90 font-bold">Reste à vivre • Compte Principal</p>
+                    <p id="kpi-remaining" class="text-4xl font-black tracking-tight">0,00 €</p>
+                    <div class="flex justify-center">
+                        <span id="kpi-daily" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/20 border border-white/15 text-[11px] font-bold text-emerald-50">
+                            💰 Jour : 0,00 €
+                        </span>
                     </div>
-                    <p id="kpi-income" class="text-base font-extrabold mt-1 tabular-nums">+ 0,00 €</p>
                 </div>
-                <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
-                    <div class="flex items-center gap-1.5 text-[11px] text-rose-100 font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-                        <span>Factures (Sorties)</span>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="bg-white/12 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
+                        <p class="text-[10px] font-semibold text-emerald-100 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>Revenus (Entrées)
+                        </p>
+                        <p id="kpi-income" class="text-base font-extrabold mt-0.5">+ 0,00 €</p>
                     </div>
-                    <p id="kpi-expense" class="text-base font-extrabold mt-1 tabular-nums">- 0,00 €</p>
+                    <div class="bg-white/12 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
+                        <p class="text-[10px] font-semibold text-rose-100 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-300"></span>Factures (Sorties)
+                        </p>
+                        <p id="kpi-expense" class="text-base font-extrabold mt-0.5">- 0,00 €</p>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[10px] font-semibold text-emerald-100">
+                        <span>Part des revenus absorbée par les factures</span>
+                        <span id="kpi-ratio">0%</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-black/25 overflow-hidden">
+                        <div id="kpi-ratio-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Barre de progression -->
-            <div>
-                <div class="flex justify-between text-[11px] font-semibold text-emerald-100 mb-1">
-                    <span>Part des revenus absorbée par les factures</span>
-                    <span id="kpi-percent">0%</span>
+            <!-- VUE HEADER : LIVRET / ÉPARGNE -->
+            <div id="header-savings-view" class="hidden space-y-3 pt-1">
+                <div class="text-center space-y-1.5">
+                    <p id="savings-account-label" class="text-[10px] uppercase tracking-[0.16em] text-indigo-100 font-bold">Épargne totale • Livret A</p>
+                    <p id="savings-balance" class="text-4xl font-black tracking-tight">0,00 €</p>
+                    <div class="flex justify-center">
+                        <span id="savings-goal-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/20 border border-white/15 text-[11px] font-bold text-indigo-50">
+                            🎯 Objectif non défini
+                        </span>
+                    </div>
                 </div>
-                <div class="h-2 bg-emerald-950/40 rounded-full overflow-hidden">
-                    <div id="kpi-progress-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+
+                <!-- Barre de progression de l'objectif -->
+                <div id="savings-goal-progress-wrap" class="hidden space-y-1">
+                    <div class="flex justify-between text-[10px] font-semibold text-indigo-100">
+                        <span id="savings-goal-text">0 € / 0 €</span>
+                        <span id="savings-goal-pct">0%</span>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-black/25 overflow-hidden">
+                        <div id="savings-goal-bar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Boutons rapides Déposer / Retirer -->
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="openSavingsMoveModal('deposit')" class="py-2.5 rounded-2xl bg-white text-indigo-900 text-xs font-extrabold shadow-md hover:bg-indigo-50 transition">
+                        + Déposer (ex. 100 €)
+                    </button>
+                    <button type="button" onclick="openSavingsMoveModal('withdraw')" class="py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition">
+                        - Retirer
+                    </button>
                 </div>
             </div>
+
         </div>
     </header>
 
-    <!-- CONTENU PRINCIPAL -->
-    <main class="flex-1 max-w-md mx-auto w-full px-4 pt-4 space-y-3">
+    <!-- CONTENU PRINCIPAL : COMPTE COURANT -->
+    <main id="main-checking-view" class="flex-1 max-w-md mx-auto w-full px-4 pt-4 pb-24 space-y-4">
 
-        <!-- Carte Démarrage -->
-        <section class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 shadow-sm">
-            <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg flex-shrink-0">💡</div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Démarrage</span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⏳ Taux horaire</span>
+        <!-- Outils & Simulateurs -->
+        <section class="space-y-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg flex-shrink-0">🎯</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-slate-800 truncate">Créer un livret / objectif d’épargne</p>
+                        <p class="text-[11px] text-slate-500 truncate">Livret A, vacances, projet…</p>
                     </div>
-                    <p class="text-xs text-amber-900/90 leading-relaxed">
-                        Ajoutez votre salaire et vos factures récurrentes : ils se reporteront automatiquement sur les prochains mois !
-                    </p>
                 </div>
+                <button type="button" onclick="openAddAccountModal('savings')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-extrabold flex-shrink-0">Créer</button>
+            </div>
+
+            <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200/70 p-3 shadow-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg flex-shrink-0">🛒</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-emerald-950 truncate">Puis-je me le permettre ?</p>
+                        <p class="text-[11px] text-emerald-800/80 truncate">Testez un achat avant de craquer</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openAddModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex-shrink-0">Simuler</button>
             </div>
         </section>
 
-        <!-- Carte Objectif d'épargne -->
-        <section class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-lg flex-shrink-0">🎯</div>
-                <div class="min-w-0">
-                    <h2 class="text-xs font-extrabold text-slate-800 truncate">Définir un objectif d'épargne</h2>
-                    <p class="text-[11px] text-slate-500 truncate">Appuyez pour simuler un projet (vacances, achat...)</p>
-                </div>
-            </div>
-            <button type="button" onclick="openQuickAddModal('income')" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold whitespace-nowrap">
-                Configurer
-            </button>
-        </section>
-
-        <!-- Carte Puis-je me le permettre ? -->
-        <section class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg flex-shrink-0">🛒</div>
-                <div class="min-w-0">
-                    <h2 class="text-xs font-extrabold text-emerald-950 truncate">Puis-je me le permettre ?</h2>
-                    <p class="text-[11px] text-emerald-800/80 truncate">Testez un achat avant de craquer (impact/jour & heures)</p>
-                </div>
-            </div>
-            <button type="button" onclick="alert('Simulateur prêt ! Vos réglages restent conservés.')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap shadow-sm">
-                Simuler
-            </button>
-        </section>
-
-        <!-- Onglets -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-            <button type="button" onclick="setTab('all')" id="tab-all" class="px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-sm border border-slate-200 whitespace-nowrap">Tout</button>
-            <button type="button" onclick="setTab('expense')" id="tab-expense" class="px-3.5 py-1.5 rounded-full bg-transparent text-slate-600 text-xs font-bold whitespace-nowrap">Factures (<span id="count-expense">0</span>)</button>
-            <button type="button" onclick="setTab('income')" id="tab-income" class="px-3.5 py-1.5 rounded-full bg-transparent text-slate-600 text-xs font-bold whitespace-nowrap">Revenus (<span id="count-income">0</span>)</button>
+        <!-- Onglets (avec 3x / 4x de retour !) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setTab('all')" id="tab-all" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0">Tout</button>
+            <button type="button" onclick="setTab('expense')" id="tab-expense" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
+            <button type="button" onclick="setTab('split')" id="tab-split" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">💳 3x / 4x (0)</button>
+            <button type="button" onclick="setTab('income')" id="tab-income" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Revenus (0)</button>
         </div>
 
         <!-- Recherche -->
         <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-            <input id="search-input" oninput="renderItems()" type="text" placeholder="Rechercher (ex: Netflix, SFR, Loyer...)" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200/80 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
         </div>
 
-        <!-- Filtres -->
+        <!-- Filtres de statut -->
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="setFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Toutes</button>
-                <button type="button" onclick="setFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">À payer</button>
-                <button type="button" onclick="setFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">Payées ✓</button>
+                <button type="button" onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Toutes</button>
+                <button type="button" onclick="setStatusFilter('unpaid')" id="filter-unpaid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold">À payer</button>
+                <button type="button" onclick="setStatusFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold">Payées ✓</button>
             </div>
-            <span id="paid-summary" class="text-[11px] font-bold text-emerald-700">0/0 payées</span>
+            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700">0/0 payées</span>
         </div>
 
         <!-- Liste des opérations -->
-        <section id="items-list" class="space-y-2"></section>
+        <div id="operations-list" class="space-y-2.5"></div>
 
-        <!-- SECTION DASHBOARD (s'affiche en bas quand on clique sur 📊 Dashboard) -->
-        <section id="dashboard-section" class="hidden pt-2 space-y-3">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <span>📊</span><span>Dashboard & Statistiques</span>
-                </h2>
-                <button type="button" onclick="toggleDashboardSection()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg bg-slate-200/70">
-                    Masquer ✕
-                </button>
+        <!-- Section Dashboard & Statistiques -->
+        <section id="dashboard-section" class="pt-4 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-black text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Temps réel</span>
             </div>
 
-            <!-- Graphique de répartition -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
                 <div class="flex justify-between items-center mb-3">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Graphique de répartition</h3>
@@ -212,7 +205,6 @@
                 </div>
             </div>
 
-            <!-- Prochains prélèvements -->
             <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
                 <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Prochains prélèvements</h3>
@@ -221,130 +213,167 @@
                 <div id="upcoming-list" class="divide-y divide-slate-100"></div>
             </div>
         </section>
-
     </main>
 
-    <!-- Bouton flottant + -->
-    <button type="button" onclick="openQuickAddModal('expense')" class="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl flex items-center justify-center z-30 transition active:scale-95" aria-label="Ajouter">
-        +
-    </button>
+    <!-- CONTENU PRINCIPAL : LIVRET / ÉPARGNE -->
+    <main id="main-savings-view" class="hidden flex-1 max-w-md mx-auto w-full px-4 pt-4 pb-24 space-y-4">
 
-    <!-- MODALE PARAMÈTRES -->
-    <div id="settings-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                    <span>⚙️</span><span>Paramètres</span>
-                </h2>
-                <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        <!-- Carte Ajout Rapide -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Ajout rapide sur ce livret</h2>
+                <button type="button" onclick="editSavingsGoal()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">🎯 Objectif</button>
             </div>
-            <div class="space-y-2.5 text-xs">
-                <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between">
-                    <div>
-                        <p class="font-extrabold text-emerald-900">Version installée</p>
-                        <p class="text-[11px] text-emerald-700">Synchronisation locale active</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold">v1.7.5</span>
+            <div class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="quickSavingsDeposit(20)" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold transition">+20 €</button>
+                <button type="button" onclick="quickSavingsDeposit(50)" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold transition">+50 €</button>
+                <button type="button" onclick="quickSavingsDeposit(100)" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">+100 €</button>
+                <button type="button" onclick="quickSavingsDeposit(200)" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold transition">+200 €</button>
+            </div>
+        </section>
+
+        <!-- Résumé Dashboard Épargne -->
+        <section class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total déposé</p>
+                <p id="savings-total-in" class="text-base font-black text-emerald-600 mt-1">+ 0,00 €</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total retiré</p>
+                <p id="savings-total-out" class="text-base font-black text-rose-600 mt-1">- 0,00 €</p>
+            </div>
+        </section>
+
+        <!-- Historique des mouvements du livret -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Historique des mouvements</h3>
+                <span id="savings-moves-count" class="text-[10px] font-bold text-slate-400">0 mouvement</span>
+            </div>
+            <div id="savings-moves-list" class="divide-y divide-slate-100"></div>
+        </section>
+    </main>
+
+    <!-- Bouton flottant + Ajouter (s'adapte au compte actif) -->
+    <button type="button" onclick="handleFabClick()" id="fab-btn" class="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition">+</button>
+
+    <!-- Modale Ajouter une opération (Compte courant) -->
+    <div id="add-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Nouvelle opération</h3>
+                <button type="button" onclick="closeModal('add-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <form onsubmit="handleAddOperation(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="op-type" value="expense" checked class="peer sr-only">
+                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-700 transition">Facture / Sortie</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="op-type" value="income" class="peer sr-only">
+                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-700 transition">Revenu / Entrée</div>
+                    </label>
                 </div>
-                <button type="button" onclick="closeSettingsModal(); openReleaseModal(true);" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-bold text-slate-700 flex items-center justify-between">
-                    <span>🎉 Voir les nouveautés de la mise à jour</span>
-                    <span class="text-slate-400">›</span>
-                </button>
-                <button type="button" onclick="togglePrivacy(); closeSettingsModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-bold text-slate-700 flex items-center justify-between">
-                    <span>👁 Mode discrétion (masquer les montants)</span>
-                    <span class="text-slate-400">›</span>
-                </button>
-                <button type="button" onclick="exportBackup()" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-bold text-slate-700 flex items-center justify-between">
-                    <span>💾 Exporter mes données (JSON)</span>
-                    <span class="text-slate-400">›</span>
-                </button>
-                <button type="button" onclick="closeSettingsModal(); openContactModal();" class="w-full py-2.5 px-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-left font-bold text-indigo-800 flex items-center justify-between">
-                    <span>📩 Contacter le développeur</span>
-                    <span class="text-indigo-400">›</span>
-                </button>
-            </div>
-            <button type="button" onclick="closeSettingsModal()" class="w-full mt-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">
-                Fermer
-            </button>
-        </div>
-    </div>
-
-    <!-- MODALE CONTACT INTÉGRÉ (envoi direct sans ouvrir Gmail) -->
-    <div id="contact-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
-            <div class="flex justify-between items-center mb-3">
-                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                    <span>📩</span><span>Contacter le développeur</span>
-                </h2>
-                <button type="button" onclick="closeContactModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
-            </div>
-            <p class="text-[11px] text-slate-500 mb-3">
-                Un bug, une idée d'amélioration ? Envoyez votre message directement depuis l'application :
-            </p>
-            <form id="contact-form" onsubmit="sendContactFeedback(event)" class="space-y-2.5">
-                <select id="contact-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="Idée d'amélioration">💡 Idée d'amélioration</option>
-                    <option value="Bug / Problème">🐛 Signaler un bug</option>
-                    <option value="Question">❓ Poser une question</option>
+                <input type="text" id="op-name" required placeholder="Nom (ex: Netflix, Klarna, Loyer...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="Montant (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="number" min="1" max="31" id="op-day" value="5" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                </div>
+                <select id="op-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="Logement">🏠 Logement</option>
+                    <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
+                    <option value="Internet / Mobile">📱 Internet / Mobile</option>
+                    <option value="Énergie / Factures">⚡ Énergie / Factures</option>
+                    <option value="Abonnements">📺 Abonnements</option>
+                    <option value="Courses">🛒 Courses</option>
+                    <option value="Revenu">💰 Revenu</option>
+                    <option value="Autre">📌 Autre</option>
                 </select>
-                <input id="contact-email" type="email" placeholder="Votre e-mail (facultatif, pour vous répondre)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <textarea id="contact-message" required rows="4" placeholder="Écrivez votre message ici..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
-                <p id="contact-status" class="text-[11px] font-bold hidden"></p>
-                <button id="contact-submit-btn" type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
-                    Envoyer le message 🚀
-                </button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter au compte actif</button>
             </form>
         </div>
     </div>
 
-    <!-- MODALE NOTIFICATION LIVE (NOUVELLE VERSION) -->
-    <div id="release-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-3">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
-                    🎉 Nouvelle version disponible
-                </span>
-                <span id="release-version-badge" class="text-xs font-bold text-slate-400">v1.7.5</span>
+    <!-- Modale Déposer / Retirer sur un Livret -->
+    <div id="savings-move-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="savings-move-title" class="text-base font-extrabold text-slate-900">Déposer sur le livret</h3>
+                <button type="button" onclick="closeModal('savings-move-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <h2 class="text-lg font-black text-slate-900 mb-2">Quoi de neuf sur BudgetFlow ?</h2>
-            <ul id="release-notes-list" class="space-y-2 text-xs text-slate-700 leading-relaxed mb-4"></ul>
-            <button type="button" onclick="dismissReleaseModal(); openContactModal();" class="w-full py-2.5 px-3.5 mb-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5">
-                <span>📩</span><span>Contacter le développeur (bug, idée…)</span>
-            </button>
-            <button type="button" onclick="dismissReleaseModal()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
-                Super, découvrir !
-            </button>
+            <form onsubmit="handleSavingsMove(event)" class="space-y-3">
+                <input type="hidden" id="savings-move-type" value="deposit">
+                <input type="number" step="0.01" min="0.01" id="savings-move-amount" required placeholder="Montant (ex: 100)" class="w-full px-3 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <input type="text" id="savings-move-note" placeholder="Libellé (ex: Épargne du mois, Virement…)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                <button type="submit" id="savings-move-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">Valider le dépôt</button>
+            </form>
         </div>
     </div>
 
-    <!-- MODALE AJOUT RAPIDE -->
-    <div id="add-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
-            <div class="flex justify-between items-center mb-3">
-                <h2 class="text-base font-extrabold text-slate-900">Nouvelle opération</h2>
-                <button type="button" onclick="closeQuickAddModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    <!-- Modale Paramètres (unique endroit pour "Contacter le développeur") -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">⚙️ Paramètres</h3>
+                <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <form onsubmit="saveQuickItem(event)" class="space-y-3">
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="setAddType('expense')" id="add-type-expense" class="py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Facture (-)</button>
-                    <button type="button" onclick="setAddType('income')" id="add-type-income" class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Revenu (+)</button>
+            <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-extrabold text-slate-800">Version installée</p>
+                    <p class="text-[11px] text-emerald-700 font-medium">Synchronisation locale active</p>
                 </div>
-                <input id="add-name" type="text" required placeholder="Nom (ex: Netflix, Loyer, Salaire...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <div class="grid grid-cols-2 gap-2">
-                    <input id="add-amount" type="number" step="0.01" min="0.01" required placeholder="Montant (€)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <input id="add-day" type="number" min="1" max="31" value="20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Jour">
-                </div>
-                <select id="add-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="Logement">Logement</option>
-                    <option value="Abonnements">Abonnements</option>
-                    <option value="Énergie & Box">Énergie & Box</option>
-                    <option value="Courses">Courses</option>
-                    <option value="Salaire">Salaire</option>
-                    <option value="Autre">Autre</option>
-                </select>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md">
-                    Ajouter au budget
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.8.2</span>
+            </div>
+            <div class="space-y-2">
+                <button type="button" onclick="closeModal('settings-modal'); openReleaseModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
+                    <span>🎉 Voir les nouveautés de la mise à jour</span><span>›</span>
                 </button>
+                <button type="button" onclick="togglePrivacyMode(); closeModal('settings-modal');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
+                    <span>👁 Mode discrétion (masquer les montants)</span><span>›</span>
+                </button>
+                <button type="button" onclick="exportDataJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
+                    <span>💾 Exporter mes données (JSON)</span><span>›</span>
+                </button>
+                <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
+                    <span>📩 Contacter le développeur</span><span>›</span>
+                </button>
+            </div>
+            <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Fermer</button>
+        </div>
+    </div>
+
+    <!-- Modale Nouveautés (accessible via ℹ️, sans doublon du bouton contact) -->
+    <div id="release-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
+                <span class="text-xs font-bold text-slate-400">v1.8.2</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
+            <ul id="release-notes-list" class="space-y-2"></ul>
+            <button type="button" onclick="dismissReleaseModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Fermer</button>
+        </div>
+    </div>
+
+    <!-- Modale Contact Développeur -->
+    <div id="contact-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">📩 Contacter le développeur</h3>
+                <button type="button" onclick="closeModal('contact-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Un bug, une idée d’amélioration ? Envoyez votre message directement depuis l’application :</p>
+            <form onsubmit="sendContactFeedback(event)" class="space-y-2.5">
+                <select id="contact-topic" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                    <option value="Signaler un bug">🐛 Signaler un bug</option>
+                    <option value="Idée d'amélioration">💡 Idée d'amélioration</option>
+                    <option value="Question / Aide">❓ Question / Aide</option>
+                </select>
+                <input type="email" id="contact-email" placeholder="Votre e-mail (facultatif, pour vous répondre)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800">
+                <textarea id="contact-message" required rows="3" placeholder="Écrivez votre message ici..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 resize-none"></textarea>
+                <p id="contact-status" class="hidden text-[11px] font-bold leading-snug"></p>
+                <button type="submit" id="contact-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Envoyer le message 🚀</button>
             </form>
         </div>
     </div>
@@ -353,324 +382,405 @@
         // ============================================================
         // CONFIGURATION DES MISES À JOUR LIVE
         // ============================================================
-        const APP_VERSION = '1.7.5';
+        const APP_VERSION = '1.8.2';
         const APP_RELEASE_NOTES = [
-            '📩 Envoi direct des messages vers le développeur (sans ouvrir Gmail)',
-            '📅 Affichage du jour complet sur le mois en cours, et uniquement mois + année sur les autres mois',
-            '📊 Bouton Dashboard en bas de l’application (graphique de répartition & prochains prélèvements)'
+            '💳 Onglet dédié « 3x / 4x » de retour dans la liste des opérations',
+            '📩 Fiabilité améliorée du formulaire de contact développeur (uniquement dans Paramètres)',
+            '🐷 Comptes courants & Livrets d’épargne indépendants avec boutons rapides (+20 €, +50 €, +100 €)',
+            '🔒 100 % de vos données existantes restent conservées sur le Compte Principal'
         ];
 
-        const DEVELOPER_EMAIL = 'contact.budgetflow3@gmail.com';
         const STORAGE_KEY = 'budgetflow_data_v1';
-        const VERSION_KEY = 'budgetflow_last_seen_version';
+        const ACCOUNTS_KEY = 'budgetflow_accounts_v1';
+        const LAST_VERSION_KEY = 'budgetflow_last_seen_version';
+        const CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
 
-        let items = [];
+        let currentDate = new Date();
+        let activeTab = 'all';
+        let statusFilter = 'all';
         let privacyMode = false;
-        let currentTab = 'all';
-        let currentFilter = 'all';
-        let addType = 'expense';
-        let viewDate = new Date();
-        viewDate.setDate(1);
-        let dashboardOpen = false;
 
-        function loadData() {
+        let accounts = loadAccounts();
+        let activeAccountId = 'main';
+        let items = loadItems();
+
+        function loadAccounts() {
+            const defaultAccounts = [{ id: 'main', name: 'Compte Principal', icon: '💳', type: 'checking' }];
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    items = Array.isArray(parsed) ? parsed : (parsed.items || []);
-                } else {
-                    items = [];
+                const raw = localStorage.getItem(ACCOUNTS_KEY);
+                if (!raw) return defaultAccounts;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (!parsed.some(a => a.id === 'main')) parsed.unshift(defaultAccounts[0]);
+                    return parsed.map(a => ({ type: 'checking', ...a }));
                 }
+                return defaultAccounts;
             } catch (e) {
-                items = [];
+                return defaultAccounts;
             }
         }
 
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            } catch (e) {}
+        function saveAccounts() {
+            try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
         }
 
-        function formatEuro(val) {
-            if (privacyMode) return '••• €';
+        function loadItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed && Array.isArray(parsed.items)) return parsed.items;
+                return [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveItems() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+
+        function getActiveAccount() {
+            return accounts.find(a => a.id === activeAccountId) || accounts[0];
+        }
+
+        function switchAccount(id) {
+            activeAccountId = id;
+            renderAll();
+        }
+
+        function deleteAccount(id) {
+            if (id === 'main') return;
+            accounts = accounts.filter(a => a.id !== id);
+            items = items.filter(it => (it.accountId || 'main') !== id);
+            if (activeAccountId === id) activeAccountId = 'main';
+            saveAccounts();
+            saveItems();
+            renderAll();
+        }
+
+        function renderAccountsBar() {
+            const bar = document.getElementById('accounts-bar');
+            if (!bar) return;
+            const buttons = accounts.map(acc => {
+                const isActive = acc.id === activeAccountId;
+                const cls = isActive
+                    ? 'px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0 transition'
+                    : 'px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 flex-shrink-0 transition';
+                const closeBtn = acc.id !== 'main' && isActive
+                    ? `<span onclick="event.stopPropagation(); deleteAccount('${acc.id}')" class="ml-1 text-rose-500 font-black" title="Supprimer">✕</span>`
+                    : '';
+                return `<button type="button" onclick="switchAccount('${acc.id}')" class="${cls}"><span>${acc.icon || '💳'}</span><span>${acc.name}</span>${closeBtn}</button>`;
+            }).join('');
+            bar.innerHTML = buttons + `<button type="button" onclick="openAddAccountModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold flex-shrink-0 transition">+ Compte</button>`;
+        }
+
+        function formatMoney(val) {
+            if (privacyMode) return '•••• €';
             return Number(val || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         }
 
-        function getBrandBadge(name) {
-            const lower = (name || '').toLowerCase();
-            if (lower.includes('netflix')) return { label: 'N', cls: 'bg-neutral-950 text-red-600' };
-            if (lower.includes('edf')) return { label: 'EDF', cls: 'bg-blue-600 text-white text-[9px]' };
-            if (lower.includes('sfr')) return { label: 'SFR', cls: 'bg-red-600 text-white text-[9px]' };
-            if (lower.includes('leclerc')) return { label: 'L', cls: 'bg-blue-700 text-white' };
-            if (lower.includes('orange')) return { label: 'O', cls: 'bg-orange-500 text-white' };
-            if (lower.includes('loyer')) return { label: '🏠', cls: 'bg-emerald-100 text-emerald-700' };
-            if (lower.includes('salaire')) return { label: '💶', cls: 'bg-emerald-100 text-emerald-700' };
-            return { label: (name || '?').charAt(0).toUpperCase(), cls: 'bg-slate-100 text-slate-700' };
+        function getMonthKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
-        function updateDateLabel() {
+        function updateMonthLabel() {
+            const label = document.getElementById('current-month-label');
             const now = new Date();
-            const isCurrentMonth = viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() === now.getMonth();
-            const label = isCurrentMonth
-                ? now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-                : viewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-            document.getElementById('current-date-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
+            const isCurrentMonth = currentDate.getFullYear() === now.getFullYear() && currentDate.getMonth() === now.getMonth();
+            if (isCurrentMonth) {
+                label.textContent = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+            } else {
+                const txt = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+                label.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+            }
         }
 
         function changeMonth(delta) {
-            viewDate.setDate(1);
-            viewDate.setMonth(viewDate.getMonth() + delta);
-            updateDateLabel();
+            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
             renderAll();
         }
 
-        function togglePrivacy() {
-            privacyMode = !privacyMode;
-            document.getElementById('eye-icon').textContent = privacyMode ? '🙈' : '👁';
-            renderAll();
-        }
-
-        function openSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function openContactModal() {
-            const status = document.getElementById('contact-status');
-            status.classList.add('hidden');
-            status.textContent = '';
-            const modal = document.getElementById('contact-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeContactModal() {
-            const modal = document.getElementById('contact-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function sendContactFeedback(e) {
-            e.preventDefault();
-            const btn = document.getElementById('contact-submit-btn');
-            const status = document.getElementById('contact-status');
-            const type = document.getElementById('contact-type').value;
-            const email = document.getElementById('contact-email').value.trim();
-            const message = document.getElementById('contact-message').value.trim();
-
-            if (!message) return;
-
-            btn.disabled = true;
-            btn.textContent = 'Envoi en cours...';
-            status.classList.add('hidden');
-
-            try {
-                const res = await fetch(`https://formsubmit.co/ajax/${DEVELOPER_EMAIL}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        _subject: `[BudgetFlow v${APP_VERSION}] ${type}`,
-                        type,
-                        email: email || 'non-renseigne@budgetflow.app',
-                        message,
-                        version: `v${APP_VERSION}`
-                    })
-                });
-                const data = await res.json();
-                if (res.ok && (data.success === 'true' || data.success === true)) {
-                    status.textContent = '✅ Merci ! Ton message a bien été envoyé au développeur.';
-                    status.className = 'text-[11px] font-bold text-emerald-700';
-                    status.classList.remove('hidden');
-                    e.target.reset();
-                } else {
-                    throw new Error('Erreur');
-                }
-            } catch (err) {
-                status.textContent = '❌ Impossible d’envoyer pour le moment. Vérifie ta connexion.';
-                status.className = 'text-[11px] font-bold text-rose-600';
-                status.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Envoyer le message 🚀';
-            }
-        }
-
-        function exportBackup() {
-            const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `budgetflow_sauvegarde_${APP_VERSION}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function setTab(tab) {
-            currentTab = tab;
-            ['all', 'expense', 'income'].forEach(t => {
-                const el = document.getElementById('tab-' + t);
-                if (t === tab) {
-                    el.className = 'px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-sm border border-slate-200 whitespace-nowrap';
-                } else {
-                    el.className = 'px-3.5 py-1.5 rounded-full bg-transparent text-slate-600 text-xs font-bold whitespace-nowrap';
-                }
+        function getMonthItems() {
+            const key = getMonthKey(currentDate);
+            return items.filter(it => {
+                const accMatch = (it.accountId || 'main') === activeAccountId;
+                const monthMatch = !it.month || it.month === key || it.recurring;
+                return accMatch && monthMatch;
             });
-            renderItems();
         }
 
-        function setFilter(f) {
-            currentFilter = f;
-            ['all', 'unpaid', 'paid'].forEach(id => {
-                const el = document.getElementById('filter-' + id);
-                if (id === f) {
-                    el.className = 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold';
-                } else {
-                    el.className = 'px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px] font-bold';
-                }
-            });
-            renderItems();
+        function isSplitItem(it) {
+            const cat = (it.category || '').toLowerCase();
+            const name = (it.name || '').toLowerCase();
+            return cat.includes('3x') || cat.includes('4x') || name.includes('klarna') || name.includes('scalapay') || name.includes('alma') || name.includes('oney');
         }
 
-        function togglePaid(id) {
-            const item = items.find(i => String(i.id) === String(id));
-            if (item) {
-                item.paid = !item.paid;
-                saveData();
-                renderAll();
-            }
+        function getSavingsItems() {
+            return items
+                .filter(it => (it.accountId || 'main') === activeAccountId)
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         }
 
-        function deleteItem(id) {
-            items = items.filter(i => String(i.id) !== String(id));
-            saveData();
-            renderAll();
-        }
-
-        function renderSummary() {
-            const incomes = items.filter(i => i.type === 'income');
-            const expenses = items.filter(i => i.type !== 'income');
-            const totalIn = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
-            const totalOut = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
-            const balance = totalIn - totalOut;
+        function getDaysLeft() {
             const now = new Date();
-            const daysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
-            const isCurrentMonth = viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() === now.getMonth();
-            const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
-            const daily = balance / remainingDays;
-            const pct = totalIn > 0 ? Math.min(100, Math.round((totalOut / totalIn) * 100)) : 0;
-
-            document.getElementById('kpi-balance').textContent = formatEuro(balance);
-            document.getElementById('kpi-daily').textContent = 'Jour : ' + formatEuro(daily);
-            document.getElementById('kpi-days').textContent = `(${remainingDays} j)`;
-            document.getElementById('kpi-income').textContent = '+ ' + formatEuro(totalIn);
-            document.getElementById('kpi-expense').textContent = '- ' + formatEuro(totalOut);
-            document.getElementById('kpi-percent').textContent = pct + '%';
-            document.getElementById('kpi-progress-bar').style.width = pct + '%';
-            document.getElementById('count-expense').textContent = expenses.length;
-            document.getElementById('count-income').textContent = incomes.length;
-
-            const paidCount = expenses.filter(e => e.paid).length;
-            document.getElementById('paid-summary').textContent = `${paidCount}/${expenses.length} payées`;
+            const isCurrent = currentDate.getFullYear() === now.getFullYear() && currentDate.getMonth() === now.getMonth();
+            const totalDays = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+            if (!isCurrent) return totalDays;
+            return Math.max(1, totalDays - now.getDate() + 1);
         }
 
-        function renderItems() {
-            const list = document.getElementById('items-list');
-            const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+        function renderAll() {
+            renderAccountsBar();
+            const currentAcc = getActiveAccount();
+            const isSavings = currentAcc.type === 'savings';
 
-            const filtered = items.filter(i => {
-                if (currentTab !== 'all' && i.type !== currentTab) return false;
-                if (currentFilter === 'paid' && !i.paid) return false;
-                if (currentFilter === 'unpaid' && i.paid) return false;
-                if (q && !(i.name || '').toLowerCase().includes(q)) return false;
-                return true;
+            const header = document.getElementById('app-header');
+            const fab = document.getElementById('fab-btn');
+
+            if (isSavings) {
+                header.className = 'bg-gradient-to-br from-indigo-700 via-indigo-700 to-slate-900 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300';
+                fab.className = 'fixed bottom-5 right-5 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-3xl font-light shadow-xl shadow-indigo-600/30 flex items-center justify-center z-30 transition';
+
+                document.getElementById('month-selector-row').classList.add('hidden');
+                document.getElementById('header-checking-view').classList.add('hidden');
+                document.getElementById('main-checking-view').classList.add('hidden');
+                document.getElementById('header-savings-view').classList.remove('hidden');
+                document.getElementById('main-savings-view').classList.remove('hidden');
+
+                renderSavingsDashboard(currentAcc);
+            } else {
+                header.className = 'bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300';
+                fab.className = 'fixed bottom-5 right-5 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition';
+
+                document.getElementById('month-selector-row').classList.remove('hidden');
+                document.getElementById('header-checking-view').classList.remove('hidden');
+                document.getElementById('main-checking-view').classList.remove('hidden');
+                document.getElementById('header-savings-view').classList.add('hidden');
+                document.getElementById('main-savings-view').classList.add('hidden');
+
+                updateMonthLabel();
+                document.getElementById('kpi-account-label').textContent = `Reste à vivre • ${currentAcc.name}`;
+
+                const monthItems = getMonthItems();
+                const incomes = monthItems.filter(i => i.type === 'income');
+                const expenses = monthItems.filter(i => i.type !== 'income');
+                const splits = expenses.filter(isSplitItem);
+
+                const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const remaining = totalIncome - totalExpense;
+                const daysLeft = getDaysLeft();
+                const daily = remaining / daysLeft;
+                const ratio = totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : (totalExpense > 0 ? 100 : 0);
+
+                document.getElementById('kpi-remaining').textContent = formatMoney(remaining);
+                document.getElementById('kpi-income').textContent = '+ ' + formatMoney(totalIncome);
+                document.getElementById('kpi-expense').textContent = '- ' + formatMoney(totalExpense);
+                document.getElementById('kpi-daily').textContent = `💰 Jour : ${formatMoney(daily)} (${daysLeft} j)`;
+                document.getElementById('kpi-ratio').textContent = ratio + '%';
+                document.getElementById('kpi-ratio-bar').style.width = ratio + '%';
+
+                document.getElementById('tab-expense').textContent = `Factures (${expenses.length})`;
+                document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
+                document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
+                const paidCount = expenses.filter(e => e.paid).length;
+                document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} payées`;
+
+                renderList();
+                renderDashboard(expenses, totalExpense, ratio);
+            }
+        }
+
+        function renderSavingsDashboard(acc) {
+            const moves = getSavingsItems();
+            const totalIn = moves.filter(m => m.type === 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
+            const totalOut = moves.filter(m => m.type !== 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
+            const balance = totalIn - totalOut;
+
+            document.getElementById('savings-account-label').textContent = `Épargne totale • ${acc.name}`;
+            document.getElementById('savings-balance').textContent = formatMoney(balance);
+            document.getElementById('savings-total-in').textContent = '+ ' + formatMoney(totalIn);
+            document.getElementById('savings-total-out').textContent = '- ' + formatMoney(totalOut);
+
+            const goal = Number(acc.goal || 0);
+            const badge = document.getElementById('savings-goal-badge');
+            const wrap = document.getElementById('savings-goal-progress-wrap');
+            if (goal > 0) {
+                const pct = Math.max(0, Math.min(100, Math.round((balance / goal) * 100)));
+                badge.textContent = `🎯 Objectif : ${formatMoney(goal)} (${pct}%)`;
+                wrap.classList.remove('hidden');
+                document.getElementById('savings-goal-text').textContent = `${formatMoney(balance)} / ${formatMoney(goal)}`;
+                document.getElementById('savings-goal-pct').textContent = `${pct}%`;
+                document.getElementById('savings-goal-bar').style.width = `${pct}%`;
+            } else {
+                badge.textContent = '🎯 Aucun objectif défini';
+                wrap.classList.add('hidden');
+            }
+
+            document.getElementById('savings-moves-count').textContent = `${moves.length} mouvement${moves.length > 1 ? 's' : ''}`;
+            const list = document.getElementById('savings-moves-list');
+            if (moves.length === 0) {
+                list.innerHTML = `<p class="px-4 py-5 text-center text-xs text-slate-400 font-semibold">Aucun mouvement sur ce livret.<br>Appuyez sur <strong>+100 €</strong> ou <strong>+ Déposer</strong> pour commencer !</p>`;
+            } else {
+                list.innerHTML = moves.map(m => {
+                    const isDeposit = m.type === 'income';
+                    const dateStr = m.dateLabel || 'Aujourd’hui';
+                    return `
+                        <div class="px-4 py-3 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl ${isDeposit ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center text-sm font-black flex-shrink-0">${isDeposit ? '↓' : '↑'}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-slate-800 truncate">${m.name}</p>
+                                    <p class="text-[10px] text-slate-400">${dateStr}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-extrabold ${isDeposit ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${isDeposit ? '+ ' : '- '}${formatMoney(m.amount)}</span>
+                                <button type="button" onclick="deleteItem('${m.id}')" class="text-slate-300 hover:text-rose-500 text-sm font-bold px-1">×</button>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+        }
+
+        function quickSavingsDeposit(amount) {
+            const now = new Date();
+            items.push({
+                id: 'sav_' + Date.now(),
+                accountId: activeAccountId,
+                type: 'income',
+                name: 'Dépôt rapide',
+                amount: Number(amount),
+                dateLabel: now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
+                timestamp: Date.now()
             });
+            saveItems();
+            renderAll();
+        }
+
+        function openSavingsMoveModal(mode) {
+            document.getElementById('savings-move-type').value = mode;
+            document.getElementById('savings-move-title').textContent = mode === 'deposit' ? 'Déposer sur ce livret' : 'Retirer de ce livret';
+            const btn = document.getElementById('savings-move-submit');
+            btn.textContent = mode === 'deposit' ? 'Valider le dépôt' : 'Valider le retrait';
+            btn.className = mode === 'deposit'
+                ? 'w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition'
+                : 'w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition';
+            document.getElementById('savings-move-amount').value = '';
+            document.getElementById('savings-move-note').value = '';
+            openModal('savings-move-modal');
+        }
+
+        function handleSavingsMove(e) {
+            e.preventDefault();
+            const mode = document.getElementById('savings-move-type').value;
+            const amount = parseFloat(document.getElementById('savings-move-amount').value);
+            const note = document.getElementById('savings-move-note').value.trim();
+            if (isNaN(amount) || amount <= 0) return;
+
+            const now = new Date();
+            items.push({
+                id: 'sav_' + Date.now(),
+                accountId: activeAccountId,
+                type: mode === 'deposit' ? 'income' : 'expense',
+                name: note || (mode === 'deposit' ? 'Dépôt épargne' : 'Retrait épargne'),
+                amount,
+                dateLabel: now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
+                timestamp: Date.now()
+            });
+            saveItems();
+            closeModal('savings-move-modal');
+            renderAll();
+        }
+
+        function editSavingsGoal() {
+            const acc = getActiveAccount();
+            const currentGoal = acc.goal || '';
+            const val = prompt(`Objectif d'épargne pour « ${acc.name} » (€) :`, currentGoal);
+            if (val === null) return;
+            const parsed = parseFloat(val.replace(',', '.'));
+            acc.goal = isNaN(parsed) || parsed <= 0 ? 0 : parsed;
+            saveAccounts();
+            renderAll();
+        }
+
+        function handleFabClick() {
+            const acc = getActiveAccount();
+            if (acc.type === 'savings') {
+                openSavingsMoveModal('deposit');
+            } else {
+                openAddModal();
+            }
+        }
+
+        function renderList() {
+            const listEl = document.getElementById('operations-list');
+            const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
+            let filtered = getMonthItems();
+
+            if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income');
+            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && isSplitItem(i));
+            if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
+            if (statusFilter === 'paid') filtered = filtered.filter(i => i.paid);
+            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i.paid);
+            if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (filtered.length === 0) {
-                list.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 text-center text-xs text-slate-400">
-                        Aucune opération pour le moment. Appuyez sur <strong>+</strong> pour ajouter un revenu ou une facture.
-                    </div>
-                `;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !</div>`;
                 return;
             }
 
-            list.innerHTML = filtered.map(item => {
-                const badge = getBrandBadge(item.name);
-                const isIncome = item.type === 'income';
+            listEl.innerHTML = filtered.map(it => {
+                const isIncome = it.type === 'income';
+                const letter = (it.name || '?').trim().charAt(0).toUpperCase();
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-3 shadow-sm flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="togglePaid('${item.id}')" class="w-4 h-4 accent-emerald-600 flex-shrink-0">
-                            <div class="w-8 h-8 rounded-lg ${badge.cls} font-black text-xs flex items-center justify-center flex-shrink-0">${badge.label}</div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" ${it.paid ? 'checked' : ''} onchange="togglePaid('${it.id}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-800 truncate ${item.paid ? 'line-through opacity-50' : ''}">${item.name}</p>
-                                <p class="text-[11px] text-slate-400">${item.category || 'Autre'} • Le ${item.day || 1}</p>
+                                <p class="text-xs font-extrabold text-slate-800 truncate ${it.paid ? 'line-through opacity-60' : ''}">${it.name}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${it.category || 'Autre'} • Le ${it.day || 1}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-extrabold whitespace-nowrap ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
-                                ${isIncome ? '+' : '-'} ${formatEuro(item.amount)}
-                            </span>
-                            <button type="button" onclick="deleteItem('${item.id}')" class="text-slate-300 hover:text-rose-500 text-xs font-bold" title="Supprimer">✕</button>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-xs font-extrabold ${isIncome ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</span>
+                            <button type="button" onclick="deleteItem('${it.id}')" class="text-slate-300 hover:text-rose-500 text-sm font-bold px-1">×</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
-        function toggleDashboardSection() {
-            dashboardOpen = !dashboardOpen;
-            const sec = document.getElementById('dashboard-section');
-            sec.classList.toggle('hidden', !dashboardOpen);
-            if (dashboardOpen) {
-                renderDashboard();
-                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-            }
-        }
+        function renderDashboard(expenses, totalExpense, ratio) {
+            document.getElementById('dash-total-expense').textContent = formatMoney(totalExpense) + ' total';
+            document.getElementById('donut-center-pct').textContent = ratio + '%';
 
-        function renderDashboard() {
-            const expenses = items.filter(i => i.type !== 'income');
-            const totalIn = items.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
-            const totalOut = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
-
-            document.getElementById('dash-total-expense').textContent = formatEuro(totalOut) + ' total';
-            document.getElementById('donut-center-pct').textContent = (totalIn > 0 ? Math.min(100, Math.round((totalOut / totalIn) * 100)) : 0) + '%';
-
-            const grouped = {};
-            expenses.forEach(e => {
-                const cat = e.category || 'Autre';
-                grouped[cat] = (grouped[cat] || 0) + Number(e.amount || 0);
-            });
-
-            const colors = ['#059669', '#0d9488', '#f59e0b', '#6366f1', '#f43f5e', '#64748b'];
-            const entries = Object.entries(grouped);
             const svg = document.getElementById('donut-chart');
             const legend = document.getElementById('donut-legend');
-            const r = 46;
-            const circumference = 2 * Math.PI * r;
-            let offset = 0;
+            const palette = ['#059669', '#0d9488', '#f59e0b', '#6366f1', '#f43f5e', '#64748b'];
 
-            if (entries.length === 0 || totalOut === 0) {
-                svg.innerHTML = `<circle cx="60" cy="60" r="${r}" fill="transparent" stroke="#e2e8f0" stroke-width="16"></circle>`;
-                legend.innerHTML = `<p class="text-[11px] text-slate-400">Ajoutez des factures pour voir votre graphique de répartition.</p>`;
+            const byCat = {};
+            expenses.forEach(e => {
+                const c = e.category || 'Autre';
+                byCat[c] = (byCat[c] || 0) + Number(e.amount || 0);
+            });
+            const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0 || totalExpense <= 0) {
+                svg.innerHTML = `<circle cx="60" cy="60" r="46" fill="transparent" stroke="#e2e8f0" stroke-width="16"></circle>`;
+                legend.innerHTML = `<p class="text-[11px] text-slate-400">Aucune dépense enregistrée.</p>`;
             } else {
+                const r = 46;
+                const circ = 2 * Math.PI * r;
+                let offset = 0;
                 svg.innerHTML = '';
                 legend.innerHTML = '';
                 entries.forEach(([name, amount], idx) => {
-                    const color = colors[idx % colors.length];
-                    const pct = amount / totalOut;
-                    const dash = pct * circumference;
+                    const color = palette[idx % palette.length];
+                    const pct = amount / totalExpense;
+                    const dash = pct * circ;
                     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                     circle.setAttribute('cx', '60');
                     circle.setAttribute('cy', '60');
@@ -678,122 +788,278 @@
                     circle.setAttribute('fill', 'transparent');
                     circle.setAttribute('stroke', color);
                     circle.setAttribute('stroke-width', '16');
-                    circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+                    circle.setAttribute('stroke-dasharray', `${dash} ${circ}`);
                     circle.setAttribute('stroke-dashoffset', String(-offset));
                     svg.appendChild(circle);
                     offset += dash;
 
                     legend.innerHTML += `
-                        <div class="flex items-center justify-between text-xs gap-2">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${color}"></span>
+                        <div class="flex items-center justify-between text-[11px] gap-2">
+                            <span class="flex items-center gap-1.5 min-w-0 truncate">
+                                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${color}"></span>
                                 <span class="font-semibold text-slate-700 truncate">${name}</span>
-                            </div>
+                            </span>
                             <span class="font-bold text-slate-900 whitespace-nowrap">${Math.round(pct * 100)}%</span>
-                        </div>
-                    `;
+                        </div>`;
                 });
             }
 
-            const upcoming = expenses.filter(e => !e.paid).slice(0, 5);
+            const upcoming = expenses.filter(e => !e.paid).sort((a, b) => (a.day || 1) - (b.day || 1)).slice(0, 5);
             document.getElementById('upcoming-count').textContent = `${upcoming.length} à venir`;
             const upList = document.getElementById('upcoming-list');
             if (upcoming.length === 0) {
-                upList.innerHTML = `<div class="px-4 py-4 text-center text-xs text-slate-400">Aucun prélèvement en attente.</div>`;
+                upList.innerHTML = `<p class="px-4 py-3 text-xs text-slate-400">Aucun prélèvement en attente 🎉</p>`;
             } else {
-                upList.innerHTML = upcoming.map(e => {
-                    const badge = getBrandBadge(e.name);
-                    return `
-                        <div class="px-4 py-3 flex items-center justify-between">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-7 h-7 rounded-lg ${badge.cls} text-xs font-black flex items-center justify-center flex-shrink-0">${badge.label}</span>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold text-slate-800 truncate">${e.name}</p>
-                                    <p class="text-[11px] text-slate-400">Prévu le ${e.day || 1}</p>
-                                </div>
-                            </div>
-                            <span class="text-sm font-extrabold text-rose-600 whitespace-nowrap">- ${formatEuro(e.amount)}</span>
+                upList.innerHTML = upcoming.map(u => `
+                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">${u.name}</p>
+                            <p class="text-[10px] text-slate-400">Prévu le ${u.day || 1}</p>
                         </div>
-                    `;
-                }).join('');
+                        <span class="font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span>
+                    </div>`).join('');
             }
         }
 
-        function openQuickAddModal(type) {
-            setAddType(type || 'expense');
-            document.getElementById('add-modal').classList.remove('hidden');
-            document.getElementById('add-modal').classList.add('flex');
-        }
-
-        function closeQuickAddModal() {
-            document.getElementById('add-modal').classList.add('hidden');
-            document.getElementById('add-modal').classList.remove('flex');
-        }
-
-        function setAddType(t) {
-            addType = t;
-            document.getElementById('add-type-expense').className = t === 'expense'
-                ? 'py-2 rounded-xl text-xs font-bold bg-rose-600 text-white'
-                : 'py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
-            document.getElementById('add-type-income').className = t === 'income'
-                ? 'py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white'
-                : 'py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
-        }
-
-        function saveQuickItem(e) {
-            e.preventDefault();
-            const name = document.getElementById('add-name').value.trim();
-            const amount = parseFloat(document.getElementById('add-amount').value);
-            const day = parseInt(document.getElementById('add-day').value, 10) || 1;
-            const category = document.getElementById('add-category').value;
-            if (!name || isNaN(amount)) return;
-
-            items.unshift({
-                id: Date.now(),
-                type: addType,
-                name,
-                amount,
-                day,
-                category,
-                paid: false
+        function setTab(tab) {
+            activeTab = tab;
+            ['all', 'expense', 'split', 'income'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = t === tab
+                    ? 'px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0'
+                    : 'px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0';
             });
-            saveData();
-            e.target.reset();
-            document.getElementById('add-day').value = '20';
-            closeQuickAddModal();
+            renderList();
+        }
+
+        function setStatusFilter(f) {
+            statusFilter = f;
+            ['all', 'unpaid', 'paid'].forEach(s => {
+                const btn = document.getElementById(`filter-${s}`);
+                btn.className = s === f
+                    ? 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold'
+                    : 'px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold';
+            });
+            renderList();
+        }
+
+        function togglePaid(id) {
+            const it = items.find(i => i.id === id);
+            if (it) { it.paid = !it.paid; saveItems(); renderAll(); }
+        }
+
+        function deleteItem(id) {
+            items = items.filter(i => i.id !== id);
+            saveItems();
             renderAll();
         }
 
-        function openReleaseModal(force) {
-            const seen = localStorage.getItem(VERSION_KEY);
-            if (!force && seen === APP_VERSION) return;
+        function togglePrivacyMode() {
+            privacyMode = !privacyMode;
+            renderAll();
+        }
 
-            document.getElementById('release-version-badge').textContent = 'v' + APP_VERSION;
-            document.getElementById('release-notes-list').innerHTML = APP_RELEASE_NOTES
-                .map(n => `<li class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">${n}</li>`)
-                .join('');
-            const modal = document.getElementById('release-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        function scrollToDashboard() {
+            const acc = getActiveAccount();
+            if (acc.type === 'savings') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.getElementById('dashboard-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openAddModal() { openModal('add-modal'); }
+        function openSettingsModal() { openModal('settings-modal'); }
+        function openContactModal() { openModal('contact-modal'); }
+
+        function handleAddOperation(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="op-type"]:checked').value;
+            const name = document.getElementById('op-name').value.trim();
+            const amount = parseFloat(document.getElementById('op-amount').value);
+            const day = parseInt(document.getElementById('op-day').value, 10) || 1;
+            const category = document.getElementById('op-category').value;
+            if (!name || isNaN(amount)) return;
+
+            items.push({
+                id: 'op_' + Date.now(),
+                accountId: activeAccountId,
+                type,
+                name,
+                amount,
+                day: Math.min(31, Math.max(1, day)),
+                category,
+                paid: false,
+                month: getMonthKey(currentDate)
+            });
+            saveItems();
+            e.target.reset();
+            closeModal('add-modal');
+            renderAll();
+        }
+
+        function openAddAccountModal(defaultType = 'checking') {
+            const existing = document.getElementById('account-info-modal');
+            if (existing) existing.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'account-info-modal';
+            modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">➕ Nouveau compte</h3>
+                        <button type="button" onclick="document.getElementById('account-info-modal').remove()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+                    </div>
+                    <form onsubmit="handleCreateAccount(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="new-account-type" value="checking" ${defaultType === 'checking' ? 'checked' : ''} onchange="toggleGoalField()" class="peer sr-only">
+                                <div class="py-2 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800 transition">💳 Compte courant</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="new-account-type" value="savings" ${defaultType === 'savings' ? 'checked' : ''} onchange="toggleGoalField()" class="peer sr-only">
+                                <div class="py-2 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-800 transition">🐷 Livret / Épargne</div>
+                            </label>
+                        </div>
+                        <input type="text" id="new-account-name" required maxlength="24" placeholder="${defaultType === 'savings' ? 'Nom (ex: Livret A, Vacances…)' : 'Nom (ex: Compte Commun, Pro…)'}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <div id="new-account-goal-wrap" class="${defaultType === 'savings' ? '' : 'hidden'} space-y-1">
+                            <input type="number" step="1" min="0" id="new-account-goal" placeholder="Objectif d'épargne en € (facultatif, ex: 1000)" class="w-full px-3 py-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Icône</p>
+                            <div class="grid grid-cols-6 gap-1.5">
+                                ${['💳','🐷','🏠','✈️','💼','🛒'].map((ico, idx) => `
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="new-account-icon" value="${ico}" ${(defaultType === 'savings' ? idx === 1 : idx === 0) ? 'checked' : ''} class="peer sr-only">
+                                        <div class="h-9 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 flex items-center justify-center text-lg transition">${ico}</div>
+                                    </label>`).join('')}
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Créer ce compte</button>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+
+        function toggleGoalField() {
+            const type = document.querySelector('input[name="new-account-type"]:checked').value;
+            const wrap = document.getElementById('new-account-goal-wrap');
+            const nameInput = document.getElementById('new-account-name');
+            if (type === 'savings') {
+                wrap.classList.remove('hidden');
+                nameInput.placeholder = 'Nom (ex: Livret A, Vacances…)';
+            } else {
+                wrap.classList.add('hidden');
+                nameInput.placeholder = 'Nom (ex: Compte Commun, Pro…)';
+            }
+        }
+
+        function handleCreateAccount(e) {
+            e.preventDefault();
+            const name = (document.getElementById('new-account-name').value || '').trim();
+            if (!name) return;
+            const type = document.querySelector('input[name="new-account-type"]:checked').value;
+            const iconInput = document.querySelector('input[name="new-account-icon"]:checked');
+            const icon = iconInput ? iconInput.value : (type === 'savings' ? '🐷' : '💳');
+            const goalVal = parseFloat(document.getElementById('new-account-goal')?.value || '0');
+            const id = 'acc_' + Date.now();
+            accounts.push({ id, name, icon, type, goal: type === 'savings' && !isNaN(goalVal) ? goalVal : 0 });
+            saveAccounts();
+            activeAccountId = id;
+            const modal = document.getElementById('account-info-modal');
+            if (modal) modal.remove();
+            renderAll();
+        }
+
+        function openReleaseModal() {
+            const list = document.getElementById('release-notes-list');
+            list.innerHTML = APP_RELEASE_NOTES.map(n => `<li class="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 leading-snug">${n}</li>`).join('');
+            openModal('release-modal');
         }
 
         function dismissReleaseModal() {
-            localStorage.setItem(VERSION_KEY, APP_VERSION);
-            const modal = document.getElementById('release-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            try { localStorage.setItem(LAST_VERSION_KEY, APP_VERSION); } catch (e) {}
+            closeModal('release-modal');
         }
 
-        function renderAll() {
-            renderSummary();
-            renderItems();
-            if (dashboardOpen) renderDashboard();
+        function exportDataJson() {
+            const blob = new Blob([JSON.stringify({ accounts, items }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budgetflow-sauvegarde-v${APP_VERSION}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
-        loadData();
-        updateDateLabel();
+        async function sendContactFeedback(e) {
+            e.preventDefault();
+            const topic = document.getElementById('contact-topic').value;
+            const email = document.getElementById('contact-email').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+            const btn = document.getElementById('contact-submit-btn');
+            const status = document.getElementById('contact-status');
+
+            btn.disabled = true;
+            btn.textContent = 'Envoi en cours...';
+            status.classList.add('hidden');
+
+            const formData = new FormData();
+            formData.append('_subject', `BudgetFlow v${APP_VERSION} - ${topic}`);
+            formData.append('_captcha', 'false');
+            formData.append('_template', 'table');
+            formData.append('Sujet', topic);
+            formData.append('Email', email || 'Non renseigné');
+            formData.append('Message', message);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+            try {
+                const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (res.ok) {
+                    status.textContent = '✅ Merci ! Ton message est bien parti — il arrivera d’ici quelques secondes chez le développeur.';
+                    status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
+                    status.classList.remove('hidden');
+                    e.target.reset();
+                } else {
+                    status.textContent = '⚠️ Envoi impossible pour le moment. Réessaie dans un instant.';
+                    status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+                    status.classList.remove('hidden');
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                status.textContent = '⚠️ Le serveur met trop de temps à répondre. Réessaie dans quelques secondes.';
+                status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+                status.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Envoyer le message 🚀';
+            }
+        }
+
+        // Initialisation propre (sans popup intrusive à l'ouverture)
         renderAll();
-        openReleaseModal(false);
     </script>
 </body>
 </html>
