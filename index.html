@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.9.0</title>
+    <title>BudgetFlow - v1.9.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -217,6 +217,7 @@
         <section id="dashboard-section" class="pt-3 space-y-3">
             <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
 
+            <!-- Graphique en anneau actuel (conservé intact) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Graphique de répartition</span>
@@ -232,6 +233,18 @@
                     </div>
                     <div id="donut-legend" class="flex-1 space-y-1.5 min-w-0"></div>
                 </div>
+            </div>
+
+            <!-- Nouveau : Graphique d'évolution sur 6 mois -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">📈 Évolution sur 6 mois</span>
+                    <div class="flex items-center gap-2.5 text-[9px] font-bold text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>Revenus</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-400 inline-block"></span>Factures</span>
+                    </div>
+                </div>
+                <div id="history-6m-chart" class="grid grid-cols-6 gap-2 items-end h-28 pt-2"></div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
@@ -282,6 +295,9 @@
 
     <!-- Bouton flottant + Ajouter -->
     <button type="button" onclick="handleFabClick()" id="fab-btn" class="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition">+</button>
+
+    <!-- Input fichier caché pour l'import JSON -->
+    <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
     <!-- Modale Ajouter une opération -->
     <div id="add-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -416,7 +432,7 @@
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
                     <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.0</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.1</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
@@ -431,8 +447,14 @@
                 <button type="button" onclick="exportDataJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
                     <span>💾 Exporter mes données (JSON)</span><span>›</span>
                 </button>
+                <button type="button" onclick="triggerImportJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
+                    <span>📥 Importer une sauvegarde (.json)</span><span>›</span>
+                </button>
                 <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
                     <span>📩 Contacter le développeur</span><span>›</span>
+                </button>
+                <button type="button" onclick="launchGooglePlaySupport()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-xs font-bold text-amber-900 transition">
+                    <span>☕ Soutenir le créateur (2 €)</span><span>›</span>
                 </button>
             </div>
             <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Fermer</button>
@@ -457,8 +479,9 @@
                 <button type="button" onclick="restoreByShortCode()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">♻️ Restaurer</button>
             </div>
             <button type="button" onclick="generateNewShortCodeOnly()" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">✨ Générer un nouveau code</button>
-            <div class="pt-2 border-t border-slate-100">
-                <button type="button" onclick="exportDataJson()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">💾 Exporter le fichier de secours (.json)</button>
+            <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                <button type="button" onclick="exportDataJson()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">💾 Exporter (.json)</button>
+                <button type="button" onclick="triggerImportJson()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">📥 Importer (.json)</button>
             </div>
         </div>
     </div>
@@ -468,7 +491,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.9.0</span>
+                <span class="text-xs font-bold text-slate-400">v1.9.1</span>
             </div>
             <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -521,6 +544,15 @@
                 </div>
             </div>
 
+            <!-- Simulateur discret : Découvert réel projeté (visible uniquement ici) -->
+            <div id="overdraft-projection-box" class="bg-rose-50/60 border border-rose-200/70 rounded-2xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800">Projection • <span id="overdraft-proj-month">ce mois</span></span>
+                    <span id="overdraft-proj-total" class="text-sm font-black text-rose-700">0,00 €</span>
+                </div>
+                <p id="overdraft-proj-detail" class="text-[10px] font-medium text-rose-900/80 leading-snug">Découvert saisi + factures restantes du mois, visible uniquement ici pour garder l’écran principal serein.</p>
+            </div>
+
             <div id="overdraft-plan-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-600">Cap fin de mois (<span id="overdraft-days-left">0</span> j)</span>
@@ -559,12 +591,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.9.0';
+        const APP_VERSION = '1.9.1';
         const APP_RELEASE_NOTES = [
-            '↻ Nouveau report rapide : choisissez exactement le jour du mois ou décalez au mois suivant',
-            '💳 Paiements en 2x/3x/4x : toute la série se décale automatiquement (comme sur Alma)',
-            '↩️ Nouveau bouton « Annuler le report » pour remettre une facture à sa date d’origine',
-            '🛡️ Nouveau Plan anti-découvert positif et motivant pour revenir dans le vert'
+            '📈 Nouveau graphique d’évolution sur 6 mois (Revenus vs Factures) dans le Dashboard',
+            '📥 Nouvel import de sauvegarde (.json) disponible dans Paramètres et Sauvegarde Cloud',
+            '↻ Report rapide d’échéance et annulation en un clic',
+            '🛡️ Plan anti-découvert positif et motivant pour revenir dans le vert'
         ];
 
         // Configuration Firebase officielle de BudgetFlow
@@ -752,8 +784,7 @@
             return false;
         }
 
-        function getMonthItems() {
-            const viewKey = getMonthKey(currentDate);
+        function getMonthItemsForKey(viewKey) {
             const result = [];
 
             items.forEach(it => {
@@ -812,6 +843,10 @@
             });
 
             return result;
+        }
+
+        function getMonthItems() {
+            return getMonthItemsForKey(getMonthKey(currentDate));
         }
 
         function isSplitItem(it) {
@@ -1411,6 +1446,41 @@
             renderAll();
         }
 
+        function renderHistory6Months() {
+            const container = document.getElementById('history-6m-chart');
+            if (!container) return;
+
+            const months = [];
+            let maxVal = 0;
+
+            for (let i = -5; i <= 0; i++) {
+                const d = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+                const key = getMonthKey(d);
+                const label = d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+                const mItems = getMonthItemsForKey(key).filter(it => !it._movedOut);
+                const inc = mItems.filter(it => it.type === 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
+                const exp = mItems.filter(it => it.type !== 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
+                if (inc > maxVal) maxVal = inc;
+                if (exp > maxVal) maxVal = exp;
+                months.push({ label: label.charAt(0).toUpperCase() + label.slice(1), inc, exp, isCurrent: i === 0 });
+            }
+
+            if (maxVal === 0) maxVal = 1;
+
+            container.innerHTML = months.map(m => {
+                const incH = Math.max(m.inc > 0 ? 6 : 2, Math.round((m.inc / maxVal) * 76));
+                const expH = Math.max(m.exp > 0 ? 6 : 2, Math.round((m.exp / maxVal) * 76));
+                return `
+                    <div class="flex flex-col items-center gap-1.5">
+                        <div class="w-full flex items-end justify-center gap-1 h-20">
+                            <div class="w-2.5 rounded-t-md bg-emerald-500 transition-all duration-300" style="height:${incH}px" title="Revenus : ${formatMoney(m.inc)}"></div>
+                            <div class="w-2.5 rounded-t-md bg-rose-400 transition-all duration-300" style="height:${expH}px" title="Factures : ${formatMoney(m.exp)}"></div>
+                        </div>
+                        <span class="text-[10px] ${m.isCurrent ? 'font-black text-emerald-700' : 'font-semibold text-slate-400'}">${m.label}</span>
+                    </div>`;
+            }).join('');
+        }
+
         function renderDashboard(expenses, totalExpense, ratio) {
             document.getElementById('dash-total-expense').textContent = formatMoney(totalExpense) + ' total';
             document.getElementById('donut-center-pct').textContent = ratio + '%';
@@ -1461,6 +1531,8 @@
                         </div>`;
                 });
             }
+
+            renderHistory6Months();
 
             const upcoming = expenses.filter(e => !e._viewPaid).sort((a, b) => (a.day || 1) - (b.day || 1)).slice(0, 5);
             document.getElementById('upcoming-count').textContent = `${upcoming.length} à venir`;
@@ -1551,6 +1623,39 @@
         function openSettingsModal() { openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
 
+        async function launchGooglePlaySupport() {
+            const PRODUCT_ID = 'soutien_2eur';
+            try {
+                if ('getDigitalGoodsService' in window && window.PaymentRequest) {
+                    const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+                    const details = await service.getDetails([PRODUCT_ID]);
+                    if (!details || details.length === 0) {
+                        showToast('⚠️ Produit soutien_2eur introuvable sur Google Play.');
+                        return;
+                    }
+                    const request = new PaymentRequest(
+                        [{ supportedMethods: 'https://play.google.com/billing', data: { sku: PRODUCT_ID } }],
+                        { total: { label: 'Soutien BudgetFlow', amount: { currency: 'EUR', value: '2.00' } } }
+                    );
+                    const response = await request.show();
+                    const { purchaseToken } = response.details;
+                    await response.complete('success');
+                    if (typeof service.consume === 'function' && purchaseToken) {
+                        await service.consume(purchaseToken);
+                    }
+                    showToast('💚 Merci infiniment pour ton soutien de 2 € !');
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    showToast('Paiement annulé.');
+                    return;
+                }
+                console.warn('Google Play Billing error:', err);
+            }
+            showToast('ℹ️ Le soutien 2 € via Google Play est disponible depuis l’application Android.');
+        }
+
         function openOverdraftModal() {
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
@@ -1576,6 +1681,25 @@
             const weekEl = document.getElementById('overdraft-per-week');
             const pillEl = document.getElementById('overdraft-status-pill');
             const msgEl = document.getElementById('overdraft-motivation-text');
+
+            // Calcul de la projection réelle (visible uniquement dans cette modale)
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const unpaidExpenses = monthItems
+                .filter(i => i.type !== 'income' && !i._viewPaid)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+            const realProjected = -(amount + unpaidExpenses);
+            const projMonthEl = document.getElementById('overdraft-proj-month');
+            const projTotalEl = document.getElementById('overdraft-proj-total');
+            const projDetailEl = document.getElementById('overdraft-proj-detail');
+            if (projMonthEl) projMonthEl.textContent = getCurrentMonthName();
+            if (projTotalEl) {
+                projTotalEl.textContent = realProjected < 0 ? formatMoney(realProjected) : '0,00 €';
+            }
+            if (projDetailEl) {
+                projDetailEl.textContent = unpaidExpenses > 0
+                    ? `Découvert (${formatMoney(amount)}) + factures à venir (${formatMoney(unpaidExpenses)}).`
+                    : `Aucune facture en attente ce mois-ci : ton découvert reste à ${formatMoney(-amount)}.`;
+            }
 
             if (daysEl) daysEl.textContent = daysLeft;
             if (dayEl) dayEl.textContent = formatMoney(perDay);
@@ -1853,6 +1977,40 @@
             a.download = `budgetflow-sauvegarde-v${APP_VERSION}.json`;
             a.click();
             URL.revokeObjectURL(url);
+        }
+
+        function triggerImportJson() {
+            const input = document.getElementById('import-json-input');
+            if (!input) return;
+            input.value = '';
+            input.click();
+        }
+
+        function handleImportJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data && Array.isArray(data.accounts) && Array.isArray(data.items)) {
+                        accounts = data.accounts.length > 0 ? data.accounts : [{ id: 'main', name: 'Compte Principal', icon: '💳', type: 'checking' }];
+                        items = data.items;
+                        if (!accounts.some(a => a.id === activeAccountId)) activeAccountId = accounts[0].id;
+                        saveAccounts();
+                        saveItems();
+                        closeModal('settings-modal');
+                        closeModal('backup-modal');
+                        renderAll();
+                        showToast('✅ Sauvegarde importée avec succès !');
+                    } else {
+                        showToast('❌ Fichier JSON invalide.');
+                    }
+                } catch (err) {
+                    showToast('❌ Impossible de lire ce fichier.');
+                }
+            };
+            reader.readAsText(file);
         }
 
         function sendContactMailtoFallback() {
