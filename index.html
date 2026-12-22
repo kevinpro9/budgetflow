@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BudgetFlow - v1.9.1</title>
+    <title>BudgetFlow - v1.9.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -140,13 +140,13 @@
         <section class="space-y-2.5">
             <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg flex-shrink-0">🎯</div>
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg flex-shrink-0">🏁</div>
                     <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-slate-800 truncate">Créer un livret / objectif d’épargne</p>
-                        <p class="text-[11px] text-slate-500 truncate">Livret A, vacances, projet…</p>
+                        <p class="text-xs font-extrabold text-slate-800 truncate">Solde de départ ce mois-ci</p>
+                        <p id="starting-balance-sub" class="text-[11px] text-slate-500 truncate">0,00 € (ex: -500 si déjà à découvert)</p>
                     </div>
                 </div>
-                <button type="button" onclick="openAddAccountModal('savings')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-extrabold flex-shrink-0">Créer</button>
+                <button type="button" onclick="openStartingBalanceModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold flex-shrink-0 transition">Ajuster</button>
             </div>
 
             <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200/70 p-3 shadow-sm flex items-center justify-between gap-3">
@@ -157,7 +157,7 @@
                         <p class="text-[11px] text-emerald-800/80 truncate">Testez un achat avant de craquer</p>
                     </div>
                 </div>
-                <button type="button" onclick="openAddModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex-shrink-0">Simuler</button>
+                <button type="button" onclick="openAffordModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold flex-shrink-0 transition">Simuler</button>
             </div>
 
             <div id="overdraft-card" class="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-3 shadow-sm flex items-center justify-between gap-3 transition-colors">
@@ -443,7 +443,7 @@
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
                     <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.1</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.2</span>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
@@ -502,95 +502,101 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.9.1</span>
+                <span class="text-xs font-bold text-slate-400">v1.9.2</span>
             </div>
-            <h3 class="text-lg font-black text-slate-900">Quoi de neuf sur BudgetFlow ?</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Ce qui change dans cette version</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
-            <button type="button" onclick="dismissReleaseModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Fermer</button>
+            <button type="button" onclick="dismissReleaseModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Super, j’ai compris !</button>
         </div>
     </div>
 
-    <!-- Modale Contact Développeur -->
-    <div id="contact-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+    <!-- Modale Solde de départ ce mois-ci -->
+    <div id="starting-balance-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">📩 Contacter le développeur</h3>
-                <button type="button" onclick="closeModal('contact-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🏁 Solde de départ</h3>
+                <button type="button" onclick="closeModal('starting-balance-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">Un bug, une idée d’amélioration ? Envoyez votre message directement depuis l’application :</p>
-            <form onsubmit="sendContactFeedback(event)" class="space-y-2.5">
-                <select id="contact-topic" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
-                    <option value="Signaler un bug">🐛 Signaler un bug</option>
-                    <option value="Idée d'amélioration">💡 Idée d'amélioration</option>
-                    <option value="Question / Aide">❓ Question / Aide</option>
-                </select>
-                <input type="email" id="contact-email" placeholder="Votre e-mail (facultatif, pour vous répondre)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800">
-                <textarea id="contact-message" required rows="3" placeholder="Écrivez votre message ici..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 resize-none"></textarea>
-                <p id="contact-status" class="hidden text-[11px] font-bold leading-snug"></p>
-                <button type="submit" id="contact-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Envoyer le message 🚀</button>
-                <button type="button" onclick="sendContactMailtoFallback()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Ouvrir mon application e-mail (secours)</button>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Tu démarres le mois avec un reste positif ou déjà à découvert ? Indique ton solde de départ (ex: <strong>-500</strong> ou <strong>+200</strong>) pour que ton reste à vivre colle à la vraie vie :</p>
+            <form onsubmit="saveStartingBalance(event)" class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <input type="number" step="0.01" id="starting-balance-input" placeholder="Ex : -500 ou 150" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <span class="text-xs font-extrabold text-slate-500">€</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="setQuickStartingBalance(-500)" class="py-1.5 rounded-xl bg-rose-50 text-rose-700 text-[11px] font-bold">-500 €</button>
+                    <button type="button" onclick="setQuickStartingBalance(0)" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">0 €</button>
+                    <button type="button" onclick="setQuickStartingBalance(200)" class="py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold">+200 €</button>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Enregistrer pour ce mois</button>
             </form>
         </div>
     </div>
 
-    <!-- Modale Plan anti-découvert (version positive & motivante) -->
+    <!-- Modale Mini-simulateur Puis-je me le permettre ? -->
+    <div id="afford-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛒 Puis-je me le permettre ?</h3>
+                <button type="button" onclick="closeModal('afford-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Teste un achat avant de craquer — rien n’est ajouté à ton budget tant que tu ne valides pas :</p>
+            <div class="space-y-2.5">
+                <input type="text" id="afford-name-input" placeholder="Quoi ? (ex: Baskets, Restaurant...)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <div class="flex items-center gap-2">
+                    <input type="number" step="0.01" min="0" id="afford-amount-input" oninput="updateAffordSimulation()" placeholder="Prix (ex : 85)" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-sm font-black text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
+                    <span class="text-xs font-extrabold text-slate-500">€</span>
+                </div>
+            </div>
+            <div id="afford-result-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5">
+                <p id="afford-result-title" class="text-xs font-extrabold text-slate-800">Entre un prix pour voir l’impact en direct</p>
+                <p id="afford-result-sub" class="text-[11px] text-slate-500 leading-snug">Ton reste à vivre et ton budget par jour seront calculés instantanément.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeModal('afford-modal')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">Fermer</button>
+                <button type="button" onclick="addSimulatedPurchase()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter quand même</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Plan anti-découvert (version bienveillante et réaliste) -->
     <div id="overdraft-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛡️ Plan anti-découvert</h3>
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛡️ On fait le point ensemble</h3>
                 <button type="button" onclick="closeModal('overdraft-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
 
-            <!-- Message positif d'encouragement -->
+            <!-- Message bienveillant et honnête -->
             <div id="overdraft-motivation-banner" class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3 flex items-start gap-2.5">
-                <span class="text-lg leading-none">💪</span>
-                <p id="overdraft-motivation-text" class="text-[11px] font-bold text-emerald-900 leading-snug">Respire, c’est temporaire ! Un petit pas par jour suffit pour retrouver un budget serein.</p>
+                <span class="text-lg leading-none">🤝</span>
+                <p id="overdraft-motivation-text" class="text-[11px] font-bold text-emerald-900 leading-snug">Pas de panique, on regarde la réalité calmement et sans jugement pour voir comment souffler ce mois-ci.</p>
             </div>
 
             <div class="space-y-1.5">
-                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Montant actuel de ton découvert (€)</label>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Découvert de départ ou actuel (€)</label>
                 <div class="flex items-center gap-2">
-                    <input type="number" step="1" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 120" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    <input type="number" step="1" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 500" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
                     <span class="text-xs font-extrabold text-slate-500">€</span>
                 </div>
             </div>
 
-            <!-- Simulateur discret : Découvert réel projeté (visible uniquement ici) -->
-            <div id="overdraft-projection-box" class="bg-rose-50/60 border border-rose-200/70 rounded-2xl p-3 space-y-1.5">
+            <!-- Projection honnête -->
+            <div id="overdraft-projection-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800">Projection • <span id="overdraft-proj-month">ce mois</span></span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Projection • <span id="overdraft-proj-month">ce mois</span></span>
                     <span id="overdraft-proj-total" class="text-sm font-black text-rose-700">0,00 €</span>
                 </div>
-                <p id="overdraft-proj-detail" class="text-[10px] font-medium text-rose-900/80 leading-snug">Découvert saisi + factures restantes du mois, visible uniquement ici pour garder l’écran principal serein.</p>
+                <p id="overdraft-proj-detail" class="text-[10px] font-medium text-slate-600 leading-snug">Ton solde réel en fin de mois après tes factures à venir.</p>
             </div>
 
-            <div id="overdraft-plan-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-600">Cap fin de mois (<span id="overdraft-days-left">0</span> j)</span>
-                    <span id="overdraft-status-pill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Tout va bien ✓</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <div class="bg-white rounded-xl border border-slate-200/70 p-2.5 text-center">
-                        <p class="text-[10px] font-semibold text-slate-400">Petit pas / jour</p>
-                        <p id="overdraft-per-day" class="text-sm font-black text-emerald-700 mt-0.5">0,00 €</p>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200/70 p-2.5 text-center">
-                        <p class="text-[10px] font-semibold text-slate-400">Cap / semaine</p>
-                        <p id="overdraft-per-week" class="text-sm font-black text-teal-700 mt-0.5">0,00 €</p>
-                    </div>
-                </div>
-            </div>
-
+            <!-- Vrai levier d'action : factures à décaler -->
             <div class="space-y-1.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">3 victoires faciles dès aujourd’hui</p>
-                <ul class="space-y-1.5 text-[11px] font-medium text-slate-700">
-                    <li class="bg-emerald-50/50 border border-emerald-100 rounded-xl px-3 py-2">🌱 <strong>Défi 48h :</strong> mets en pause les petits achats non essentiels — chaque euro compte !</li>
-                    <li class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">↻ <strong>Respirer un peu :</strong> reporte une facture à venir de quelques jours ou au mois prochain.</li>
-                    <li class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">✨ <strong>Tri gagnant :</strong> suspends un abonnement oublié pour récupérer du pouvoir d’achat.</li>
-                </ul>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Factures à venir que tu peux décaler pour souffler</p>
+                <div id="overdraft-postpone-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
             </div>
 
-            <button type="button" onclick="createOverdraftRecoveryGoal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">🚀 Lancer mon défi « Retour dans le vert »</button>
+            <button type="button" onclick="closeModal('overdraft-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shadow-sm">Compris, merci</button>
         </div>
     </div>
 
@@ -602,12 +608,11 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.9.1';
+        const APP_VERSION = '1.9.2';
         const APP_RELEASE_NOTES = [
-            '📈 Nouveau graphique d’évolution sur 6 mois (Revenus vs Factures) dans le Dashboard',
-            '📥 Nouvel import de sauvegarde (.json) disponible dans Paramètres et Sauvegarde Cloud',
-            '↻ Report rapide d’échéance et annulation en un clic',
-            '🛡️ Plan anti-découvert positif et motivant pour revenir dans le vert'
+            '🏁 Nouveau Solde de départ ce mois-ci (gère un découvert de départ comme -500 € dès le 1er !)',
+            '🛒 Vrai mini-simulateur « Puis-je me le permettre ? » en direct',
+            '🛡️ Plan anti-découvert bienveillant et réaliste avec report rapide des factures'
         ];
 
         // Configuration Firebase officielle de BudgetFlow
@@ -937,9 +942,22 @@
                 const upcoming = expenses.filter(e => !e._viewPaid);
                 const splits = expenses.filter(e => e._isSplit);
 
+                const monthKey = getMonthKey(currentDate);
+                const startingBalance = getStartingBalance(currentAcc, monthKey);
+                const sbSub = document.getElementById('starting-balance-sub');
+                if (sbSub) {
+                    if (startingBalance === 0) {
+                        sbSub.textContent = '0,00 € (ex: -500 si déjà à découvert)';
+                    } else if (startingBalance < 0) {
+                        sbSub.textContent = `${formatMoney(startingBalance)} pris en compte ce mois-ci`;
+                    } else {
+                        sbSub.textContent = `+ ${formatMoney(startingBalance)} reporté ce mois-ci`;
+                    }
+                }
+
                 const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
                 const totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
-                const remaining = totalIncome - totalExpense;
+                const remaining = startingBalance + totalIncome - totalExpense;
                 const daysLeft = getDaysLeft();
                 const daily = remaining / daysLeft;
                 const ratio = totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : (totalExpense > 0 ? 100 : 0);
@@ -1687,122 +1705,116 @@
         function openSettingsModal() { openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
 
-        async function launchGooglePlaySupport() {
-            const PRODUCT_ID = 'soutien_2eur';
-            try {
-                if ('getDigitalGoodsService' in window && window.PaymentRequest) {
-                    const service = await window.getDigitalGoodsService('https://play.google.com/billing');
-                    const details = await service.getDetails([PRODUCT_ID]);
-                    if (!details || details.length === 0) {
-                        showToast('⚠️ Produit soutien_2eur introuvable sur Google Play.');
-                        return;
-                    }
-                    const request = new PaymentRequest(
-                        [{ supportedMethods: 'https://play.google.com/billing', data: { sku: PRODUCT_ID } }],
-                        { total: { label: 'Soutien BudgetFlow', amount: { currency: 'EUR', value: '2.00' } } }
-                    );
-                    const response = await request.show();
-                    const { purchaseToken } = response.details;
-                    await response.complete('success');
-                    if (typeof service.consume === 'function' && purchaseToken) {
-                        await service.consume(purchaseToken);
-                    }
-                    showToast('💚 Merci infiniment pour ton soutien de 2 € !');
-                    return;
-                }
-            } catch (err) {
-                if (err && err.name === 'AbortError') {
-                    showToast('Paiement annulé.');
-                    return;
-                }
-                console.warn('Google Play Billing error:', err);
-            }
-            showToast('ℹ️ Le soutien 2 € via Google Play est disponible depuis l’application Android.');
+        function getStartingBalance(acc, monthKey) {
+            if (!acc || !acc.startingBalances || typeof acc.startingBalances !== 'object') return 0;
+            const val = Number(acc.startingBalances[monthKey]);
+            return isNaN(val) ? 0 : val;
         }
 
-        function openOverdraftModal() {
+        function openStartingBalanceModal() {
+            const acc = getActiveAccount();
+            const monthKey = getMonthKey(currentDate);
+            const current = getStartingBalance(acc, monthKey);
+            const input = document.getElementById('starting-balance-input');
+            if (input) input.value = current !== 0 ? current : '';
+            openModal('starting-balance-modal');
+        }
+
+        function setQuickStartingBalance(val) {
+            const input = document.getElementById('starting-balance-input');
+            if (input) input.value = val;
+        }
+
+        function saveStartingBalance(e) {
+            e.preventDefault();
+            const acc = getActiveAccount();
+            if (!acc) return;
+            const val = parseFloat(document.getElementById('starting-balance-input').value || '0');
+            const monthKey = getMonthKey(currentDate);
+            if (!acc.startingBalances || typeof acc.startingBalances !== 'object') acc.startingBalances = {};
+            acc.startingBalances[monthKey] = isNaN(val) ? 0 : val;
+            saveAccounts();
+            closeModal('starting-balance-modal');
+            showToast(`🏁 Solde de départ enregistré : ${formatMoney(acc.startingBalances[monthKey])}`);
+            renderAll();
+        }
+
+        function openAffordModal() {
+            document.getElementById('afford-name-input').value = '';
+            document.getElementById('afford-amount-input').value = '';
+            updateAffordSimulation();
+            openModal('afford-modal');
+        }
+
+        function updateAffordSimulation() {
+            const price = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            const box = document.getElementById('afford-result-box');
+            const title = document.getElementById('afford-result-title');
+            const sub = document.getElementById('afford-result-sub');
+            if (!box || !title || !sub) return;
+
+            if (isNaN(price) || price <= 0) {
+                box.className = 'bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5';
+                title.className = 'text-xs font-extrabold text-slate-800';
+                title.textContent = 'Entre un prix pour voir l’impact en direct';
+                sub.className = 'text-[11px] text-slate-500 leading-snug';
+                sub.textContent = 'Ton reste à vivre et ton budget par jour seront calculés instantanément.';
+                return;
+            }
+
+            const acc = getActiveAccount();
+            const monthKey = getMonthKey(currentDate);
+            const startingBalance = getStartingBalance(acc, monthKey);
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
             const totalExpense = monthItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
-            const remaining = totalIncome - totalExpense;
-            const input = document.getElementById('overdraft-amount-input');
-            if (input) {
-                input.value = remaining < 0 ? Math.abs(remaining).toFixed(0) : '';
-            }
-            updateOverdraftPlan();
-            openModal('overdraft-modal');
-        }
-
-        function updateOverdraftPlan() {
-            const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0');
-            const amount = isNaN(val) || val < 0 ? 0 : val;
+            const afterRemaining = startingBalance + totalIncome - totalExpense - price;
             const daysLeft = getDaysLeft();
-            const perDay = amount / daysLeft;
-            const perWeek = Math.min(amount, perDay * 7);
+            const afterDaily = afterRemaining / daysLeft;
 
-            const daysEl = document.getElementById('overdraft-days-left');
-            const dayEl = document.getElementById('overdraft-per-day');
-            const weekEl = document.getElementById('overdraft-per-week');
-            const pillEl = document.getElementById('overdraft-status-pill');
-            const msgEl = document.getElementById('overdraft-motivation-text');
-
-            // Calcul de la projection réelle (visible uniquement dans cette modale)
-            const monthItems = getMonthItems().filter(i => !i._movedOut);
-            const unpaidExpenses = monthItems
-                .filter(i => i.type !== 'income' && !i._viewPaid)
-                .reduce((s, i) => s + Number(i.amount || 0), 0);
-            const realProjected = -(amount + unpaidExpenses);
-            const projMonthEl = document.getElementById('overdraft-proj-month');
-            const projTotalEl = document.getElementById('overdraft-proj-total');
-            const projDetailEl = document.getElementById('overdraft-proj-detail');
-            if (projMonthEl) projMonthEl.textContent = getCurrentMonthName();
-            if (projTotalEl) {
-                projTotalEl.textContent = realProjected < 0 ? formatMoney(realProjected) : '0,00 €';
-            }
-            if (projDetailEl) {
-                projDetailEl.textContent = unpaidExpenses > 0
-                    ? `Découvert (${formatMoney(amount)}) + factures à venir (${formatMoney(unpaidExpenses)}).`
-                    : `Aucune facture en attente ce mois-ci : ton découvert reste à ${formatMoney(-amount)}.`;
-            }
-
-            if (daysEl) daysEl.textContent = daysLeft;
-            if (dayEl) dayEl.textContent = formatMoney(perDay);
-            if (weekEl) weekEl.textContent = formatMoney(perWeek);
-            if (pillEl) {
-                if (amount > 0) {
-                    pillEl.textContent = 'Objectif atteignable 💪';
-                    pillEl.className = 'px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-extrabold';
-                } else {
-                    pillEl.textContent = 'Tout va bien ✓';
-                    pillEl.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold';
-                }
-            }
-            if (msgEl) {
-                if (amount === 0) {
-                    msgEl.textContent = 'Bravo, tu es déjà dans le vert ! Continue comme ça pour garder ton avance.';
-                } else if (amount <= 100) {
-                    msgEl.textContent = 'Respire, c’est tout à fait rattrapable ! Quelques petits gestes cette semaine et tu repasses dans le vert.';
-                } else {
-                    msgEl.textContent = 'Ne te décourage pas : un objectif clair par jour te permet de reprendre le contrôle en douceur.';
-                }
+            if (afterRemaining >= 0) {
+                box.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5';
+                title.className = 'text-xs font-extrabold text-emerald-900';
+                title.textContent = `✅ Oui, tu peux ! Il te restera ${formatMoney(afterRemaining)}`;
+                sub.className = 'text-[11px] text-emerald-800 leading-snug';
+                sub.textContent = `Soit environ ${formatMoney(afterDaily)} par jour jusqu’à la fin du mois.`;
+            } else {
+                box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5';
+                title.className = 'text-xs font-extrabold text-amber-950';
+                title.textContent = `⚠️ Attention, tu passerais à ${formatMoney(afterRemaining)}`;
+                sub.className = 'text-[11px] text-amber-900/85 leading-snug';
+                sub.textContent = 'Cet achat te mettrait dans le rouge ce mois-ci. Tu peux attendre le mois prochain si ce n’est pas urgent.';
             }
         }
 
-        function createOverdraftRecoveryGoal() {
-            const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0');
-            const amount = isNaN(val) || val <= 0 ? 100 : Math.round(val);
-            const id = 'acc_' + Date.now();
-            accounts.push({
-                id,
-                name: 'Retour au vert',
-                icon: '🌱',
-                type: 'savings',
-                goal: amount
+        function addSimulatedPurchase() {
+            const name = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat simulé';
+            const amount = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Entre d’abord un montant.');
+                return;
+            }
+            const monthKey = getMonthKey(currentDate);
+            const now = new Date();
+            items.push({
+                id: 'op_' + Date.now(),
+                accountId: activeAccountId,
+                type: 'expense',
+                name,
+                amount,
+                day: now.getDate(),
+                category: 'Autre',
+                paid: false,
+                paidMonths: {},
+                skippedMonths: [],
+                month: monthKey,
+                startMonth: monthKey,
+                recurring: false,
+                installmentTotal: 0
             });
-            saveAccounts();
-            activeAccountId = id;
-            closeModal('overdraft-modal');
-            showToast(`🌱 Défi « Retour au vert » (${amount} €) lancé !`);
+            saveItems();
+            closeModal('afford-modal');
+            showToast(`🛒 « ${name} » ajouté à ton budget`);
             renderAll();
         }
 
@@ -1907,72 +1919,78 @@
             let savedCode = '';
             try { savedCode = localStorage.getItem(BACKUP_CODE_KEY) || ''; } catch (e) {}
             if (!savedCode) {
-                savedCode = createRandomShortCode();
+                savedCode = 'BF-' + Math.floor(1000 + Math.random() * 9000);
                 try { localStorage.setItem(BACKUP_CODE_KEY, savedCode); } catch (e) {}
             }
-            input.value = savedCode;
+            if (input) input.value = savedCode;
             openModal('backup-modal');
         }
 
-        function createRandomShortCode() {
-            const digits = Math.floor(1000 + Math.random() * 9000);
-            return `BF-${digits}`;
-        }
-
-        function generateNewShortCodeOnly() {
-            const code = createRandomShortCode();
-            document.getElementById('backup-short-code').value = code;
-            try { localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {}
-            const status = document.getElementById('backup-status');
-            status.textContent = `✨ Nouveau code prêt : ${code}. Appuie sur « ☁️ Sauvegarder » pour l'enregistrer sur le Cloud.`;
-            status.className = 'text-[11px] font-bold text-indigo-700 leading-snug';
-            status.classList.remove('hidden');
-        }
-
-        function copyShortCode() {
-            const input = document.getElementById('backup-short-code');
-            const status = document.getElementById('backup-status');
-            input.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            status.textContent = `✅ Code ${input.value} copié !`;
-            status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
-            status.classList.remove('hidden');
-        }
-
-        async function saveToCloudByCode() {
-            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase();
-            const status = document.getElementById('backup-status');
-            if (!code) return;
-
-            try {
-                localStorage.setItem(BACKUP_CODE_KEY, code);
-                localStorage.setItem(`budgetflow_backup_${code}`, JSON.stringify({ accounts, items }));
-            } catch (e) {}
-
-            if (!db) {
-                status.textContent = `⚠️ Connexion Firebase indisponible. Sauvegarde enregistrée localement sous ${code}.`;
-                status.className = 'text-[11px] font-bold text-amber-600 leading-snug';
-                status.classList.remove('hidden');
-                return;
+        function openOverdraftModal() {
+            const acc = getActiveAccount();
+            const monthKey = getMonthKey(currentDate);
+            const startingBalance = getStartingBalance(acc, monthKey);
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const totalExpense = monthItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const remaining = startingBalance + totalIncome - totalExpense;
+            const input = document.getElementById('overdraft-amount-input');
+            if (input) {
+                if (startingBalance < 0) input.value = Math.abs(startingBalance).toFixed(0);
+                else input.value = remaining < 0 ? Math.abs(remaining).toFixed(0) : '';
             }
+            updateOverdraftPlan();
+            openModal('overdraft-modal');
+        }
 
-            status.textContent = '⏳ Sauvegarde en cours sur Firebase...';
-            status.className = 'text-[11px] font-bold text-slate-600 leading-snug';
-            status.classList.remove('hidden');
+        function updateOverdraftPlan() {
+            const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0');
+            const amount = isNaN(val) || val < 0 ? 0 : val;
+            const msgEl = document.getElementById('overdraft-motivation-text');
+            const projMonthEl = document.getElementById('overdraft-proj-month');
+            const projTotalEl = document.getElementById('overdraft-proj-total');
+            const projDetailEl = document.getElementById('overdraft-proj-detail');
+            const listEl = document.getElementById('overdraft-postpone-list');
 
-            try {
-                await db.collection('backups').doc(code).set({
-                    code,
-                    accounts,
-                    items,
-                    appVersion: APP_VERSION,
-                    updatedAt: Date.now()
-                });
-                status.textContent = `✅ Budget sauvegardé sur le Cloud ! Retrouve-le sur n’importe quel téléphone avec le code ${code}.`;
-                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
-            } catch (err) {
-                status.textContent = '❌ Erreur lors de l’envoi vers Firebase. Vérifie ta connexion internet et les règles Firestore.';
-                status.className = 'text-[11px] font-bold text-rose-600 leading-snug';
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const unpaidExpenses = monthItems
+                .filter(i => i.type !== 'income' && !i._viewPaid)
+                .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
+            const unpaidTotal = unpaidExpenses.reduce((s, i) => s + Number(i.amount || 0), 0);
+            const realProjected = -(amount + unpaidTotal);
+
+            if (projMonthEl) projMonthEl.textContent = getCurrentMonthName();
+            if (projTotalEl) {
+                projTotalEl.textContent = realProjected < 0 ? formatMoney(realProjected) : '0,00 €';
+            }
+            if (projDetailEl) {
+                projDetailEl.textContent = unpaidTotal > 0
+                    ? `Découvert (${formatMoney(amount)}) + factures restantes (${formatMoney(unpaidTotal)}).`
+                    : `Aucune facture en attente ce mois-ci : tu restes à ${formatMoney(-amount)}.`;
+            }
+            if (msgEl) {
+                if (amount === 0) {
+                    msgEl.textContent = 'Tu n’as pas de découvert de départ saisi ce mois-ci. Tout reste sous contrôle !';
+                } else {
+                    msgEl.textContent = `Tu démarres à -${formatMoney(amount)}. Ce n’est pas grave, on fait le point calmement : voici les factures que tu peux décaler pour respirer ce mois-ci.`;
+                }
+            }
+            if (listEl) {
+                if (unpaidExpenses.length === 0) {
+                    listEl.innerHTML = `<p class="text-[11px] text-slate-400 bg-slate-50 rounded-xl px-3 py-2 text-center">Aucune facture à venir à décaler ce mois-ci.</p>`;
+                } else {
+                    listEl.innerHTML = unpaidExpenses.slice(0, 3).map(u => {
+                        const safeId = String(u.id ?? '').replace(/'/g, "\\'");
+                        return `
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-extrabold text-slate-800 truncate">${u.name}</p>
+                                    <p class="text-[10px] text-rose-600 font-bold">- ${formatMoney(u.amount)}</p>
+                                </div>
+                                <button type="button" onclick="postponeItem('${safeId}'); updateOverdraftPlan();" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold flex-shrink-0 transition">↻ Décaler</button>
+                            </div>`;
+                    }).join('');
+                }
             }
         }
 
