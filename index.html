@@ -647,6 +647,7 @@
         let privacyMode = false;
         let operationsExpanded = true;
         let smartTipIndex = 0;
+        let smartTipTimer = null;
 
         let accounts = loadAccounts();
         let activeAccountId = 'main';
@@ -1015,12 +1016,11 @@
             const tips = [];
             if (remaining < 0) {
                 tips.push({ icon: '🛡️', title: 'On respire', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Clique sur une facture à venir pour la reporter et souffler un peu.` });
-                tips.push({ icon: '🌱', title: 'Petit pas gagnant', text: 'Mettre en pause les petits achats non essentiels pendant 48h aide souvent à regagner vite du terrain.' });
-                tips.push({ icon: '💪', title: 'Objectif clair', text: 'Lance le défi « Retour au vert » pour voir ton découvert descendre petit à petit vers 0,00 €.' });
+                tips.push({ icon: '⚠️', title: 'Petit point d’attention', text: 'Ton budget est dans le rouge ce mois-ci. Si cette situation se répète, les frais bancaires peuvent vite s’accumuler. Prends 5 minutes pour revoir tes priorités.' });
+                tips.push({ icon: '☕', title: 'On lève le pied', text: 'Mettre de côté les dépenses non urgentes quelques jours permet déjà de limiter la casse, sans se mettre la pression.' });
+                tips.push({ icon: '🤝', title: 'Pas de panique', text: 'Ce qui compte, c’est d’avoir une vue claire : décale ce qui peut attendre et avance étape par étape.' });
             } else if (totalIncome > 0 && remaining < totalIncome * 0.1) {
-                tips.push({ icon: '⚠️', title: 'Marge serrée', text: `Il te reste moins de 10 % de tes revenus. Utilise « Puis-je me le permettre ? » avant tout achat plaisir.` });
-            } else if (remaining > 0) {
-                tips.push({ icon: '💚', title: 'Bien géré !', text: `Tu as ${formatMoney(remaining)} de marge : pourquoi ne pas glisser 10 ou 20 € sur un livret d’épargne ?` });
+                tips.push({ icon: '⚖️', title: 'Marge serrée', text: `Il te reste ${formatMoney(remaining)} pour le mois. Évite les achats impulsifs quelques jours pour garder l’équilibre.` });
             }
 
             if (splits.length >= 2) {
@@ -1053,16 +1053,40 @@
             textEl.textContent = tip.text;
         }
 
-        function nextSmartTip() {
-            smartTipIndex += 1;
+        function nextSmartTip(isRandom = false) {
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const incomes = monthItems.filter(i => i.type === 'income');
             const expenses = monthItems.filter(i => i.type !== 'income');
             const upcoming = expenses.filter(e => !e._viewPaid);
             const splits = expenses.filter(e => e._isSplit);
+            const acc = getActiveAccount();
+            const startingBalance = getStartingBalance(acc, getMonthKey(currentDate));
             const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
             const totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
-            renderSmartTip(totalIncome - totalExpense, totalIncome, expenses, upcoming, splits);
+            const remaining = startingBalance + totalIncome - totalExpense;
+
+            const tips = getSmartTips(remaining, totalIncome, expenses, upcoming, splits);
+            if (isRandom && tips.length > 1) {
+                let nextIdx;
+                do {
+                    nextIdx = Math.floor(Math.random() * tips.length);
+                } while (nextIdx === (smartTipIndex % tips.length));
+                smartTipIndex = nextIdx;
+            } else {
+                smartTipIndex = (smartTipIndex + 1) % tips.length;
+            }
+
+            renderSmartTip(remaining, totalIncome, expenses, upcoming, splits);
+            restartSmartTipTimer();
+        }
+
+        function restartSmartTipTimer() {
+            if (smartTipTimer) clearInterval(smartTipTimer);
+            smartTipTimer = setInterval(() => {
+                if (getActiveAccount().type !== 'savings') {
+                    nextSmartTip(true);
+                }
+            }, 10000);
         }
 
         function renderSavingsDashboard(acc) {
@@ -2149,6 +2173,7 @@
         }
 
         renderAll();
+        restartSmartTipTimer();
     </script>
 </body>
 </html>
