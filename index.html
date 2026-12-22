@@ -587,7 +587,7 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Projection • <span id="overdraft-proj-month">ce mois</span></span>
                     <span id="overdraft-proj-total" class="text-sm font-black text-rose-700">0,00 €</span>
                 </div>
-                <p id="overdraft-proj-detail" class="text-[10px] font-medium text-slate-600 leading-snug">Ton solde réel en fin de mois après tes factures à venir.</p>
+                <p id="overdraft-proj-detail" class="text-[10px] font-medium text-slate-600 leading-snug">Ton solde réel en fin de mois après tes revenus et factures à venir.</p>
             </div>
 
             <!-- Vrai levier d'action : factures à décaler -->
@@ -1953,20 +1953,24 @@
             const listEl = document.getElementById('overdraft-postpone-list');
 
             const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const unpaidIncomes = monthItems.filter(i => i.type === 'income' && !i._viewPaid);
+            const unpaidIncomeTotal = unpaidIncomes.reduce((s, i) => s + Number(i.amount || 0), 0);
             const unpaidExpenses = monthItems
                 .filter(i => i.type !== 'income' && !i._viewPaid)
                 .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
             const unpaidTotal = unpaidExpenses.reduce((s, i) => s + Number(i.amount || 0), 0);
-            const realProjected = -(amount + unpaidTotal);
+            const realProjected = -amount + unpaidIncomeTotal - unpaidTotal;
 
             if (projMonthEl) projMonthEl.textContent = getCurrentMonthName();
             if (projTotalEl) {
-                projTotalEl.textContent = realProjected < 0 ? formatMoney(realProjected) : '0,00 €';
+                projTotalEl.textContent = formatMoney(realProjected);
+                projTotalEl.className = realProjected >= 0 ? 'text-sm font-black text-emerald-600' : 'text-sm font-black text-rose-700';
             }
             if (projDetailEl) {
-                projDetailEl.textContent = unpaidTotal > 0
-                    ? `Découvert (${formatMoney(amount)}) + factures restantes (${formatMoney(unpaidTotal)}).`
-                    : `Aucune facture en attente ce mois-ci : tu restes à ${formatMoney(-amount)}.`;
+                const parts = [`Découvert (-${formatMoney(amount)})`];
+                if (unpaidIncomeTotal > 0) parts.push(`revenus à venir (+${formatMoney(unpaidIncomeTotal)})`);
+                if (unpaidTotal > 0) parts.push(`factures restantes (-${formatMoney(unpaidTotal)})`);
+                projDetailEl.textContent = parts.join(' • ') + '.';
             }
             if (msgEl) {
                 if (amount === 0) {
