@@ -171,7 +171,7 @@
                 <button type="button" onclick="openOverdraftModal()" id="overdraft-card-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex-shrink-0 transition">Voir le plan</button>
             </div>
 
-            <!-- Bulle de conseils personnalisés (discrète et bien incrustée) -->
+            <!-- Bulle de conseils personnalisés -->
             <div id="smart-tip-card" class="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-sm flex items-start justify-between gap-2.5 transition-colors">
                 <div class="flex items-start gap-2.5 min-w-0">
                     <span id="smart-tip-icon" class="text-base leading-none mt-0.5 flex-shrink-0">💡</span>
@@ -228,7 +228,6 @@
         <section id="dashboard-section" class="pt-3 space-y-3">
             <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
 
-            <!-- Graphique en anneau actuel (conservé intact) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Graphique de répartition</span>
@@ -246,7 +245,6 @@
                 </div>
             </div>
 
-            <!-- Nouveau : Graphique d'évolution sur 6 mois -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">📈 Évolution sur 6 mois</span>
@@ -461,12 +459,6 @@
                 <button type="button" onclick="triggerImportJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
                     <span>📥 Importer une sauvegarde (.json)</span><span>›</span>
                 </button>
-                <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
-                    <span>📩 Contacter le développeur</span><span>›</span>
-                </button>
-                <button type="button" onclick="launchGooglePlaySupport()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-xs font-bold text-amber-900 transition">
-                    <span>☕ Soutenir le créateur (2 €)</span><span>›</span>
-                </button>
             </div>
             <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Fermer</button>
         </div>
@@ -534,8 +526,8 @@
     </div>
 
     <!-- Modale Mini-simulateur Puis-je me le permettre ? -->
-    <div id="afford-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+    <div id="afford-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl p-5 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛒 Puis-je me le permettre ?</h3>
                 <button type="button" onclick="closeModal('afford-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
@@ -577,12 +569,43 @@
                         <option value="Scalapay">Scalapay</option>
                         <option value="Oney">Oney</option>
                         <option value="Alma">Alma</option>
-                        <option value="PayPal">PayPal 4x</option>
+                        <option value="PayPal">PayPal</option>
                         <option value="Autre">Autre appli</option>
                     </select>
                 </div>
             </div>
 
+            <!-- Résultat de la simulation en direct -->
+            <div id="afford-result-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5">
+                <p id="afford-result-title" class="text-xs font-extrabold text-slate-800">Entre un prix pour voir l’impact en direct</p>
+                <p id="afford-result-sub" class="text-[11px] text-slate-500 leading-snug">Ton reste à vivre et ton budget par jour seront calculés instantanément.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeModal('afford-modal')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">Fermer</button>
+                <button type="button" onclick="addSimulatedPurchase()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter quand même</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Plan anti-découvert -->
+    <div id="overdraft-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛡️ On fait le point ensemble</h3>
+                <button type="button" onclick="closeModal('overdraft-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2.5">
+                <span class="text-base leading-none mt-0.5">🤝</span>
+                <p id="overdraft-motivation-text" class="text-[11px] font-bold text-emerald-900 leading-snug">On fait le point calmement sur ton mois.</p>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Découvert de départ ou actuel (€)</label>
+                <div class="flex items-center gap-2">
+                    <input type="number" step="1" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 500" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-300 text-sm font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                    <span class="text-xs font-extrabold text-slate-500">€</span>
+                </div>
+            </div>
             <!-- Projection honnête -->
             <div id="overdraft-projection-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
@@ -591,13 +614,11 @@
                 </div>
                 <p id="overdraft-proj-detail" class="text-[10px] font-medium text-slate-600 leading-snug">Ton solde réel en fin de mois après tes revenus et factures à venir.</p>
             </div>
-
-            <!-- Vrai levier d'action : factures à décaler -->
+            <!-- Factures à décaler -->
             <div class="space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Factures à venir que tu peux décaler pour souffler</p>
                 <div id="overdraft-postpone-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
             </div>
-
             <button type="button" onclick="closeModal('overdraft-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shadow-sm">Compris, merci</button>
         </div>
     </div>
@@ -605,7 +626,7 @@
     <!-- Petit toast de notification interne -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
-    <!-- Firebase SDK (Compat Firestore pour fonctionnement direct sur navigateur/WebView) -->
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -613,11 +634,10 @@
         const APP_VERSION = '1.9.2';
         const APP_RELEASE_NOTES = [
             '🏁 Nouveau Solde de départ ce mois-ci (gère un découvert de départ comme -500 € dès le 1er !)',
-            '🛒 Vrai mini-simulateur « Puis-je me le permettre ? » en direct',
+            '🛒 Vrai mini-simulateur « Puis-je me le permettre ? » avec paiement 2x / 3x / 4x (Klarna, Scalapay, Oney, Alma, PayPal)',
             '🛡️ Plan anti-découvert bienveillant et réaliste avec report rapide des factures'
         ];
 
-        // Configuration Firebase officielle de BudgetFlow
         const firebaseConfig = {
             apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
             authDomain: "budgetflow-ad622.firebaseapp.com",
@@ -642,7 +662,6 @@
         const ACCOUNTS_KEY = 'budgetflow_accounts_v1';
         const BACKUP_CODE_KEY = 'budgetflow_short_code_v1';
         const LAST_VERSION_KEY = 'budgetflow_last_seen_version';
-        const CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
         let currentDate = new Date();
         let activeTab = 'all';
         let statusFilter = 'all';
@@ -806,62 +825,31 @@
 
         function getMonthItemsForKey(viewKey) {
             const result = [];
-
             items.forEach(it => {
                 if (String(it.accountId || 'main') !== String(activeAccountId)) return;
-
                 if (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(viewKey)) {
-                    result.push({
-                        ...it,
-                        _viewPaid: false,
-                        _movedOut: true,
-                        _installmentLabel: null,
-                        _isSplit: isSplitItem(it)
-                    });
+                    result.push({ ...it, _viewPaid: false, _movedOut: true, _installmentLabel: null, _isSplit: isSplitItem(it) });
                     return;
                 }
-
                 const startKey = it.startMonth || it.month || viewKey;
                 const diff = monthDiff(startKey, viewKey);
-
                 const totalInst = Number(it.installmentTotal || 0);
                 if (totalInst > 1) {
                     if (diff >= 0 && diff < totalInst) {
-                        result.push({
-                            ...it,
-                            _viewPaid: isItemPaidForMonth(it, viewKey),
-                            _movedOut: false,
-                            _installmentLabel: `${diff + 1}/${totalInst}`,
-                            _isSplit: true
-                        });
+                        result.push({ ...it, _viewPaid: isItemPaidForMonth(it, viewKey), _movedOut: false, _installmentLabel: `${diff + 1}/${totalInst}`, _isSplit: true });
                     }
                     return;
                 }
-
                 if (it.recurring) {
                     if (diff >= 0) {
-                        result.push({
-                            ...it,
-                            _viewPaid: isItemPaidForMonth(it, viewKey),
-                            _movedOut: false,
-                            _installmentLabel: null,
-                            _isSplit: isSplitItem(it)
-                        });
+                        result.push({ ...it, _viewPaid: isItemPaidForMonth(it, viewKey), _movedOut: false, _installmentLabel: null, _isSplit: isSplitItem(it) });
                     }
                     return;
                 }
-
                 if (!it.month || it.month === viewKey) {
-                    result.push({
-                        ...it,
-                        _viewPaid: isItemPaidForMonth(it, viewKey),
-                        _movedOut: false,
-                        _installmentLabel: null,
-                        _isSplit: isSplitItem(it)
-                    });
+                    result.push({ ...it, _viewPaid: isItemPaidForMonth(it, viewKey), _movedOut: false, _installmentLabel: null, _isSplit: isSplitItem(it) });
                 }
             });
-
             return result;
         }
 
@@ -942,6 +930,7 @@
                 const activeItems = monthItems.filter(i => !i._movedOut);
                 const incomes = activeItems.filter(i => i.type === 'income');
                 const expenses = activeItems.filter(i => i.type !== 'income');
+                const regularExpenses = expenses.filter(e => !e._isSplit);
                 const upcoming = expenses.filter(e => !e._viewPaid);
                 const splits = expenses.filter(e => e._isSplit);
 
@@ -949,13 +938,9 @@
                 const startingBalance = getStartingBalance(currentAcc, monthKey);
                 const sbSub = document.getElementById('starting-balance-sub');
                 if (sbSub) {
-                    if (startingBalance === 0) {
-                        sbSub.textContent = '0,00 € (ex: -500 si déjà à découvert)';
-                    } else if (startingBalance < 0) {
-                        sbSub.textContent = `${formatMoney(startingBalance)} pris en compte ce mois-ci`;
-                    } else {
-                        sbSub.textContent = `+ ${formatMoney(startingBalance)} reporté ce mois-ci`;
-                    }
+                    if (startingBalance === 0) sbSub.textContent = '0,00 € (ex: -500 si déjà à découvert)';
+                    else if (startingBalance < 0) sbSub.textContent = `${formatMoney(startingBalance)} pris en compte ce mois-ci`;
+                    else sbSub.textContent = `+ ${formatMoney(startingBalance)} reporté ce mois-ci`;
                 }
 
                 const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0);
@@ -998,7 +983,7 @@
                     }
                 }
 
-                document.getElementById('tab-expense').textContent = `Factures (${expenses.length})`;
+                document.getElementById('tab-expense').textContent = `Factures (${regularExpenses.length})`;
                 document.getElementById('tab-upcoming').textContent = `⏳ À venir (${upcoming.length})`;
                 document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
                 document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
@@ -1036,7 +1021,6 @@
                 tips.push({ icon: '💡', title: 'Bienvenue', text: 'Ajoute tes revenus et factures du mois avec le bouton + pour débloquer des conseils personnalisés.' });
             }
 
-            // Conseils généraux bienveillants
             tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
             tips.push({ icon: '🔍', title: 'Tri gagnant', text: 'Un abonnement que tu n’utilises plus ce mois-ci ? Le suspendre, c’est de l’argent gagné immédiatement.' });
             return tips;
@@ -1114,36 +1098,21 @@
                 const remainingDebt = Math.max(0, goal - balance);
                 const pct = Math.max(0, Math.min(100, Math.round((balance / goal) * 100)));
                 const isDone = remainingDebt <= 0;
-
                 labelEl.textContent = isDone ? 'Bravo • Découvert comblé 🎉' : `Reste à combler • ${acc.name}`;
                 balEl.textContent = isDone ? '0,00 €' : '- ' + formatMoney(remainingDebt);
-                badge.textContent = isDone
-                    ? '✅ Tu es dans le vert !'
-                    : `🎉 ${formatMoney(Math.max(0, balance))} comblés sur ${formatMoney(goal)} (${pct}%)`;
-
-                if (successMsg) {
-                    successMsg.classList.toggle('hidden', !isDone);
-                }
-
+                badge.textContent = isDone ? '✅ Tu es dans le vert !' : `🎉 ${formatMoney(Math.max(0, balance))} comblés sur ${formatMoney(goal)} (${pct}%)`;
+                if (successMsg) successMsg.classList.toggle('hidden', !isDone);
                 wrap.classList.remove('hidden');
-                document.getElementById('savings-goal-text').textContent = isDone
-                    ? `Défi réussi (${formatMoney(goal)} / ${formatMoney(goal)})`
-                    : `${formatMoney(Math.max(0, balance))} / ${formatMoney(goal)} comblés`;
+                document.getElementById('savings-goal-text').textContent = isDone ? `Défi réussi (${formatMoney(goal)} / ${formatMoney(goal)})` : `${formatMoney(Math.max(0, balance))} / ${formatMoney(goal)} comblés`;
                 document.getElementById('savings-goal-pct').textContent = `${pct}%`;
                 goalBar.style.width = `${pct}%`;
-                goalBar.className = isDone
-                    ? 'h-full bg-emerald-300 rounded-full transition-all duration-300'
-                    : 'h-full bg-amber-300 rounded-full transition-all duration-300';
-
-                if (isDone) {
-                    header.className = 'bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300';
-                }
+                goalBar.className = isDone ? 'h-full bg-emerald-300 rounded-full transition-all duration-300' : 'h-full bg-amber-300 rounded-full transition-all duration-300';
+                if (isDone) header.className = 'bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300';
             } else {
                 labelEl.textContent = `Épargne totale • ${acc.name}`;
                 balEl.textContent = formatMoney(balance);
                 goalBar.className = 'h-full bg-amber-300 rounded-full transition-all duration-300';
                 if (successMsg) successMsg.classList.add('hidden');
-
                 if (goal > 0) {
                     const pct = Math.max(0, Math.min(100, Math.round((balance / goal) * 100)));
                     badge.textContent = `🎯 Objectif : ${formatMoney(goal)} (${pct}%)`;
@@ -1234,11 +1203,8 @@
         }
 
         function handleFabClick() {
-            if (getActiveAccount().type === 'savings') {
-                openSavingsMoveModal('deposit');
-            } else {
-                openAddModal();
-            }
+            if (getActiveAccount().type === 'savings') openSavingsMoveModal('deposit');
+            else openAddModal();
         }
 
         function editSavingsGoal() {
@@ -1285,7 +1251,7 @@
             const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
             let filtered = getMonthItems();
 
-            if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income');
+            if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income' && !i._isSplit);
             if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
             if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
             if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
@@ -1295,18 +1261,14 @@
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (toggleBtn) {
-                toggleBtn.innerHTML = operationsExpanded
-                    ? `<span>Masquer</span><span class="text-[9px]">▴</span>`
-                    : `<span>Afficher</span><span class="text-[9px]">▾</span>`;
+                toggleBtn.innerHTML = operationsExpanded ? `<span>Masquer</span><span class="text-[9px]">▴</span>` : `<span>Afficher</span><span class="text-[9px]">▾</span>`;
             }
 
             if (!operationsExpanded) {
                 listEl.classList.add('hidden');
                 if (collapsedBar) {
                     collapsedBar.classList.remove('hidden');
-                    if (collapsedText) {
-                        collapsedText.textContent = `${filtered.length} opération${filtered.length > 1 ? 's' : ''} masquée${filtered.length > 1 ? 's' : ''}`;
-                    }
+                    if (collapsedText) collapsedText.textContent = `${filtered.length} opération${filtered.length > 1 ? 's' : ''} masquée${filtered.length > 1 ? 's' : ''}`;
                 }
                 return;
             }
@@ -1377,21 +1339,8 @@
             const isPaid = isItemPaidForMonth(it, viewKey);
             const isPostponedState = isMovedOut || Boolean(it.postponed) || Boolean(it.originalMonth);
 
-            if (postponeSection) {
-                if (it.type !== 'income' && !isPaid && !isMovedOut) {
-                    postponeSection.classList.remove('hidden');
-                } else {
-                    postponeSection.classList.add('hidden');
-                }
-            }
-
-            if (undoBtn) {
-                if (isPostponedState) {
-                    undoBtn.classList.remove('hidden');
-                } else {
-                    undoBtn.classList.add('hidden');
-                }
-            }
+            if (postponeSection) postponeSection.classList.toggle('hidden', !(it.type !== 'income' && !isPaid && !isMovedOut));
+            if (undoBtn) undoBtn.classList.toggle('hidden', !isPostponedState);
 
             openModal('edit-modal');
         }
@@ -1449,8 +1398,7 @@
             it.day = Math.min(31, Math.max(1, targetDay));
             it.postponed = true;
             saveItems();
-            const isSeries = Number(it.installmentTotal || 0) > 1;
-            showToast(isSeries
+            showToast(Number(it.installmentTotal || 0) > 1
                 ? `↻ Série « ${it.name} » décalée au ${it.day} de chaque mois`
                 : `↻ « ${it.name} » reportée au ${it.day} ${getCurrentMonthName()}`);
             renderAll();
@@ -1491,19 +1439,6 @@
             if (!it) return;
             const currentKey = getMonthKey(currentDate);
 
-            if (it.sourceId) {
-                const parent = items.find(p => String(p.id) === String(it.sourceId));
-                if (parent && Array.isArray(parent.skippedMonths)) {
-                    parent.skippedMonths = parent.skippedMonths.filter(m => m !== it.sourceMonth);
-                    if (parent.skippedMonths.length === 0) parent.postponed = false;
-                }
-                items = items.filter(i => String(i.id) !== String(id));
-                saveItems();
-                showToast(`↩️ Report annulé pour « ${it.name} »`);
-                renderAll();
-                return;
-            }
-
             if (Number(it.installmentTotal || 0) > 1) {
                 if (it.originalStartMonth) {
                     it.startMonth = it.originalStartMonth;
@@ -1523,10 +1458,7 @@
             }
 
             if (it.recurring) {
-                if (Array.isArray(it.skippedMonths)) {
-                    it.skippedMonths = it.skippedMonths.filter(m => m !== currentKey);
-                }
-                items = items.filter(x => !(String(x.sourceId) === String(it.id) && x.sourceMonth === currentKey));
+                if (Array.isArray(it.skippedMonths)) it.skippedMonths = it.skippedMonths.filter(m => m !== currentKey);
                 if (!it.skippedMonths || it.skippedMonths.length === 0) it.postponed = false;
                 if (it.originalDay !== undefined) {
                     it.day = it.originalDay;
@@ -1548,7 +1480,6 @@
             }
             it.skippedMonths = [];
             it.postponed = false;
-
             saveItems();
             showToast(`↩️ « ${it.name} » remise à sa date d’origine`);
             renderAll();
@@ -1557,10 +1488,8 @@
         function renderHistory6Months() {
             const container = document.getElementById('history-6m-chart');
             if (!container) return;
-
             const months = [];
             let maxVal = 0;
-
             for (let i = -5; i <= 0; i++) {
                 const d = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
                 const key = getMonthKey(d);
@@ -1572,9 +1501,7 @@
                 if (exp > maxVal) maxVal = exp;
                 months.push({ label: label.charAt(0).toUpperCase() + label.slice(1), inc, exp, isCurrent: i === 0 });
             }
-
             if (maxVal === 0) maxVal = 1;
-
             container.innerHTML = months.map(m => {
                 const incH = Math.max(m.inc > 0 ? 6 : 2, Math.round((m.inc / maxVal) * 76));
                 const expH = Math.max(m.exp > 0 ? 6 : 2, Math.round((m.exp / maxVal) * 76));
@@ -1717,19 +1644,20 @@
 
         function openModal(id) {
             const m = document.getElementById(id);
+            if (!m) return;
             m.classList.remove('hidden');
             m.classList.add('flex');
         }
 
         function closeModal(id) {
             const m = document.getElementById(id);
+            if (!m) return;
             m.classList.add('hidden');
             m.classList.remove('flex');
         }
 
         function openAddModal() { openModal('add-modal'); }
         function openSettingsModal() { openModal('settings-modal'); }
-        function openContactModal() { openModal('contact-modal'); }
 
         function getStartingBalance(acc, monthKey) {
             if (!acc || !acc.startingBalances || typeof acc.startingBalances !== 'object') return 0;
@@ -1804,31 +1732,62 @@
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
             const totalExpense = monthItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
-            const afterRemaining = startingBalance + totalIncome - totalExpense - monthlyImpact;
+            const currentRemaining = startingBalance + totalIncome - totalExpense;
+            const afterRemaining = currentRemaining - monthlyImpact;
             const daysLeft = getDaysLeft();
             const afterDaily = afterRemaining / daysLeft;
 
-            const splitNote = splitCount > 1
-                ? ` (${formatMoney(monthlyImpact)}/mois en ${splitCount}x via ${provider} — reviendra les ${splitCount - 1} mois suivants)`
-                : '';
+            const savedThisMonth = totalPrice - monthlyImpact;
+            const nextMonthsText = splitCount === 2 ? 'le mois suivant' : `les ${splitCount - 1} mois suivants`;
+            const feeNotes = {
+                'Klarna': 'Souvent sans frais chez les marchands partenaires (attention aux frais en cas de retard).',
+                'Scalapay': 'Sans frais si payé à temps (frais possibles en cas de retard).',
+                'Oney': `Frais indicatifs : ~1,5 % à 2,3 % (env. ${formatMoney(totalPrice * 0.02)}).`,
+                'Alma': `Souvent 0 % ou jusqu’à ~2 % selon le marchand (env. ${formatMoney(totalPrice * 0.02)}).`,
+                'PayPal': `Frais indicatifs : ~2,1 % en 4x (env. ${formatMoney(totalPrice * 0.021)}).`,
+                'Autre': 'Vérifie les frais éventuels avant de valider.'
+            };
+            const feeNote = splitCount > 1 ? ` ${feeNotes[provider] || feeNotes['Autre']}` : '';
+            const isHeavyMonthly = monthlyImpact >= 100 || (currentRemaining > 0 && monthlyImpact >= currentRemaining * 0.2);
+            let splitSummary = '';
+            if (splitCount === 2) {
+                splitSummary = isHeavyMonthly
+                    ? `En 2x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 2 mois. Attention, cette mensualité est importante : vérifiez que votre budget du mois suivant pourra l’absorber sans tension.`
+                    : `En 2x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 2 mois. L’échéance reste modérée et facile à anticiper sur le mois suivant.`;
+            } else if (splitCount === 3) {
+                splitSummary = isHeavyMonthly
+                    ? `En 3x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 3 mois. Vigilance : ce montant pèsera sensiblement sur vos deux prochains mois, gardez une marge pour vos charges et imprévus.`
+                    : `En 3x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 3 mois. Pensez à intégrer les deux prochaines mensualités à votre budget prévisionnel.`;
+            } else if (splitCount === 4) {
+                splitSummary = isHeavyMonthly
+                    ? `En 4x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 4 mois. Vigilance renforcée : une mensualité élevée sur 4 mois réduit durablement votre marge de sécurité. Assurez-vous d’anticiper vos factures et imprévus.`
+                    : `En 4x via ${provider} : ${formatMoney(monthlyImpact)}/mois. Ce paiement vous engage pendant 4 mois. Assurez-vous de conserver une marge suffisante pour vos charges et imprévus sur la durée.`;
+            }
+            const reliefNote = splitCount > 1 ? `${splitSummary}${feeNote}` : '';
 
             if (afterRemaining >= 0) {
                 box.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5';
                 title.className = 'text-xs font-extrabold text-emerald-900';
-                title.textContent = `✅ Oui, tu peux ! Il te restera ${formatMoney(afterRemaining)}`;
+                title.textContent = `✅ Oui, vous pouvez ! Il vous restera ${formatMoney(afterRemaining)}`;
                 sub.className = 'text-[11px] text-emerald-800 leading-snug';
-                sub.textContent = `Soit environ ${formatMoney(afterDaily)} par jour jusqu’à la fin du mois${splitNote}.`;
+                sub.textContent = `Reste journalier estimé : ${formatMoney(afterDaily)}/jour jusqu’à la fin du mois. ${reliefNote}`.trim();
+            } else if (currentRemaining < 0) {
+                box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5';
+                title.className = 'text-xs font-extrabold text-amber-950';
+                title.textContent = `⚠️ Déjà à découvert (${formatMoney(afterRemaining)})`;
+                sub.className = 'text-[11px] text-amber-900/90 leading-snug';
+                sub.textContent = `${reliefNote ? reliefNote + ' ' : ''}Gardez la priorité sur vos factures, vos courses et les imprévus pour tenir jusqu’à la fin du mois.`.trim();
             } else {
                 box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5';
                 title.className = 'text-xs font-extrabold text-amber-950';
-                title.textContent = `⚠️ Attention, tu passerais à ${formatMoney(afterRemaining)}`;
+                title.textContent = `⚠️ Attention, vous passeriez à ${formatMoney(afterRemaining)}`;
                 sub.className = 'text-[11px] text-amber-900/85 leading-snug';
-                sub.textContent = `Cet achat te mettrait dans le rouge ce mois-ci${splitNote}. Tu peux attendre le mois prochain si ce n’est pas urgent.`;
+                sub.textContent = `${reliefNote ? reliefNote + ' ' : ''}Cet achat vous mettrait dans le rouge : conservez d’abord de quoi couvrir vos factures, vos courses et les imprévus.`.trim();
             }
         }
 
         function addSimulatedPurchase() {
-            const rawName = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat simulé';
+            const rawName = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat';
             const totalAmount = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
             if (isNaN(totalAmount) || totalAmount <= 0) {
                 showToast('Entre d’abord un montant.');
@@ -1860,10 +1819,14 @@
             });
             saveItems();
             closeModal('afford-modal');
-            showToast(isSplit
-                ? `💳 « ${finalName} » ajouté en ${splitCount}x (${formatMoney(monthlyAmount)}/mois)`
-                : `🛒 « ${finalName} » ajouté à ton budget`);
+            if (isSplit) {
+                activeTab = 'split';
+                showToast(`💳 « ${finalName} » ajouté dans 3x / 4x (${formatMoney(monthlyAmount)}/mois)`);
+            } else {
+                showToast(`🛒 « ${finalName} » ajouté à ton budget`);
+            }
             renderAll();
+            setTab(activeTab);
         }
 
         function handleAddOperation(e) {
@@ -1877,7 +1840,7 @@
             if (!name || isNaN(amount)) return;
 
             const monthKey = getMonthKey(currentDate);
-            const newItem = {
+            items.push({
                 id: 'op_' + Date.now(),
                 accountId: activeAccountId,
                 type,
@@ -1892,9 +1855,7 @@
                 startMonth: monthKey,
                 recurring: freq === 'recurring',
                 installmentTotal: (freq === '2' || freq === '3' || freq === '4') ? Number(freq) : 0
-            };
-
-            items.push(newItem);
+            });
             saveItems();
             e.target.reset();
             closeModal('add-modal');
@@ -1974,6 +1935,43 @@
             openModal('backup-modal');
         }
 
+        function generateNewShortCodeOnly() {
+            const newCode = 'BF-' + Math.floor(1000 + Math.random() * 9000);
+            const input = document.getElementById('backup-short-code');
+            if (input) input.value = newCode;
+            try { localStorage.setItem(BACKUP_CODE_KEY, newCode); } catch (e) {}
+            showToast(`✨ Nouveau code : ${newCode}`);
+        }
+
+        function copyShortCode() {
+            const input = document.getElementById('backup-short-code');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try { document.execCommand('copy'); } catch (e) {}
+            showToast('📋 Code copié !');
+        }
+
+        async function saveToCloudByCode() {
+            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase();
+            const status = document.getElementById('backup-status');
+            if (!code) return;
+            const payload = { accounts, items, updatedAt: Date.now() };
+            try { localStorage.setItem(`budgetflow_backup_${code}`, JSON.stringify(payload)); } catch (e) {}
+            if (db && navigator.onLine) {
+                try {
+                    await db.collection('backups').doc(code).set(payload);
+                    status.textContent = `✅ Sauvegardé sur le Cloud avec le code ${code} !`;
+                    status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
+                    status.classList.remove('hidden');
+                    return;
+                } catch (e) {}
+            }
+            status.textContent = `💾 Sauvegardé en local sous le code ${code}.`;
+            status.className = 'text-[11px] font-bold text-amber-600 leading-snug';
+            status.classList.remove('hidden');
+        }
+
         function openOverdraftModal() {
             const acc = getActiveAccount();
             const monthKey = getMonthKey(currentDate);
@@ -2021,25 +2019,33 @@
                 projDetailEl.textContent = parts.join(' • ') + '.';
             }
             if (msgEl) {
-                if (amount === 0) {
-                    msgEl.textContent = 'Tu n’as pas de découvert de départ saisi ce mois-ci. Tout reste sous contrôle !';
-                } else {
-                    msgEl.textContent = `Tu démarres à -${formatMoney(amount)}. Ce n’est pas grave, on fait le point calmement : voici les factures que tu peux décaler pour respirer ce mois-ci.`;
-                }
+                msgEl.textContent = amount === 0
+                    ? 'Tu n’as pas de découvert de départ saisi ce mois-ci. Tout reste sous contrôle !'
+                    : `Tu démarres à -${formatMoney(amount)}. Ce n’est pas grave, on fait le point calmement : voici les factures que tu peux décaler pour respirer ce mois-ci.`;
             }
             if (listEl) {
                 if (unpaidExpenses.length === 0) {
                     listEl.innerHTML = `<p class="text-[11px] text-slate-400 bg-slate-50 rounded-xl px-3 py-2 text-center">Aucune facture à venir à décaler ce mois-ci.</p>`;
                 } else {
-                    listEl.innerHTML = unpaidExpenses.slice(0, 3).map(u => {
+                    const isFixedDebit = (it) => {
+                        const n = (it.name || '').toLowerCase();
+                        return n.includes('oney') || n.includes('paypal') || n.includes('alma');
+                    };
+                    listEl.innerHTML = unpaidExpenses.slice(0, 4).map(u => {
                         const safeId = String(u.id ?? '').replace(/'/g, "\\'");
+                        const fixed = isFixedDebit(u);
                         return `
-                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-[11px] font-extrabold text-slate-800 truncate">${u.name}</p>
-                                    <p class="text-[10px] text-rose-600 font-bold">- ${formatMoney(u.amount)}</p>
+                                    <p class="text-[10px] font-semibold ${fixed ? 'text-slate-400' : 'text-rose-600'}">
+                                        - ${formatMoney(u.amount)} ${fixed ? '• Prélèvement fixe' : '• Décalable'}
+                                    </p>
                                 </div>
-                                <button type="button" onclick="postponeItem('${safeId}'); updateOverdraftPlan();" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold flex-shrink-0 transition">↻ Décaler</button>
+                                ${fixed
+                                    ? `<span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-bold flex-shrink-0">Fixe</span>`
+                                    : `<button type="button" onclick="postponeItem('${safeId}'); updateOverdraftPlan();" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-200/80 text-amber-900 text-[10px] font-extrabold flex-shrink-0 transition">Reporter</button>`
+                                }
                             </div>`;
                     }).join('');
                 }
@@ -2145,55 +2151,6 @@
                 }
             };
             reader.readAsText(file);
-        }
-
-        function sendContactMailtoFallback() {
-            const topic = document.getElementById('contact-topic').value;
-            const message = document.getElementById('contact-message').value.trim();
-            const subject = encodeURIComponent(`BudgetFlow v${APP_VERSION} - ${topic}`);
-            const body = encodeURIComponent(message || 'Bonjour,');
-            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-        }
-
-        function sendContactFeedback(e) {
-            e.preventDefault();
-            const topic = document.getElementById('contact-topic').value;
-            const email = document.getElementById('contact-email').value.trim();
-            const message = document.getElementById('contact-message').value.trim();
-            const status = document.getElementById('contact-status');
-            const btn = document.getElementById('contact-submit-btn');
-
-            if (!navigator.onLine) {
-                status.textContent = '🟠 Tu es hors ligne. Reconnecte-toi ou utilise le bouton e-mail de secours.';
-                status.className = 'text-[11px] font-bold text-amber-600 leading-snug';
-                status.classList.remove('hidden');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Envoi en cours...';
-
-            const formData = new FormData();
-            formData.append('_subject', `BudgetFlow v${APP_VERSION} - ${topic}`);
-            formData.append('_captcha', 'false');
-            formData.append('Sujet', topic);
-            formData.append('Email', email || 'Non renseigné');
-            formData.append('Message', message);
-
-            fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-                method: 'POST',
-                body: formData,
-                headers: { 'Accept': 'application/json' }
-            }).catch(() => {});
-
-            setTimeout(() => {
-                status.textContent = '✅ Merci ! Ton message est bien parti — il arrivera d’ici quelques secondes chez le développeur.';
-                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
-                status.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = 'Envoyer le message 🚀';
-                e.target.reset();
-            }, 900);
         }
 
         renderAll();
