@@ -207,8 +207,19 @@
                 <button type="button" id="filter-paid" onclick="setStatusFilter('paid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Payées ✓</button>
                 <button type="button" id="filter-postponed" onclick="setStatusFilter('postponed')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
             </div>
-            <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap flex-shrink-0">0/0 payées</span>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">0/0 payées</span>
+                <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center gap-1 transition">
+                    <span>Masquer</span><span class="text-[9px]">▴</span>
+                </button>
+            </div>
         </section>
+
+        <!-- Résumé compact quand la liste est masquée -->
+        <button type="button" id="operations-collapsed-bar" onclick="toggleOperationsList()" class="hidden w-full bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 px-4 py-3 shadow-sm flex items-center justify-between text-xs font-bold text-slate-600 transition">
+            <span id="operations-collapsed-text">0 opérations masquées</span>
+            <span class="text-emerald-700 font-extrabold">Afficher ▾</span>
+        </button>
 
         <!-- Liste des opérations -->
         <section id="operations-list" class="space-y-2"></section>
@@ -629,6 +640,7 @@
         let activeTab = 'all';
         let statusFilter = 'all';
         let privacyMode = false;
+        let operationsExpanded = true;
         let smartTipIndex = 0;
 
         let accounts = loadAccounts();
@@ -1177,23 +1189,55 @@
             renderAll();
         }
 
-        function editSavingsGoal() {
-            const acc = getActiveAccount();
-            const val = prompt(`Objectif d'épargne pour « ${acc.name} » (€) :`, acc.goal || '');
-            if (val === null) return;
-            const parsed = parseFloat(val.replace(',', '.'));
-            acc.goal = isNaN(parsed) || parsed <= 0 ? 0 : parsed;
-            saveAccounts();
-            renderAll();
+        function handleFabClick() {
+            if (getActiveAccount().type === 'savings') {
+                openSavingsMoveModal('deposit');
+            } else {
+                openAddModal();
+            }
         }
 
-        function handleFabClick() {
-            if (getActiveAccount().type === 'savings') openSavingsMoveModal('deposit');
-            else openAddModal();
+        function editSavingsGoal() {
+            const acc = getActiveAccount();
+            if (!acc || acc.type !== 'savings') return;
+            const existing = document.getElementById('goal-edit-modal');
+            if (existing) existing.remove();
+            const modal = document.createElement('div');
+            modal.id = 'goal-edit-modal';
+            modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-slate-900">🎯 Objectif d’épargne</h3>
+                        <button type="button" onclick="document.getElementById('goal-edit-modal').remove()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+                    </div>
+                    <input type="number" step="1" min="0" id="goal-edit-input" value="${Number(acc.goal || 0)}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800">
+                    <button type="button" onclick="saveSavingsGoal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">Enregistrer</button>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+
+        function saveSavingsGoal() {
+            const acc = getActiveAccount();
+            const val = parseFloat(document.getElementById('goal-edit-input')?.value || '0');
+            if (acc && !isNaN(val) && val >= 0) {
+                acc.goal = val;
+                saveAccounts();
+                renderAll();
+            }
+            document.getElementById('goal-edit-modal')?.remove();
+        }
+
+        function toggleOperationsList() {
+            operationsExpanded = !operationsExpanded;
+            renderList();
         }
 
         function renderList() {
             const listEl = document.getElementById('operations-list');
+            const collapsedBar = document.getElementById('operations-collapsed-bar');
+            const collapsedText = document.getElementById('operations-collapsed-text');
+            const toggleBtn = document.getElementById('toggle-list-btn');
             const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
             let filtered = getMonthItems();
 
@@ -1205,6 +1249,26 @@
             if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
             if (statusFilter === 'postponed') filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
+
+            if (toggleBtn) {
+                toggleBtn.innerHTML = operationsExpanded
+                    ? `<span>Masquer</span><span class="text-[9px]">▴</span>`
+                    : `<span>Afficher</span><span class="text-[9px]">▾</span>`;
+            }
+
+            if (!operationsExpanded) {
+                listEl.classList.add('hidden');
+                if (collapsedBar) {
+                    collapsedBar.classList.remove('hidden');
+                    if (collapsedText) {
+                        collapsedText.textContent = `${filtered.length} opération${filtered.length > 1 ? 's' : ''} masquée${filtered.length > 1 ? 's' : ''}`;
+                    }
+                }
+                return;
+            }
+
+            listEl.classList.remove('hidden');
+            if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !</div>`;
