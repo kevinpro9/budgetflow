@@ -547,37 +547,39 @@
                     <input type="number" step="0.01" min="0" id="afford-amount-input" oninput="updateAffordSimulation()" placeholder="Prix (ex : 85)" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-sm font-black text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
                     <span class="text-xs font-extrabold text-slate-500">€</span>
                 </div>
-            </div>
-            <div id="afford-result-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5">
-                <p id="afford-result-title" class="text-xs font-extrabold text-slate-800">Entre un prix pour voir l’impact en direct</p>
-                <p id="afford-result-sub" class="text-[11px] text-slate-500 leading-snug">Ton reste à vivre et ton budget par jour seront calculés instantanément.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('afford-modal')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">Fermer</button>
-                <button type="button" onclick="addSimulatedPurchase()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter quand même</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale Plan anti-découvert (version bienveillante et réaliste) -->
-    <div id="overdraft-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">🛡️ On fait le point ensemble</h3>
-                <button type="button" onclick="closeModal('overdraft-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
-            </div>
-
-            <!-- Message bienveillant et honnête -->
-            <div id="overdraft-motivation-banner" class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3 flex items-start gap-2.5">
-                <span class="text-lg leading-none">🤝</span>
-                <p id="overdraft-motivation-text" class="text-[11px] font-bold text-emerald-900 leading-snug">Pas de panique, on regarde la réalité calmement et sans jugement pour voir comment souffler ce mois-ci.</p>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Découvert de départ ou actuel (€)</label>
-                <div class="flex items-center gap-2">
-                    <input type="number" step="1" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 500" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <span class="text-xs font-extrabold text-slate-500">€</span>
+                <!-- Sélecteur de mode de paiement -->
+                <div class="space-y-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mode de paiement</p>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="afford-split" value="1" checked onchange="updateAffordSimulation()" class="peer sr-only">
+                            <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-slate-900 peer-checked:border-slate-900 peer-checked:text-white transition">Comptant</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="afford-split" value="2" onchange="updateAffordSimulation()" class="peer sr-only">
+                            <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-indigo-600 peer-checked:border-indigo-600 peer-checked:text-white transition">2x</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="afford-split" value="3" onchange="updateAffordSimulation()" class="peer sr-only">
+                            <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-indigo-600 peer-checked:border-indigo-600 peer-checked:text-white transition">3x</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="afford-split" value="4" onchange="updateAffordSimulation()" class="peer sr-only">
+                            <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-indigo-600 peer-checked:border-indigo-600 peer-checked:text-white transition">4x</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Choix du prestataire (affiché si 2x / 3x / 4x) -->
+                <div id="afford-provider-wrap" class="hidden space-y-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Application de paiement</p>
+                    <select id="afford-provider" onchange="updateAffordSimulation()" class="w-full px-3 py-2 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs font-bold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                        <option value="Klarna">Klarna</option>
+                        <option value="Scalapay">Scalapay</option>
+                        <option value="Oney">Oney</option>
+                        <option value="Alma">Alma</option>
+                        <option value="PayPal">PayPal 4x</option>
+                        <option value="Autre">Autre appli</option>
+                    </select>
                 </div>
             </div>
 
@@ -1766,18 +1768,27 @@
         function openAffordModal() {
             document.getElementById('afford-name-input').value = '';
             document.getElementById('afford-amount-input').value = '';
+            const cashRadio = document.querySelector('input[name="afford-split"][value="1"]');
+            if (cashRadio) cashRadio.checked = true;
+            const provWrap = document.getElementById('afford-provider-wrap');
+            if (provWrap) provWrap.classList.add('hidden');
             updateAffordSimulation();
             openModal('afford-modal');
         }
 
         function updateAffordSimulation() {
-            const price = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            const totalPrice = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            const splitCount = Number(document.querySelector('input[name="afford-split"]:checked')?.value || '1');
+            const provider = document.getElementById('afford-provider')?.value || 'Klarna';
+            const provWrap = document.getElementById('afford-provider-wrap');
+            if (provWrap) provWrap.classList.toggle('hidden', splitCount <= 1);
+
             const box = document.getElementById('afford-result-box');
             const title = document.getElementById('afford-result-title');
             const sub = document.getElementById('afford-result-sub');
             if (!box || !title || !sub) return;
 
-            if (isNaN(price) || price <= 0) {
+            if (isNaN(totalPrice) || totalPrice <= 0) {
                 box.className = 'bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5';
                 title.className = 'text-xs font-extrabold text-slate-800';
                 title.textContent = 'Entre un prix pour voir l’impact en direct';
@@ -1786,59 +1797,72 @@
                 return;
             }
 
+            const monthlyImpact = totalPrice / splitCount;
             const acc = getActiveAccount();
             const monthKey = getMonthKey(currentDate);
             const startingBalance = getStartingBalance(acc, monthKey);
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const totalIncome = monthItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
             const totalExpense = monthItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
-            const afterRemaining = startingBalance + totalIncome - totalExpense - price;
+            const afterRemaining = startingBalance + totalIncome - totalExpense - monthlyImpact;
             const daysLeft = getDaysLeft();
             const afterDaily = afterRemaining / daysLeft;
+
+            const splitNote = splitCount > 1
+                ? ` (${formatMoney(monthlyImpact)}/mois en ${splitCount}x via ${provider} — reviendra les ${splitCount - 1} mois suivants)`
+                : '';
 
             if (afterRemaining >= 0) {
                 box.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5';
                 title.className = 'text-xs font-extrabold text-emerald-900';
                 title.textContent = `✅ Oui, tu peux ! Il te restera ${formatMoney(afterRemaining)}`;
                 sub.className = 'text-[11px] text-emerald-800 leading-snug';
-                sub.textContent = `Soit environ ${formatMoney(afterDaily)} par jour jusqu’à la fin du mois.`;
+                sub.textContent = `Soit environ ${formatMoney(afterDaily)} par jour jusqu’à la fin du mois${splitNote}.`;
             } else {
                 box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5';
                 title.className = 'text-xs font-extrabold text-amber-950';
                 title.textContent = `⚠️ Attention, tu passerais à ${formatMoney(afterRemaining)}`;
                 sub.className = 'text-[11px] text-amber-900/85 leading-snug';
-                sub.textContent = 'Cet achat te mettrait dans le rouge ce mois-ci. Tu peux attendre le mois prochain si ce n’est pas urgent.';
+                sub.textContent = `Cet achat te mettrait dans le rouge ce mois-ci${splitNote}. Tu peux attendre le mois prochain si ce n’est pas urgent.`;
             }
         }
 
         function addSimulatedPurchase() {
-            const name = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat simulé';
-            const amount = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
-            if (isNaN(amount) || amount <= 0) {
+            const rawName = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat simulé';
+            const totalAmount = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            if (isNaN(totalAmount) || totalAmount <= 0) {
                 showToast('Entre d’abord un montant.');
                 return;
             }
+            const splitCount = Number(document.querySelector('input[name="afford-split"]:checked')?.value || '1');
+            const provider = document.getElementById('afford-provider')?.value || 'Klarna';
+            const isSplit = splitCount > 1;
+            const monthlyAmount = Number((totalAmount / splitCount).toFixed(2));
+            const finalName = isSplit ? `${rawName} (${provider})` : rawName;
+
             const monthKey = getMonthKey(currentDate);
             const now = new Date();
             items.push({
                 id: 'op_' + Date.now(),
                 accountId: activeAccountId,
                 type: 'expense',
-                name,
-                amount,
+                name: finalName,
+                amount: monthlyAmount,
                 day: now.getDate(),
-                category: 'Autre',
+                category: isSplit ? 'Paiement en 3x / 4x' : 'Autre',
                 paid: false,
                 paidMonths: {},
                 skippedMonths: [],
                 month: monthKey,
                 startMonth: monthKey,
                 recurring: false,
-                installmentTotal: 0
+                installmentTotal: isSplit ? splitCount : 0
             });
             saveItems();
             closeModal('afford-modal');
-            showToast(`🛒 « ${name} » ajouté à ton budget`);
+            showToast(isSplit
+                ? `💳 « ${finalName} » ajouté en ${splitCount}x (${formatMoney(monthlyAmount)}/mois)`
+                : `🛒 « ${finalName} » ajouté à ton budget`);
             renderAll();
         }
 
