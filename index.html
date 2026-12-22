@@ -328,20 +328,47 @@
                 </div>
                 <input type="text" id="op-name" required placeholder="Nom (ex: Cantine, Netflix, Klarna...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="Montant / mois (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="number" step="0.01" id="op-amount" required placeholder="Montant / mois (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                     <input type="number" min="1" max="31" id="op-day" value="5" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
-                <select id="op-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                    <option value="Logement">🏠 Logement</option>
+                <select id="op-category" onchange="toggleEnergySubcategory('op')" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="Logement / Loyer">🏠 Logement / Loyer</option>
+                    <option value="Assurance logement">🏠 Assurance logement</option>
+                    <option value="Assurance automobile">🚗 Assurance automobile</option>
+                    <option value="Énergie">⚡ Énergie</option>
                     <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
-                    <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
+                    <option value="École">🏫 École</option>
                     <option value="Internet / Mobile">📱 Internet / Mobile</option>
-                    <option value="Énergie / Factures">⚡ Énergie / Factures</option>
                     <option value="Abonnements">📺 Abonnements</option>
                     <option value="Courses">🛒 Courses</option>
                     <option value="Revenu">💰 Revenu</option>
                     <option value="Autre">📌 Autre</option>
                 </select>
+                <!-- Sous-onglet affiché uniquement pour Énergie -->
+                <div id="op-energy-sub-wrap" class="hidden space-y-2">
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Préciser le type</p>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="op-energy-sub" value="Électricité" checked onchange="renderEnergyProviders('op')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-800 transition">⚡ Électricité</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="op-energy-sub" value="Eau" onchange="renderEnergyProviders('op')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-400 peer-checked:text-sky-800 transition">💧 Eau</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="op-energy-sub" value="Gaz" onchange="renderEnergyProviders('op')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-orange-50 peer-checked:border-orange-400 peer-checked:text-orange-800 transition">🔥 Gaz</div>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Sous-menu des 4 meilleurs fournisseurs + Autre -->
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fournisseur <span class="font-normal normal-case text-slate-400">(nom facultatif)</span></p>
+                        <div id="op-energy-providers" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
                 <div class="space-y-1.5">
                     <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fréquence</label>
                     <select id="op-frequency" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
@@ -376,22 +403,49 @@
                         <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-700 transition">Revenu / Entrée</div>
                     </label>
                 </div>
-                <input type="text" id="edit-op-name" required placeholder="Nom" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <input type="text" id="edit-op-name" required placeholder="Nom de l'opération" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" min="0.01" id="edit-op-amount" required placeholder="Montant (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="number" step="0.01" id="edit-op-amount" required placeholder="Montant (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                     <input type="number" min="1" max="31" id="edit-op-day" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </div>
-                <select id="edit-op-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                    <option value="Logement">🏠 Logement</option>
+                <select id="edit-op-category" onchange="toggleEnergySubcategory('edit')" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="Logement / Loyer">🏠 Logement / Loyer</option>
+                    <option value="Assurance logement">🏠 Assurance logement</option>
+                    <option value="Assurance automobile">🚗 Assurance automobile</option>
+                    <option value="Énergie">⚡ Énergie</option>
                     <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
-                    <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
+                    <option value="École">🏫 École</option>
                     <option value="Internet / Mobile">📱 Internet / Mobile</option>
-                    <option value="Énergie / Factures">⚡ Énergie / Factures</option>
                     <option value="Abonnements">📺 Abonnements</option>
                     <option value="Courses">🛒 Courses</option>
                     <option value="Revenu">💰 Revenu</option>
                     <option value="Autre">📌 Autre</option>
                 </select>
+                <!-- Sous-onglet affiché uniquement pour Énergie (édition) -->
+                <div id="edit-energy-sub-wrap" class="hidden space-y-2">
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Préciser le type</p>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="edit-energy-sub" value="Électricité" checked onchange="renderEnergyProviders('edit')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-800 transition">⚡ Électricité</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="edit-energy-sub" value="Eau" onchange="renderEnergyProviders('edit')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-400 peer-checked:text-sky-800 transition">💧 Eau</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="edit-energy-sub" value="Gaz" onchange="renderEnergyProviders('edit')" class="peer sr-only">
+                                <div class="py-1.5 rounded-xl border border-slate-200 text-center text-[11px] font-bold text-slate-600 peer-checked:bg-orange-50 peer-checked:border-orange-400 peer-checked:text-orange-800 transition">🔥 Gaz</div>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Sous-menu des fournisseurs (édition) -->
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fournisseur <span class="font-normal normal-case text-slate-400">(nom facultatif)</span></p>
+                        <div id="edit-energy-providers" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Enregistrer les modifications</button>
 
                 <!-- Section Reporter cette échéance -->
@@ -1277,45 +1331,106 @@
             if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !</div>`;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-400 font-semibold">Aucune opération ne correspond à ce filtre.</div>`;
                 return;
             }
 
+            const sorted = [...filtered].sort((a, b) => (Number(a.day || 1) - Number(b.day || 1)));
             const monthName = getCurrentMonthName();
-            listEl.innerHTML = filtered.map(it => {
+
+            listEl.innerHTML = sorted.map(it => {
                 const isIncome = it.type === 'income';
+                const isPaid = Boolean(it._viewPaid);
                 const isMovedOut = Boolean(it._movedOut);
-                const cleanName = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
-                const letter = (cleanName || '?').trim().charAt(0).toUpperCase();
                 const safeId = String(it.id ?? '').replace(/'/g, "\\'");
-                const instBadge = (!isMovedOut && it._installmentLabel)
-                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">${it._installmentLabel}</span>`
-                    : ((!isMovedOut && it.recurring) ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold">↻</span>` : '');
-                const postponedBadge = isMovedOut
-                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[9px] font-bold">→ Reportée</span>`
-                    : ((it.postponed || (it.name || '').toLowerCase().includes('(reportée)'))
-                        ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[9px] font-bold">Reportée</span>`
-                        : '');
+                const amountClass = isMovedOut
+                    ? 'text-slate-400 line-through'
+                    : (isIncome ? 'text-emerald-600' : 'text-rose-600');
+                const badges = [];
+                if (it._installmentLabel) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[9px] font-extrabold">${it._installmentLabel}</span>`);
+                if (it.recurring) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[9px] font-bold">Mensuel</span>`);
+                if (isMovedOut) badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[9px] font-extrabold">Reportée</span>`);
+
+                const isWater = (it.category || '').toLowerCase() === 'eau' || (it.name || '').toLowerCase().includes('eau');
+                if (isWater && !isMovedOut) {
+                    badges.push(`<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[9px] font-extrabold">💧 Eau</span>`);
+                }
+
+                const cardThemeClass = isMovedOut
+                    ? 'bg-white border-amber-200/80 opacity-75'
+                    : (isWater
+                        ? 'bg-gradient-to-r from-sky-50 via-cyan-50/70 to-white border-sky-200 shadow-sky-100/60'
+                        : 'bg-white border-slate-200/80');
+                const checkBorderClass = isPaid
+                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                    : (isWater ? 'border-sky-400 text-transparent hover:border-sky-500 bg-white/80' : 'border-slate-300 text-transparent hover:border-emerald-400');
+
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2 ${isMovedOut ? 'opacity-65' : ''}">
-                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <input type="checkbox" ${it._viewPaid ? 'checked' : ''} ${isMovedOut ? 'disabled' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
-                            <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                                <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-extrabold text-slate-800 truncate flex items-center ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
-                                        <span class="truncate">${cleanName}</span>${instBadge}${postponedBadge}
-                                    </p>
-                                    <p class="text-[10px] text-slate-400 truncate">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}`}</p>
+                    <div class="${cardThemeClass} rounded-2xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <button type="button" onclick="togglePaid('${safeId}')" ${isMovedOut ? 'disabled' : ''} class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] font-black flex-shrink-0 transition ${checkBorderClass}" title="${isPaid ? 'Marquer à payer' : 'Marquer payée'}">✓</button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <p class="text-xs font-extrabold ${isPaid || isMovedOut ? 'text-slate-400 line-through' : (isWater ? 'text-sky-950' : 'text-slate-800')} truncate">${it.name || 'Opération'}</p>
+                                    ${badges.join('')}
                                 </div>
+                                <p class="text-[10px] font-medium ${isWater && !isMovedOut ? 'text-sky-700/80' : 'text-slate-400'} truncate">${it.category || 'Autre'} • le ${it.day || 1} ${monthName}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                            <button type="button" onclick="openEditModal('${safeId}')" class="text-xs font-extrabold ${isMovedOut ? 'text-slate-400' : (isIncome ? 'text-emerald-600' : 'text-rose-600')} whitespace-nowrap mr-0.5 hover:opacity-80 transition">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</button>
-                            <button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 text-base font-bold flex items-center justify-center" title="Supprimer">×</button>
+                            <span class="text-xs font-black ${amountClass} whitespace-nowrap mr-1">${isIncome ? '+ ' : '- '}${formatMoney(it.amount)}</span>
+                            <button type="button" onclick="openEditModal('${safeId}')" class="w-7 h-7 rounded-xl hover:bg-slate-100 text-slate-500 text-xs flex items-center justify-center transition" title="Modifier">✏️</button>
+                            <button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 text-base font-bold flex items-center justify-center transition" title="Supprimer">×</button>
                         </div>
                     </div>`;
             }).join('');
+        }
+
+        const ENERGY_PROVIDERS = {
+            'Électricité': ['EDF', 'Engie', 'TotalEnergies', 'Octopus Energy', 'Autre'],
+            'Eau': ['Eau du Grand Lyon', 'Veolia', 'Suez', 'Saur', 'Eau de Paris', 'Autre'],
+            'Gaz': ['Engie', 'TotalEnergies', 'Eni', 'EDF', 'Autre']
+        };
+
+        function renderEnergyProviders(prefix) {
+            const container = document.getElementById(prefix === 'edit' ? 'edit-energy-providers' : 'op-energy-providers');
+            if (!container) return;
+            const sub = document.querySelector(`input[name="${prefix}-energy-sub"]:checked`)?.value || 'Électricité';
+            const list = ENERGY_PROVIDERS[sub] || [];
+            container.innerHTML = list.map(prov => `
+                <button type="button" onclick="selectEnergyProvider('${prefix}', '${prov}')" class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-800 text-[11px] font-bold text-slate-700 transition">
+                    ${prov}
+                </button>`).join('');
+        }
+
+        function selectEnergyProvider(prefix, provider) {
+            const nameInput = document.getElementById(prefix === 'edit' ? 'edit-op-name' : 'op-name');
+            if (!nameInput) return;
+            if (provider === 'Autre') {
+                nameInput.value = '';
+                nameInput.focus();
+            } else {
+                nameInput.value = provider;
+            }
+        }
+
+        function toggleEnergySubcategory(prefix) {
+            const select = document.getElementById(prefix === 'edit' ? 'edit-op-category' : 'op-category');
+            const wrap = document.getElementById(prefix === 'edit' ? 'edit-energy-sub-wrap' : 'op-energy-sub-wrap');
+            const nameInput = document.getElementById(prefix === 'edit' ? 'edit-op-name' : 'op-name');
+            if (!select || !wrap) return;
+            const isEnergy = select.value === 'Énergie';
+            wrap.classList.toggle('hidden', !isEnergy);
+            if (nameInput) {
+                if (isEnergy) {
+                    nameInput.removeAttribute('required');
+                    nameInput.placeholder = 'Nom (facultatif — ou choisis un fournisseur)';
+                } else {
+                    nameInput.setAttribute('required', 'required');
+                    nameInput.placeholder = prefix === 'edit' ? "Nom de l'opération" : 'Nom (ex: Cantine, Netflix, Klarna...)';
+                }
+            }
+            if (isEnergy) renderEnergyProviders(prefix);
         }
 
         function openEditModal(id) {
@@ -1332,7 +1447,17 @@
             document.getElementById('edit-op-day').value = it.day || 1;
             const dayInput = document.getElementById('edit-postpone-day-input');
             if (dayInput) dayInput.value = it.day || 15;
-            document.getElementById('edit-op-category').value = it.category || 'Autre';
+
+            const energySubs = ['Électricité', 'Eau', 'Gaz'];
+            const cat = it.category || 'Autre';
+            if (energySubs.includes(cat)) {
+                document.getElementById('edit-op-category').value = 'Énergie';
+                const subRadio = document.querySelector(`input[name="edit-energy-sub"][value="${cat}"]`);
+                if (subRadio) subRadio.checked = true;
+            } else {
+                document.getElementById('edit-op-category').value = cat;
+            }
+            toggleEnergySubcategory('edit');
 
             const postponeSection = document.getElementById('edit-postpone-section');
             const undoBtn = document.getElementById('edit-undo-postpone-btn');
@@ -1376,7 +1501,10 @@
             const name = document.getElementById('edit-op-name').value.trim();
             const amount = parseFloat(document.getElementById('edit-op-amount').value);
             const day = parseInt(document.getElementById('edit-op-day').value, 10) || 1;
-            const category = document.getElementById('edit-op-category').value;
+            let category = document.getElementById('edit-op-category').value;
+            if (category === 'Énergie') {
+                category = document.querySelector('input[name="edit-energy-sub"]:checked')?.value || 'Électricité';
+            }
             if (!name || isNaN(amount)) return;
 
             it.type = type;
@@ -1656,7 +1784,11 @@
             m.classList.remove('flex');
         }
 
-        function openAddModal() { openModal('add-modal'); }
+        function openAddModal() {
+            openModal('add-modal');
+            toggleEnergySubcategory('op');
+        }
+
         function openSettingsModal() { openModal('settings-modal'); }
 
         function getStartingBalance(acc, monthKey) {
@@ -1737,8 +1869,6 @@
             const daysLeft = getDaysLeft();
             const afterDaily = afterRemaining / daysLeft;
 
-            const savedThisMonth = totalPrice - monthlyImpact;
-            const nextMonthsText = splitCount === 2 ? 'le mois suivant' : `les ${splitCount - 1} mois suivants`;
             const feeNotes = {
                 'Klarna': 'Souvent sans frais chez les marchands partenaires (attention aux frais en cas de retard).',
                 'Scalapay': 'Sans frais si payé à temps (frais possibles en cas de retard).',
@@ -1832,10 +1962,14 @@
         function handleAddOperation(e) {
             e.preventDefault();
             const type = document.querySelector('input[name="op-type"]:checked').value;
-            const name = document.getElementById('op-name').value.trim();
+            let name = document.getElementById('op-name').value.trim();
             const amount = parseFloat(document.getElementById('op-amount').value);
             const day = parseInt(document.getElementById('op-day').value, 10) || 1;
-            const category = document.getElementById('op-category').value;
+            let category = document.getElementById('op-category').value;
+            if (category === 'Énergie') {
+                category = document.querySelector('input[name="op-energy-sub"]:checked')?.value || 'Électricité';
+                if (!name) name = category;
+            }
             const freq = document.getElementById('op-frequency').value;
             if (!name || isNaN(amount)) return;
 
@@ -1858,6 +1992,7 @@
             });
             saveItems();
             e.target.reset();
+            toggleEnergySubcategory('op');
             closeModal('add-modal');
             renderAll();
         }
@@ -2029,9 +2164,20 @@
                 } else {
                     const isFixedDebit = (it) => {
                         const n = (it.name || '').toLowerCase();
-                        return n.includes('oney') || n.includes('paypal') || n.includes('alma');
+                        const c = (it.category || '').toLowerCase();
+                        return n.includes('oney') || n.includes('paypal')
+                            || n.includes('assurance') || n.includes('mutuelle')
+                            || n.includes('loyer') || n.includes('appartement') || n.includes('appart')
+                            || n.includes('edf') || n.includes('engie') || n.includes('eau') || n.includes('impôt') || n.includes('impot')
+                            || c.includes('assurance') || c.includes('logement') || c.includes('électricité') || c.includes('eau') || c.includes('énergie');
                     };
-                    listEl.innerHTML = unpaidExpenses.slice(0, 4).map(u => {
+                    const sortedExpenses = [...unpaidExpenses].sort((a, b) => {
+                        const fa = isFixedDebit(a) ? 1 : 0;
+                        const fb = isFixedDebit(b) ? 1 : 0;
+                        if (fa !== fb) return fa - fb;
+                        return Number(b.amount || 0) - Number(a.amount || 0);
+                    });
+                    listEl.innerHTML = sortedExpenses.slice(0, 6).map(u => {
                         const safeId = String(u.id ?? '').replace(/'/g, "\\'");
                         const fixed = isFixedDebit(u);
                         return `
