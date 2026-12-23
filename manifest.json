@@ -3,8 +3,8 @@
   "short_name": "BudgetFlow",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#059669",
-  "theme_color": "#059669",
+  "background_color": "#047857",
+  "theme_color": "#047857",
   "orientation": "portrait",
   "icons": [
     {
