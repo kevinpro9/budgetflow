@@ -490,6 +490,35 @@
                 </button>
             </div>
 
+            <!-- Notifications & Rappels -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
+                        <p class="text-[10px] text-slate-500">Prélèvements proches & factures en retard</p>
+                    </div>
+                    <input type="checkbox" id="notif-enabled-toggle" onchange="toggleNotificationsSetting()" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                </div>
+                <div id="notif-options-wrap" class="space-y-2 pt-1.5 border-t border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-600">Prévenir avant l’échéance :</span>
+                        <select id="notif-days-before" onchange="saveNotificationSettings()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-800">
+                            <option value="1">1 jour avant</option>
+                            <option value="2">2 jours avant</option>
+                            <option value="3">3 jours avant</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center justify-between gap-2 cursor-pointer">
+                        <span class="text-[11px] font-semibold text-slate-600">Alerter si facture en retard</span>
+                        <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
+                    </label>
+                    <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
+                        🔊 Tester la notification (son téléphone)
+                    </button>
+                    <p class="text-[9.5px] text-slate-400 leading-snug">Astuce : pour changer la sonnerie, va dans les Paramètres Android → Notifications → Chrome / BudgetFlow → Son.</p>
+                </div>
+            </div>
+
             <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between">
                 <div>
                     <p class="text-xs font-extrabold text-slate-800">Version installée</p>
@@ -692,11 +721,135 @@
     <script>
         const APP_VERSION = '1.9.2';
         const APP_RELEASE_NOTES = [
+            '🔔 Notifications système : rappels de prélèvements proches & alertes de retard',
             '⚡ Sous-menus fournisseurs sous Énergie (EDF, Eau du Grand Lyon, Engie...)',
             '🎨 Thèmes pastel doux et badges pour chaque catégorie (Gaz plus soutenu)',
             '🏁 Solde de départ ce mois-ci & simulateur « Puis-je me le permettre ? »',
             '☁️ Sauvegarde Cloud BF-XXXX et Import/Export JSON'
         ];
+
+        const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
+        const NOTIF_SENT_KEY = 'budgetflow_notif_sent_v1';
+
+        function loadNotifSettings() {
+            try {
+                const raw = localStorage.getItem(NOTIF_SETTINGS_KEY);
+                if (raw) return { enabled: false, daysBefore: 2, overdue: true, ...JSON.parse(raw) };
+            } catch (e) {}
+            return { enabled: false, daysBefore: 2, overdue: true };
+        }
+
+        function saveNotificationSettings() {
+            const settings = {
+                enabled: Boolean(document.getElementById('notif-enabled-toggle')?.checked),
+                daysBefore: Number(document.getElementById('notif-days-before')?.value || 2),
+                overdue: Boolean(document.getElementById('notif-overdue-toggle')?.checked)
+            };
+            try { localStorage.setItem(NOTIF_SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+            return settings;
+        }
+
+        function syncNotificationSettingsUI() {
+            const s = loadNotifSettings();
+            const toggle = document.getElementById('notif-enabled-toggle');
+            const daysSel = document.getElementById('notif-days-before');
+            const overdue = document.getElementById('notif-overdue-toggle');
+            if (toggle) toggle.checked = Boolean(s.enabled);
+            if (daysSel) daysSel.value = String(s.daysBefore || 2);
+            if (overdue) overdue.checked = s.overdue !== false;
+        }
+
+        async function toggleNotificationsSetting() {
+            const toggle = document.getElementById('notif-enabled-toggle');
+            if (!toggle) return;
+            if (toggle.checked) {
+                if (!('Notification' in window)) {
+                    showToast('❌ Notifications non supportées sur cet appareil');
+                    toggle.checked = false;
+                    return;
+                }
+                const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+                if (perm !== 'granted') {
+                    showToast('⚠️ Autorise les notifications dans ton navigateur');
+                    toggle.checked = false;
+                    saveNotificationSettings();
+                    return;
+                }
+                saveNotificationSettings();
+                showToast('🔔 Rappels activés !');
+                checkAndTriggerNotifications();
+            } else {
+                saveNotificationSettings();
+                showToast('🔕 Rappels désactivés');
+            }
+        }
+
+        function sendTestNotification() {
+            if (!('Notification' in window)) {
+                showToast('❌ Notifications non supportées ici');
+                return;
+            }
+            if (Notification.permission !== 'granted') {
+                Notification.requestPermission().then(p => {
+                    if (p === 'granted') sendTestNotification();
+                    else showToast('⚠️ Autorise les notifications d’abord');
+                });
+                return;
+            }
+            new Notification('🔔 BudgetFlow — Rappel de prélèvement', {
+                body: 'Exemple : Netflix (-13,49 €) sera prélevé dans 2 jours.',
+                tag: 'budgetflow-test',
+                renotify: true
+            });
+            showToast('📲 Notification envoyée !');
+        }
+
+        function checkAndTriggerNotifications() {
+            const s = loadNotifSettings();
+            if (!s.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+            const now = new Date();
+            const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const todayDay = now.getDate();
+
+            let sent = {};
+            try { sent = JSON.parse(localStorage.getItem(NOTIF_SENT_KEY) || '{}'); } catch (e) { sent = {}; }
+            if (sent._date !== todayKey) sent = { _date: todayKey };
+
+            const monthItems = getMonthItemsForKey(currentMonthKey).filter(i => i.type !== 'income' && !i._movedOut && !i._viewPaid);
+            let changed = false;
+
+            monthItems.forEach(it => {
+                const dueDay = Number(it.day || 1);
+                const diffDays = dueDay - todayDay;
+                const cleanName = (it.name || 'Facture').replace(/\s*\(reportée\)/gi, '').trim();
+                const notifId = String(it.id);
+
+                if (diffDays >= 0 && diffDays <= Number(s.daysBefore || 2) && !sent['up_' + notifId]) {
+                    const whenTxt = diffDays === 0 ? "aujourd'hui" : (diffDays === 1 ? 'demain' : `dans ${diffDays} jours`);
+                    new Notification(`📅 Prélèvement ${whenTxt}`, {
+                        body: `${cleanName} (-${formatMoney(it.amount)}) prévu le ${dueDay} de ce mois.`,
+                        tag: `bf-up-${notifId}`,
+                        renotify: true
+                    });
+                    sent['up_' + notifId] = true;
+                    changed = true;
+                } else if (s.overdue && diffDays < 0 && !sent['ov_' + notifId]) {
+                    new Notification(`⚠️ Facture en retard`, {
+                        body: `${cleanName} (-${formatMoney(it.amount)}) était prévue le ${dueDay} — pense à la cocher si payée.`,
+                        tag: `bf-ov-${notifId}`,
+                        renotify: true
+                    });
+                    sent['ov_' + notifId] = true;
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                try { localStorage.setItem(NOTIF_SENT_KEY, JSON.stringify(sent)); } catch (e) {}
+            }
+        }
 
         const ENERGY_PROVIDERS = {
             'Électricité': ['EDF', 'Engie', 'TotalEnergies', 'Octopus Energy', 'Autre'],
@@ -1648,7 +1801,7 @@
         function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
         function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         function openAddModal() { toggleEnergySubcategory('add'); openModal('add-modal'); }
-        function openSettingsModal() { openModal('settings-modal'); }
+        function openSettingsModal() { syncNotificationSettingsUI(); openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
 
         function getStartingBalance(acc, monthKey) {
@@ -1943,6 +2096,7 @@
 
         renderAll();
         restartSmartTipTimer();
+        setTimeout(checkAndTriggerNotifications, 1500);
     </script>
 </body>
 </html>
