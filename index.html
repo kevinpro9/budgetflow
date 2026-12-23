@@ -31,6 +31,18 @@
 </head>
 <body class="bg-gradient-to-b from-emerald-50/70 via-slate-50 to-teal-50/40 text-slate-900 min-h-[100dvh] flex flex-col">
 
+    <!-- Bannière de notification interne (style vert émeraude) -->
+    <div id="inapp-notif-banner" style="top: max(0.75rem, env(safe-area-inset-top));" class="fixed left-3 right-3 z-[60] max-w-md mx-auto transition-all duration-300 ease-out transform -translate-y-32 opacity-0 pointer-events-none">
+        <div class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 text-white rounded-2xl shadow-2xl border border-emerald-400/40 px-4 py-3 flex items-start gap-3">
+            <div id="inapp-notif-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0 shadow-inner">🔔</div>
+            <div class="flex-1 min-w-0">
+                <p id="inapp-notif-title" class="text-xs font-extrabold tracking-tight leading-snug">BudgetFlow</p>
+                <p id="inapp-notif-body" class="text-[11px] font-medium text-emerald-50/95 leading-snug mt-0.5"></p>
+            </div>
+            <button type="button" onclick="hideInAppBanner()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center flex-shrink-0 transition" aria-label="Fermer">✕</button>
+        </div>
+    </div>
+
     <!-- En-tête BudgetFlow -->
     <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
         <div class="w-full mx-auto space-y-3.5">
@@ -144,7 +156,7 @@
     </header>
 
     <!-- CONTENU PRINCIPAL : COMPTE COURANT -->
-    <main id="main-checking-view" class="flex-1 w-full px-3 sm:px-5 pt-4 pb-24 space-y-4">
+    <main id="main-checking-view" class="flex-1 w-full px-3 sm:px-5 pt-4 pb-28 space-y-4">
 
         <!-- Outils & Simulateurs -->
         <section class="space-y-2.5">
@@ -236,44 +248,50 @@
 
         <!-- Dashboard & Statistiques -->
         <section id="dashboard-section" class="pt-3 space-y-3">
-            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">📊 Dashboard & Statistiques</h2>
+            <div class="flex items-center gap-2">
+                <h2 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-200/80 text-xs font-extrabold text-emerald-950 shadow-sm">
+                    <span>📊</span><span>Dashboard & Statistiques</span>
+                </h2>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Graphique de répartition</span>
-                        <span id="dash-total-expense" class="text-[11px] font-bold text-slate-700">0,00 € total</span>
+                <div class="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 rounded-2xl border border-emerald-200/80 overflow-hidden shadow-sm">
+                    <div class="px-4 py-2.5 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Graphique de répartition</span>
+                        <span id="dash-total-expense" class="text-[11px] font-bold text-emerald-900">0,00 € total</span>
                     </div>
-                    <div class="flex items-center gap-4">
+                    <div class="p-4 flex items-center gap-4">
                         <div class="relative w-28 h-28 flex-shrink-0">
                             <svg id="donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span id="donut-center-pct" class="text-base font-black text-slate-900 leading-none">0%</span>
-                                <span class="text-[9px] text-slate-400 font-semibold mt-0.5">des revenus</span>
+                                <span id="donut-center-pct" class="text-base font-black text-emerald-950 leading-none">0%</span>
+                                <span class="text-[9px] text-emerald-700/70 font-semibold mt-0.5">des revenus</span>
                             </div>
                         </div>
                         <div id="donut-legend" class="flex-1 space-y-1.5 min-w-0"></div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">📈 Évolution sur 6 mois</span>
-                        <div class="flex items-center gap-2.5 text-[9px] font-bold text-slate-500">
+                <div class="bg-gradient-to-br from-indigo-50/60 via-white to-sky-50/40 rounded-2xl border border-indigo-200/80 overflow-hidden shadow-sm">
+                    <div class="px-4 py-2.5 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">📈 Évolution sur 6 mois</span>
+                        <div class="flex items-center gap-2.5 text-[9px] font-bold text-indigo-700/80">
                             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>Revenus</span>
                             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-400 inline-block"></span>Factures</span>
                         </div>
                     </div>
-                    <div id="history-6m-chart" class="grid grid-cols-6 gap-2 items-end h-28 pt-2"></div>
+                    <div class="p-4">
+                        <div id="history-6m-chart" class="grid grid-cols-6 gap-2 items-end h-28 pt-2"></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">📅 Prochains prélèvements</span>
-                    <span id="upcoming-count" class="text-[10px] font-bold text-emerald-700">0 à venir</span>
+            <div class="bg-gradient-to-br from-amber-50/60 via-white to-orange-50/30 rounded-2xl border border-amber-200/80 overflow-hidden shadow-sm">
+                <div class="px-4 py-2.5 bg-amber-50/90 border-b border-amber-100 flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">📅 Prochains prélèvements</span>
+                    <span id="upcoming-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-[10px] font-extrabold text-amber-800">0 à venir</span>
                 </div>
-                <div id="upcoming-list" class="divide-y divide-slate-100"></div>
+                <div id="upcoming-list" class="divide-y divide-amber-100/70"></div>
             </div>
         </section>
 
@@ -495,7 +513,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
-                        <p class="text-[10px] text-slate-500">Prélèvements proches & factures en retard</p>
+                        <p class="text-[10px] text-slate-500">Messages regroupés & discrets</p>
                     </div>
                     <input type="checkbox" id="notif-enabled-toggle" onchange="toggleNotificationsSetting()" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
                 </div>
@@ -509,7 +527,7 @@
                         </select>
                     </div>
                     <label class="flex items-center justify-between gap-2 cursor-pointer">
-                        <span class="text-[11px] font-semibold text-slate-600">Alerter si facture en retard</span>
+                        <span class="text-[11px] font-semibold text-slate-600">Alerter si facture non validée</span>
                         <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
                     </label>
                     <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
@@ -721,7 +739,7 @@
     <script>
         const APP_VERSION = '1.9.2';
         const APP_RELEASE_NOTES = [
-            '🔔 Notifications système : rappels de prélèvements proches & alertes de retard',
+            '🔔 Notifications système : rappels doux, discrets et regroupés',
             '⚡ Sous-menus fournisseurs sous Énergie (EDF, Eau du Grand Lyon, Engie...)',
             '🎨 Thèmes pastel doux et badges pour chaque catégorie (Gaz plus soutenu)',
             '🏁 Solde de départ ce mois-ci & simulateur « Puis-je me le permettre ? »',
@@ -730,6 +748,29 @@
 
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
         const NOTIF_SENT_KEY = 'budgetflow_notif_sent_v1';
+        let inAppBannerTimer = null;
+
+        function showInAppBanner(icon, title, body, durationMs = 6000) {
+            const banner = document.getElementById('inapp-notif-banner');
+            const iconEl = document.getElementById('inapp-notif-icon');
+            const titleEl = document.getElementById('inapp-notif-title');
+            const bodyEl = document.getElementById('inapp-notif-body');
+            if (!banner || !iconEl || !titleEl || !bodyEl) return;
+            iconEl.textContent = icon || '🔔';
+            titleEl.textContent = title || 'BudgetFlow';
+            bodyEl.textContent = body || '';
+            banner.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+            banner.classList.add('translate-y-0', 'opacity-100');
+            if (inAppBannerTimer) clearTimeout(inAppBannerTimer);
+            inAppBannerTimer = setTimeout(hideInAppBanner, durationMs);
+        }
+
+        function hideInAppBanner() {
+            const banner = document.getElementById('inapp-notif-banner');
+            if (!banner) return;
+            banner.classList.remove('translate-y-0', 'opacity-100');
+            banner.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
+        }
 
         function playNotifChime() {
             try {
@@ -810,31 +851,46 @@
 
         function sendTestNotification() {
             playNotifChime();
-            if (!('Notification' in window)) {
-                showToast('🔔 Carillon joué (notifications bloquées ici)');
-                return;
+            const acc = getActiveAccount();
+            const startingBalance = getStartingBalance(acc, getMonthKey(currentDate));
+            const monthItems = getMonthItems().filter(i => !i._movedOut);
+            const unpaid = monthItems.filter(i => i.type !== 'income' && !i._viewPaid);
+            const count = unpaid.length;
+
+            let title = 'Tout est calme par ici 💚';
+            let body = 'Aucun prélèvement en attente pour le moment. Tu peux profiter de ta journée en toute sérénité !';
+            let icon = '🌿';
+
+            if (count === 1) {
+                title = 'Prélèvement en approche';
+                body = '1 prélèvement approche tout doucement. Prends un instant pour consulter BudgetFlow et te préparer.';
+                icon = '📅';
+            } else if (count > 1) {
+                title = `${count} prélèvements en approche`;
+                body = `${count} prélèvements arrivent bientôt. Pense à jeter un œil à BudgetFlow pour te préparer sereinement.`;
+                icon = '📅';
             }
+
+            showInAppBanner(icon, title, body, 6500);
+
+            if (!('Notification' in window)) return;
             if (Notification.permission !== 'granted') {
                 Notification.requestPermission().then(p => {
                     if (p === 'granted') {
-                        new Notification('🔔 BudgetFlow — Rappel de prélèvement', {
-                            body: 'Exemple : Netflix (-13,49 €) sera prélevé dans 2 jours.',
+                        new Notification(`🔔 BudgetFlow — ${title}`, {
+                            body,
                             tag: 'budgetflow-test',
                             renotify: true
                         });
-                        showToast('📲 Notification + son envoyés !');
-                    } else {
-                        showToast('🔔 Son joué ! Autorise les notifications pour la bannière.');
                     }
                 });
                 return;
             }
-            new Notification('🔔 BudgetFlow — Rappel de prélèvement', {
-                body: 'Exemple : Netflix (-13,49 €) sera prélevé dans 2 jours.',
+            new Notification(`🔔 BudgetFlow — ${title}`, {
+                body,
                 tag: 'budgetflow-test',
                 renotify: true
             });
-            showToast('📲 Notification + son envoyés !');
         }
 
         function checkAndTriggerNotifications() {
@@ -851,35 +907,47 @@
             if (sent._date !== todayKey) sent = { _date: todayKey };
 
             const monthItems = getMonthItemsForKey(currentMonthKey).filter(i => i.type !== 'income' && !i._movedOut && !i._viewPaid);
+            const upcomingList = monthItems.filter(it => {
+                const diffDays = Number(it.day || 1) - todayDay;
+                return diffDays >= 0 && diffDays <= Number(s.daysBefore || 2);
+            });
+            const overdueList = monthItems.filter(it => (Number(it.day || 1) - todayDay) < 0);
+
             let changed = false;
 
-            monthItems.forEach(it => {
-                const dueDay = Number(it.day || 1);
-                const diffDays = dueDay - todayDay;
-                const cleanName = (it.name || 'Facture').replace(/\s*\(reportée\)/gi, '').trim();
-                const notifId = String(it.id);
+            if (upcomingList.length > 0 && !sent.upcoming_grouped) {
+                const count = upcomingList.length;
+                const title = count === 1 ? 'Prélèvement en approche' : `${count} prélèvements en approche`;
+                const body = count === 1
+                    ? '1 prélèvement approche tout doucement. Prends un instant pour consulter BudgetFlow et te préparer.'
+                    : `${count} prélèvements arrivent bientôt. Pense à jeter un œil à BudgetFlow pour te préparer sereinement.`;
+                playNotifChime();
+                showInAppBanner('📅', title, body, 6500);
+                new Notification(`📅 BudgetFlow — ${title}`, {
+                    body,
+                    tag: 'bf-upcoming-grouped',
+                    renotify: true
+                });
+                sent.upcoming_grouped = true;
+                changed = true;
+            }
 
-                if (diffDays >= 0 && diffDays <= Number(s.daysBefore || 2) && !sent['up_' + notifId]) {
-                    const whenTxt = diffDays === 0 ? "aujourd'hui" : (diffDays === 1 ? 'demain' : `dans ${diffDays} jours`);
-                    playNotifChime();
-                    new Notification(`📅 Prélèvement ${whenTxt}`, {
-                        body: `${cleanName} (-${formatMoney(it.amount)}) prévu le ${dueDay} de ce mois.`,
-                        tag: `bf-up-${notifId}`,
-                        renotify: true
-                    });
-                    sent['up_' + notifId] = true;
-                    changed = true;
-                } else if (s.overdue && diffDays < 0 && !sent['ov_' + notifId]) {
-                    playNotifChime();
-                    new Notification(`⚠️ Facture en retard`, {
-                        body: `${cleanName} (-${formatMoney(it.amount)}) était prévue le ${dueDay} — pense à la cocher si payée.`,
-                        tag: `bf-ov-${notifId}`,
-                        renotify: true
-                    });
-                    sent['ov_' + notifId] = true;
-                    changed = true;
-                }
-            });
+            if (s.overdue && overdueList.length > 0 && !sent.overdue_grouped) {
+                const count = overdueList.length;
+                const title = count === 1 ? 'Petit rappel tout doux' : `Petit rappel tout doux (${count})`;
+                const body = count === 1
+                    ? '1 prélèvement n’a pas encore été validé. Pense à vérifier BudgetFlow quand tu as un moment.'
+                    : `${count} prélèvements n’ont pas encore été validés. Pense à vérifier BudgetFlow quand tu as un moment.`;
+                playNotifChime();
+                showInAppBanner('🌿', title, body, 6500);
+                new Notification(`🌿 BudgetFlow — ${title}`, {
+                    body,
+                    tag: 'bf-overdue-grouped',
+                    renotify: true
+                });
+                sent.overdue_grouped = true;
+                changed = true;
+            }
 
             if (changed) {
                 try { localStorage.setItem(NOTIF_SENT_KEY, JSON.stringify(sent)); } catch (e) {}
@@ -1754,9 +1822,13 @@
             document.getElementById('donut-center-pct').textContent = ratio + '%';
             const svg = document.getElementById('donut-chart');
             const legend = document.getElementById('donut-legend');
-            const palette = ['#059669', '#0d9488', '#f59e0b', '#6366f1', '#f43f5e', '#64748b'];
+            const palette = ['#059669', '#6366f1', '#f59e0b', '#0d9488', '#f43f5e', '#64748b'];
             const byCat = {};
-            expenses.forEach(e => { const c = e.category || 'Autre'; byCat[c] = (byCat[c] || 0) + Number(e.amount || 0); });
+            expenses.forEach(e => {
+                const raw = e.category || 'Autre';
+                const c = raw.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim() || 'Autre';
+                byCat[c] = (byCat[c] || 0) + Number(e.amount || 0);
+            });
             const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
             if (entries.length === 0 || totalExpense <= 0) {
                 svg.innerHTML = `<circle cx="60" cy="60" r="46" fill="transparent" stroke="#e2e8f0" stroke-width="16"></circle>`;
@@ -1786,7 +1858,19 @@
             if (upcoming.length === 0) upList.innerHTML = `<p class="px-4 py-3 text-xs text-slate-400">Aucun prélèvement en attente 🎉</p>`;
             else {
                 const monthName = getCurrentMonthName();
-                upList.innerHTML = upcoming.map(u => `<div class="px-4 py-2.5 flex items-center justify-between text-xs"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${u.name}</p><p class="text-[10px] text-slate-400">Prévu le ${u.day || 1} ${monthName}</p></div><span class="font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span></div>`).join('');
+                upList.innerHTML = upcoming.map(u => `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[10px] font-black flex flex-col items-center justify-center leading-tight flex-shrink-0">
+                                <span>Le</span><span>${u.day || 1}</span>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 truncate">${u.name}</p>
+                                <p class="text-[10px] text-slate-500">Prévu le ${u.day || 1} ${monthName}</p>
+                            </div>
+                        </div>
+                        <span class="font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span>
+                    </div>`).join('');
             }
         }
 
@@ -2131,7 +2215,6 @@
 
         renderAll();
         restartSmartTipTimer();
-        setTimeout(checkAndTriggerNotifications, 1500);
     </script>
 </body>
 </html>
