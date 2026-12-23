@@ -156,7 +156,7 @@
                         <p id="starting-balance-sub" class="text-[11px] text-slate-500 truncate">0,00 € (ex: -500 si déjà à découvert)</p>
                     </div>
                 </div>
-                <button type="button" onclick="openStartingBalanceModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold flex-shrink-0 transition">Ajuster</button>
+                <button type="button" onclick="openStartingBalanceModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-extrabold flex-shrink-0 transition">Ajuster</button>
             </div>
 
             <div class="bg-emerald-50/80 rounded-2xl border border-emerald-200/70 p-3 shadow-sm flex items-center justify-between gap-3">
@@ -196,7 +196,7 @@
 
         <!-- Onglets de catégories -->
         <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" id="tab-all" onclick="setTab('all')" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0">Tout</button>
+            <button type="button" id="tab-all" onclick="setTab('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex-shrink-0">Tout</button>
             <button type="button" id="tab-expense" onclick="setTab('expense')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
             <button type="button" id="tab-upcoming" onclick="setTab('upcoming')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">⏳ À venir (0)</button>
             <button type="button" id="tab-split" onclick="setTab('split')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">💳 3x / 4x (0)</button>
@@ -731,6 +731,30 @@
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
         const NOTIF_SENT_KEY = 'budgetflow_notif_sent_v1';
 
+        function playNotifChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const notes = [880, 1174.66]; // La5 -> Ré6 (carillon doux)
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.14);
+                    gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.14 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.14);
+                    osc.stop(now + i * 0.14 + 0.48);
+                });
+            } catch (e) {}
+        }
+
         function loadNotifSettings() {
             try {
                 const raw = localStorage.getItem(NOTIF_SETTINGS_KEY);
@@ -785,14 +809,23 @@
         }
 
         function sendTestNotification() {
+            playNotifChime();
             if (!('Notification' in window)) {
-                showToast('❌ Notifications non supportées ici');
+                showToast('🔔 Carillon joué (notifications bloquées ici)');
                 return;
             }
             if (Notification.permission !== 'granted') {
                 Notification.requestPermission().then(p => {
-                    if (p === 'granted') sendTestNotification();
-                    else showToast('⚠️ Autorise les notifications d’abord');
+                    if (p === 'granted') {
+                        new Notification('🔔 BudgetFlow — Rappel de prélèvement', {
+                            body: 'Exemple : Netflix (-13,49 €) sera prélevé dans 2 jours.',
+                            tag: 'budgetflow-test',
+                            renotify: true
+                        });
+                        showToast('📲 Notification + son envoyés !');
+                    } else {
+                        showToast('🔔 Son joué ! Autorise les notifications pour la bannière.');
+                    }
                 });
                 return;
             }
@@ -801,7 +834,7 @@
                 tag: 'budgetflow-test',
                 renotify: true
             });
-            showToast('📲 Notification envoyée !');
+            showToast('📲 Notification + son envoyés !');
         }
 
         function checkAndTriggerNotifications() {
@@ -828,6 +861,7 @@
 
                 if (diffDays >= 0 && diffDays <= Number(s.daysBefore || 2) && !sent['up_' + notifId]) {
                     const whenTxt = diffDays === 0 ? "aujourd'hui" : (diffDays === 1 ? 'demain' : `dans ${diffDays} jours`);
+                    playNotifChime();
                     new Notification(`📅 Prélèvement ${whenTxt}`, {
                         body: `${cleanName} (-${formatMoney(it.amount)}) prévu le ${dueDay} de ce mois.`,
                         tag: `bf-up-${notifId}`,
@@ -836,6 +870,7 @@
                     sent['up_' + notifId] = true;
                     changed = true;
                 } else if (s.overdue && diffDays < 0 && !sent['ov_' + notifId]) {
+                    playNotifChime();
                     new Notification(`⚠️ Facture en retard`, {
                         body: `${cleanName} (-${formatMoney(it.amount)}) était prévue le ${dueDay} — pense à la cocher si payée.`,
                         tag: `bf-ov-${notifId}`,
@@ -1759,7 +1794,7 @@
             activeTab = tab;
             ['all', 'expense', 'upcoming', 'split', 'income'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
-                btn.className = t === tab ? 'px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold flex-shrink-0' : 'px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0';
+                btn.className = t === tab ? 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex-shrink-0' : 'px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0';
             });
             renderList();
         }
