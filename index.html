@@ -861,13 +861,9 @@
             let body = 'Aucun prélèvement en attente pour le moment. Tu peux profiter de ta journée en toute sérénité !';
             let icon = '🌿';
 
-            if (count === 1) {
-                title = 'Prélèvement en approche';
-                body = '1 prélèvement approche tout doucement. Prends un instant pour consulter BudgetFlow et te préparer.';
-                icon = '📅';
-            } else if (count > 1) {
-                title = `${count} prélèvements en approche`;
-                body = `${count} prélèvements arrivent bientôt. Pense à jeter un œil à BudgetFlow pour te préparer sereinement.`;
+            if (count >= 1) {
+                title = count === 1 ? 'Prélèvement en approche' : `${count} prélèvements en approche`;
+                body = pickRandomNotifBody('upcoming', count);
                 icon = '📅';
             }
 
@@ -891,6 +887,24 @@
                 tag: 'budgetflow-test',
                 renotify: true
             });
+        }
+
+        function pickRandomNotifBody(kind, count) {
+            const upcomingMessages = [
+                'Prends un instant pour jeter un œil à BudgetFlow et te préparer sereinement.',
+                'Un petit coup d’œil rapide sur ton budget t’évitera les surprises.',
+                'Pense à vérifier ton solde tranquillement quand tu as deux minutes.',
+                'Tout est prêt dans BudgetFlow si tu veux anticiper dès maintenant.',
+                'Rien d’urgent, juste un petit coucou pour garder l’esprit léger.'
+            ];
+            const overdueMessages = [
+                'Pense à vérifier si tout est bien passé quand tu as un moment.',
+                'Un petit tour dans BudgetFlow et tu seras vite à jour.',
+                'Rien de grave, juste une petite vérification rapide à faire.',
+                'Quand tu es dispo, coche ce qui a déjà été réglé pour y voir clair.'
+            ];
+            const list = kind === 'overdue' ? overdueMessages : upcomingMessages;
+            return list[Math.floor(Math.random() * list.length)];
         }
 
         function checkAndTriggerNotifications() {
@@ -918,9 +932,7 @@
             if (upcomingList.length > 0 && !sent.upcoming_grouped) {
                 const count = upcomingList.length;
                 const title = count === 1 ? 'Prélèvement en approche' : `${count} prélèvements en approche`;
-                const body = count === 1
-                    ? '1 prélèvement approche tout doucement. Prends un instant pour consulter BudgetFlow et te préparer.'
-                    : `${count} prélèvements arrivent bientôt. Pense à jeter un œil à BudgetFlow pour te préparer sereinement.`;
+                const body = pickRandomNotifBody('upcoming', count);
                 playNotifChime();
                 showInAppBanner('📅', title, body, 6500);
                 new Notification(`📅 BudgetFlow — ${title}`, {
@@ -935,9 +947,7 @@
             if (s.overdue && overdueList.length > 0 && !sent.overdue_grouped) {
                 const count = overdueList.length;
                 const title = count === 1 ? 'Petit rappel tout doux' : `Petit rappel tout doux (${count})`;
-                const body = count === 1
-                    ? '1 prélèvement n’a pas encore été validé. Pense à vérifier BudgetFlow quand tu as un moment.'
-                    : `${count} prélèvements n’ont pas encore été validés. Pense à vérifier BudgetFlow quand tu as un moment.`;
+                const body = pickRandomNotifBody('overdue', count);
                 playNotifChime();
                 showInAppBanner('🌿', title, body, 6500);
                 new Notification(`🌿 BudgetFlow — ${title}`, {
