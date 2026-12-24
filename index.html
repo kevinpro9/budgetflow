@@ -139,7 +139,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button type="button" onclick="openCalendarModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Calendrier & Fêtes">📅</button>
+                    <button type="button" onclick="openCalendarModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Calendrier du mois">📅</button>
                     <button type="button" onclick="scrollToDashboard()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold flex items-center gap-1 transition" title="Dashboard">
                         <span>📊</span><span class="hidden sm:inline">Dashboard</span>
                     </button>
@@ -155,7 +155,7 @@
             <!-- Ligne 3 : Sélecteur de mois -->
             <div id="month-selector-row" class="flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1.5 border border-white/10">
                 <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">‹</button>
-                <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">23 décembre 2026</span>
+                <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">24 décembre 2026</span>
                 <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">›</button>
             </div>
 
@@ -209,9 +209,6 @@
                         <span id="savings-goal-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/20 border border-white/15 text-[11px] font-bold text-indigo-50">
                             🎯 Objectif non défini
                         </span>
-                        <p id="savings-success-msg" class="hidden text-[11px] font-semibold text-emerald-50/95 bg-white/12 border border-white/20 rounded-2xl px-3.5 py-2 leading-snug max-w-xs">
-                            Félicitations ! Tu as réussi 💪 Garde ce bel élan et reste vigilant(e) la prochaine fois : je n’ai pas envie de te revoir ici, tu mérites de rester tranquille dans le vert 💚
-                        </p>
                     </div>
                 </div>
                 <div id="savings-goal-progress-wrap" class="hidden space-y-1">
@@ -419,52 +416,53 @@
     <!-- Input fichier caché pour l'import JSON -->
     <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
-    <!-- Modale Calendrier du mois (Fêtes, Jours fériés, Anniversaires & Factures) -->
+    <!-- Modale Calendrier du mois -->
     <div id="calendar-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col">
-            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-4 pb-3.5 text-white">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base shadow-inner">📅</span>
-                        <h3 class="text-sm font-extrabold">Calendrier & Fêtes</h3>
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">📅</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold leading-tight">Calendrier</h3>
+                        <p id="cal-month-title" class="text-[11px] text-emerald-100 font-semibold capitalize">Décembre 2026</p>
                     </div>
-                    <button type="button" onclick="closeModal('calendar-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
                 </div>
-                <div class="mt-3 flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1 border border-white/10">
-                    <button type="button" onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">‹</button>
-                    <span id="cal-month-label" class="text-xs font-extrabold capitalize">Décembre 2026</span>
-                    <button type="button" onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">›</button>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition">‹</button>
+                    <button type="button" onclick="changeCalMonth(1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition">›</button>
+                    <button type="button" onclick="closeModal('calendar-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black ml-1 transition">✕</button>
                 </div>
             </div>
 
             <div class="p-4 space-y-3 overflow-y-auto no-scrollbar">
                 <!-- Jours de la semaine -->
-                <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400">
-                    <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                    <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
                 </div>
-                <!-- Grille du mois -->
+
+                <!-- Grille des jours -->
                 <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
 
                 <!-- Légende discrète -->
-                <div class="flex items-center justify-center gap-3 text-[9.5px] font-bold text-slate-500 pt-0.5">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Fête / Férié</span>
+                <div class="flex items-center justify-center gap-3 text-[10px] font-semibold text-slate-500 pt-1">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Fête / Rappel</span>
                     <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Revenu</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Facture</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Facture</span>
                 </div>
 
-                <!-- Détails du jour sélectionné -->
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                <!-- Détail du jour sélectionné -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p id="cal-selected-date-label" class="text-xs font-extrabold text-slate-900">24 décembre</p>
-                        <button type="button" onclick="toggleCalAddForm()" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">+ Ajouter</button>
+                        <p id="cal-selected-label" class="text-xs font-extrabold text-slate-800 capitalize">24 décembre</p>
+                        <button type="button" onclick="toggleCalAddForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">+ Ajouter</button>
                     </div>
 
-                    <!-- Formulaire rapide d'ajout d'événement / anniversaire -->
-                    <form id="cal-add-form" onsubmit="handleSaveCalendarEvent(event)" class="hidden space-y-2 pt-2 border-t border-slate-200/80">
-                        <input type="text" id="cal-event-title" required maxlength="40" placeholder="Ex : Anniversaire Maman, Cadeau..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                        <div class="flex gap-2">
-                            <button type="submit" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">Enregistrer</button>
-                            <button type="button" onclick="toggleCalAddForm(false)" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-[11px] font-bold">Annuler</button>
+                    <!-- Mini formulaire d'ajout -->
+                    <form id="cal-add-form" onsubmit="saveCalEvent(event)" class="hidden space-y-2 pt-1">
+                        <input type="text" id="cal-event-title" required placeholder="Ex : Anniversaire Marie, RDV..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="toggleCalAddForm()" class="py-1.5 rounded-xl bg-slate-200 text-slate-700 text-[11px] font-bold">Annuler</button>
+                            <button type="submit" class="py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">Enregistrer</button>
                         </div>
                     </form>
 
@@ -633,7 +631,7 @@
                 <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
 
-            <!-- Ligne Soutien chaleureuse et assortie au thème (dégradé bleu émeraude) -->
+            <!-- Ligne Soutien chaleureuse -->
             <div class="flex items-center justify-between gap-2.5 bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-cyan-50/60 border border-teal-300/60 rounded-2xl px-3.5 py-2.5">
                 <div class="min-w-0">
                     <p class="text-[11px] font-extrabold text-emerald-950 truncate">BudgetFlow te plaît ? 💚</p>
@@ -683,7 +681,7 @@
                 </div>
             </div>
 
-            <!-- Profil facultatif (Prénom & Anniversaire pour la bannière festive) -->
+            <!-- Profil facultatif -->
             <div class="bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-rose-50/60 border border-amber-200/80 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="toggleProfileFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
@@ -733,44 +731,46 @@
                     <span>📩 Contacter le développeur</span><span>›</span>
                 </button>
             </div>
-            <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">Fermer</button>
+            <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">Fermer</button>
         </div>
     </div>
 
-    <!-- Modale Soutenir BudgetFlow (Google Play Billing - Bientôt disponible) -->
+    <!-- Modale Soutenir BudgetFlow -->
     <div id="support-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-5 pb-4 text-white">
+            <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 px-5 pt-5 pb-4 text-white">
                 <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold tracking-wide uppercase">Sans pub • Indépendant</span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold uppercase tracking-wide">Sans pub • Indépendant</span>
                     <button type="button" onclick="closeModal('support-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
                 </div>
-                <div class="mt-4 flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">☕</div>
-                    <div class="min-w-0">
+                <div class="mt-3 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">☕</div>
+                    <div>
                         <h3 class="text-base font-extrabold leading-tight">Soutenir BudgetFlow</h3>
-                        <p class="text-[11px] font-medium text-emerald-50/90 mt-0.5">Aide un projet fait maison à rester gratuit et sans pub.</p>
+                        <p class="text-[11px] text-emerald-50/90 mt-0.5">Aide un projet fait maison à rester gratuit et sans pub.</p>
                     </div>
                 </div>
             </div>
             <div class="p-5 space-y-3">
-                <div class="grid grid-cols-1 gap-2">
-                    <button type="button" onclick="purchaseSupportTier('support_coffee_2', 'Un café ☕', '2,00 €')" class="w-full px-4 py-3.5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/80 flex items-center justify-between transition active:scale-[0.98]">
-                        <div class="flex items-center gap-3 text-left">
-                            <span class="text-2xl">☕</span>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <p class="text-xs font-extrabold text-emerald-950">Un café</p>
-                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase tracking-wide">Bientôt disponible</span>
-                                </div>
-                                <p class="text-[10px] text-emerald-800/75 mt-0.5">Pour encourager le projet</p>
+                <button type="button" onclick="purchaseSupportTier('support_coffee_2', 'Un café', '2 €')" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200 transition text-left">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl">☕</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-sm font-extrabold text-slate-900">Un café</p>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Bientôt disponible</span>
                             </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Pour encourager le projet</p>
                         </div>
-                        <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black">2 €</span>
-                    </button>
-                </div>
-                <p id="support-status" class="hidden text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700"></p>
-                <p class="text-[9.5px] text-center text-slate-400 leading-snug">Paiement unique et sécurisé via <strong>Google Play</strong>. Aucun abonnement.</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex-shrink-0">2 €</span>
+                </button>
+
+                <p id="support-status" class="hidden text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2"></p>
+
+                <p class="text-[10px] text-slate-400 text-center leading-snug pt-1">
+                    Paiement unique et sécurisé via <strong>Google Play</strong>. Aucun abonnement.
+                </p>
             </div>
         </div>
     </div>
@@ -779,12 +779,12 @@
     <div id="backup-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">☁️ Sauvegarde Cloud</h3>
+                <h3 class="text-base font-extrabold text-slate-900">☁️ Sauvegarde & Données</h3>
                 <button type="button" onclick="closeModal('backup-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">Enregistre ton budget sur le Cloud avec un petit code <strong>BF-XXXX</strong> facile à retenir, puis tape ce code sur n’importe quel autre téléphone pour tout retrouver :</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Enregistre ton budget sur le Cloud avec un code unique <strong>BF-XXXXXX</strong>, puis tape ce code sur n’importe quel autre téléphone pour tout retrouver :</p>
             <div class="flex items-center gap-2">
-                <input type="text" id="backup-short-code" maxlength="10" placeholder="BF-4829" class="flex-1 px-4 py-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center text-lg font-black tracking-widest text-indigo-900 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <input type="text" id="backup-short-code" maxlength="10" placeholder="BF-A7K9P2" class="flex-1 px-4 py-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center text-lg font-black tracking-widest text-indigo-900 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-400">
                 <button type="button" onclick="copyShortCode()" class="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition" title="Copier le code">📋</button>
             </div>
             <p id="backup-status" class="hidden text-[11px] font-bold text-emerald-700 leading-snug"></p>
@@ -949,11 +949,11 @@
     <script>
         const APP_VERSION = '1.9.2';
         const APP_RELEASE_NOTES = [
-            '📅 Calendrier du mois avec fêtes françaises, jours fériés & rappels',
+            '📅 Calendrier intégré avec fêtes, jours fériés français et rappels',
+            '☁️ Codes Cloud BF-XXXXXX (6 caractères) ultra sécurisés',
             '🔔 Notifications système : rappels doux, discrets et regroupés',
             '⚡ Sous-menus fournisseurs sous Énergie (EDF, Eau du Grand Lyon, Engie...)',
-            '🏁 Solde de départ ce mois-ci & simulateur « Puis-je me le permettre ? »',
-            '☁️ Sauvegarde Cloud BF-XXXX et Import/Export JSON regroupés'
+            '🎨 Thèmes pastel doux et badges pour chaque catégorie'
         ];
 
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
@@ -962,201 +962,12 @@
         const EVENT_SHOWN_KEY = 'budgetflow_event_shown_v1';
         const WELCOME_PROFILE_SHOWN_KEY = 'budgetflow_welcome_profile_shown_v1';
         const GUIDE_SHOWN_KEY = 'budgetflow_guide_shown_v1';
-        const CAL_EVENTS_KEY = 'budgetflow_calendar_events_v1';
-
+        const CAL_EVENTS_KEY = 'budgetflow_cal_events_v1';
         let inAppBannerTimer = null;
         let currentGuideStep = 0;
 
-        // État du calendrier
         let calViewDate = new Date();
         let calSelectedDay = new Date().getDate();
-
-        function loadCalendarEvents() {
-            try {
-                const raw = localStorage.getItem(CAL_EVENTS_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) { return []; }
-        }
-
-        function saveCalendarEvents(list) {
-            try { localStorage.setItem(CAL_EVENTS_KEY, JSON.stringify(list)); } catch (e) {}
-        }
-
-        function getEasterDate(year) {
-            const a = year % 19;
-            const b = Math.floor(year / 100);
-            const c = year % 100;
-            const d = Math.floor(b / 4);
-            const e = b % 4;
-            const f = Math.floor((b + 8) / 25);
-            const g = Math.floor((b - f + 1) / 3);
-            const h = (19 * a + b - d - g + 15) % 30;
-            const i = Math.floor(c / 4);
-            const k = c % 4;
-            const l = (32 + 2 * e + 2 * i - h - k) % 7;
-            const m = Math.floor((a + 11 * h + 22 * l) / 451);
-            const month = Math.floor((h + l - 7 * m + 114) / 31);
-            const day = ((h + l - 7 * m + 114) % 31) + 1;
-            return new Date(year, month - 1, day);
-        }
-
-        function getFrenchHolidaysForYear(year) {
-            const map = {
-                '1-1': { icon: '🥂', label: 'Jour de l’An (Férié)' },
-                '1-6': { icon: '👑', label: 'Épiphanie' },
-                '2-2': { icon: '🥞', label: 'Chandeleur' },
-                '2-14': { icon: '💝', label: 'Saint-Valentin' },
-                '5-1': { icon: '🌿', label: 'Fête du Travail (Férié)' },
-                '5-8': { icon: '🕊️', label: 'Victoire 1945 (Férié)' },
-                '6-21': { icon: '🎵', label: 'Fête de la Musique' },
-                '7-14': { icon: '🇫🇷', label: 'Fête nationale (Férié)' },
-                '8-15': { icon: '✨', label: 'Assomption (Férié)' },
-                '9-1': { icon: '🎒', label: 'Rentrée scolaire' },
-                '10-31': { icon: '🎃', label: 'Halloween' },
-                '11-1': { icon: '🍂', label: 'Toussaint (Férié)' },
-                '11-11': { icon: '🕊️', label: 'Armistice 1918 (Férié)' },
-                '12-24': { icon: '🎄', label: 'Réveillon de Noël' },
-                '12-25': { icon: '🎁', label: 'Noël (Férié)' },
-                '12-31': { icon: '🎉', label: 'Réveillon du Nouvel An' }
-            };
-            const easter = getEasterDate(year);
-            const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-            const easterMon = addDays(easter, 1);
-            const ascension = addDays(easter, 39);
-            const pentecostMon = addDays(easter, 50);
-
-            map[`${easter.getMonth() + 1}-${easter.getDate()}`] = { icon: '🥚', label: 'Pâques' };
-            map[`${easterMon.getMonth() + 1}-${easterMon.getDate()}`] = { icon: '🐣', label: 'Lundi de Pâques (Férié)' };
-            map[`${ascension.getMonth() + 1}-${ascension.getDate()}`] = { icon: '☁️', label: 'Ascension (Férié)' };
-            map[`${pentecostMon.getMonth() + 1}-${pentecostMon.getDate()}`] = { icon: '🌿', label: 'Lundi de Pentecôte (Férié)' };
-            return map;
-        }
-
-        function openCalendarModal() {
-            calViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-            const now = new Date();
-            calSelectedDay = (now.getFullYear() === calViewDate.getFullYear() && now.getMonth() === calViewDate.getMonth()) ? now.getDate() : 1;
-            toggleCalAddForm(false);
-            renderCalendarModal();
-            openModal('calendar-modal');
-        }
-
-        function changeCalendarMonth(delta) {
-            calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
-            calSelectedDay = 1;
-            toggleCalAddForm(false);
-            renderCalendarModal();
-        }
-
-        function selectCalendarDay(day) {
-            calSelectedDay = day;
-            toggleCalAddForm(false);
-            renderCalendarModal();
-        }
-
-        function toggleCalAddForm(forceState) {
-            const form = document.getElementById('cal-add-form');
-            if (!form) return;
-            const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
-            form.classList.toggle('hidden', !show);
-            if (show) {
-                const input = document.getElementById('cal-event-title');
-                if (input) { input.value = ''; input.focus(); }
-            }
-        }
-
-        function handleSaveCalendarEvent(e) {
-            e.preventDefault();
-            const title = (document.getElementById('cal-event-title')?.value || '').trim();
-            if (!title) return;
-            const list = loadCalendarEvents();
-            list.push({
-                id: 'cal_' + Date.now(),
-                day: calSelectedDay,
-                month: calViewDate.getMonth() + 1,
-                title
-            });
-            saveCalendarEvents(list);
-            toggleCalAddForm(false);
-            showToast('📅 Ajouté au calendrier !');
-            renderCalendarModal();
-        }
-
-        function deleteCalendarEvent(id) {
-            const list = loadCalendarEvents().filter(ev => ev.id !== id);
-            saveCalendarEvents(list);
-            renderCalendarModal();
-        }
-
-        function renderCalendarModal() {
-            const year = calViewDate.getFullYear();
-            const month = calViewDate.getMonth();
-            const monthNum = month + 1;
-            const monthKey = `${year}-${String(monthNum).padStart(2, '0')}`;
-            const label = calViewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-            document.getElementById('cal-month-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
-
-            const holidays = getFrenchHolidaysForYear(year);
-            const userProfile = loadUserProfile();
-            const customEvents = loadCalendarEvents();
-            const monthItems = getMonthItemsForKey(monthKey).filter(i => !i._movedOut);
-
-            const firstDay = new Date(year, month, 1).getDay();
-            const startOffset = firstDay === 0 ? 6 : firstDay - 1;
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const now = new Date();
-            const isThisMonth = now.getFullYear() === year && now.getMonth() === month;
-
-            const grid = document.getElementById('cal-grid');
-            let html = '';
-            for (let s = 0; s < startOffset; s++) html += `<div></div>`;
-
-            for (let d = 1; d <= daysInMonth; d++) {
-                const isSelected = d === calSelectedDay;
-                const isToday = isThisMonth && d === now.getDate();
-                const hasHoliday = Boolean(holidays[`${monthNum}-${d}`]) || (Number(userProfile.bdayMonth) === monthNum && Number(userProfile.bdayDay) === d) || customEvents.some(ev => Number(ev.month) === monthNum && Number(ev.day) === d);
-                const hasIncome = monthItems.some(it => it.type === 'income' && Number(it.day) === d);
-                const hasExpense = monthItems.some(it => it.type !== 'income' && Number(it.day) === d);
-
-                const btnCls = isSelected
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : (isToday ? 'bg-emerald-50 text-emerald-900 border border-emerald-300' : 'hover:bg-slate-100 text-slate-700');
-
-                html += `
-                    <button type="button" onclick="selectCalendarDay(${d})" class="h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${btnCls}">
-                        <span class="text-[11px] font-extrabold leading-none">${d}</span>
-                        <span class="flex items-center gap-0.5 h-1.5">
-                            ${hasHoliday ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
-                            ${hasIncome ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
-                            ${hasExpense ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>' : ''}
-                        </span>
-                    </button>`;
-            }
-            grid.innerHTML = html;
-
-            const monthName = calViewDate.toLocaleDateString('fr-FR', { month: 'long' });
-            document.getElementById('cal-selected-date-label').textContent = `${calSelectedDay} ${monthName}`;
-
-            const detailsEl = document.getElementById('cal-day-details');
-            const rows = [];
-
-            const hol = holidays[`${monthNum}-${calSelectedDay}`];
-            if (hol) {
-                rows.push(`<div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-bold text-amber-900 flex items-center gap-2"><span>${hol.icon}</span><span>${hol.label}</span></div>`);
-            }
-            if (Number(userProfile.bdayMonth) === monthNum && Number(userProfile.bdayDay) === calSelectedDay) {
-                rows.push(`<div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200/80 text-[11px] font-bold text-rose-900 flex items-center gap-2"><span>🎂</span><span>Ton anniversaire ${userProfile.firstName ? `(${userProfile.firstName})` : ''}</span></div>`);
-            }
-            customEvents.filter(ev => Number(ev.month) === monthNum && Number(ev.day) === calSelectedDay).forEach(ev => {
-                rows.push(`<div class="px-3 py-2 rounded-xl bg-white border border-amber-200 text-[11px] font-bold text-slate-800 flex items-center justify-between gap-2"><span class="truncate">🎉 ${ev.title}</span><button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 font-black px-1">×</button></div>`);
-            });
-            monthItems.filter(it => Number(it.day) === calSelectedDay).forEach(it => {
-                const isInc = it.type === 'income';
-                rows.push(`<div class="px-3 py-2 rounded-xl ${isInc ? 'bg-emerald-50 border-emerald-200/80 text-emerald-900' : 'bg-white border-slate-200 text-slate-800'} border text-[11px] font-bold flex items-center justify-between gap-2"><span class="truncate">${isInc ? '💰' : '📌'} ${it.name}</span><span class="${isInc ? 'text-emerald-700' : 'text-rose-600'} whitespace-nowrap">${isInc ? '+ ' : '- '}${formatMoney(it.amount)}</span></div>`);
-            });
-
-            detailsEl.innerHTML = rows.length > 0 ? rows.join('') : `<p class="text-[11px] text-slate-400 text-center py-2">Rien de prévu ce jour-là.</p>`;
-        }
 
         const GUIDE_STEPS = [
             {
@@ -1186,10 +997,195 @@
                 pills: [
                     { icon: '🛒', title: 'Puis-je me le permettre ?', text: 'Teste un achat avant de craquer', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
                     { icon: '🛡️', title: 'Plan anti-découvert', text: 'Un plan positif pour revenir dans le vert', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' },
-                    { icon: '☁️', title: 'Code Cloud BF-XXXX', text: 'Retrouve tout sur un autre téléphone (Paramètres)', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
+                    { icon: '☁️', title: 'Code Cloud BF-XXXXXX', text: 'Retrouve tout sur un autre téléphone (Paramètres)', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
                 ]
             }
         ];
+
+        function loadCalEvents() {
+            try { return JSON.parse(localStorage.getItem(CAL_EVENTS_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function saveCalEvents(list) {
+            try { localStorage.setItem(CAL_EVENTS_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function getEasterDate(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day);
+        }
+
+        function getFrenchHolidaysForYear(year) {
+            const map = {};
+            const add = (m, d, label) => {
+                const k = `${m}-${d}`;
+                if (!map[k]) map[k] = [];
+                map[k].push(label);
+            };
+            add(1, 1, '🎉 Jour de l’An');
+            add(2, 14, '💝 Saint-Valentin');
+            add(5, 1, '🌿 Fête du Travail');
+            add(5, 8, '🕊️ Victoire 1945');
+            add(7, 14, '🎆 Fête nationale');
+            add(8, 15, '✨ Assomption');
+            add(11, 1, '🕯️ Toussaint');
+            add(11, 11, '🕊️ Armistice 1918');
+            add(12, 24, '🎄 Réveillon de Noël');
+            add(12, 25, '🎁 Noël');
+            add(12, 31, '🥂 Saint-Sylvestre');
+
+            const easter = getEasterDate(year);
+            const easterMon = new Date(easter); easterMon.setDate(easter.getDate() + 1);
+            const ascension = new Date(easter); ascension.setDate(easter.getDate() + 39);
+            const pentecostMon = new Date(easter); pentecostMon.setDate(easter.getDate() + 50);
+
+            add(easter.getMonth() + 1, easter.getDate(), '🐣 Pâques');
+            add(easterMon.getMonth() + 1, easterMon.getDate(), '🐣 Lundi de Pâques');
+            add(ascension.getMonth() + 1, ascension.getDate(), '☁️ Ascension');
+            add(pentecostMon.getMonth() + 1, pentecostMon.getDate(), '🌿 Lundi de Pentecôte');
+            return map;
+        }
+
+        function openCalendarModal() {
+            calViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const now = new Date();
+            calSelectedDay = (calViewDate.getFullYear() === now.getFullYear() && calViewDate.getMonth() === now.getMonth()) ? now.getDate() : 1;
+            const form = document.getElementById('cal-add-form');
+            if (form) form.classList.add('hidden');
+            renderCalendar();
+            openModal('calendar-modal');
+        }
+
+        function changeCalMonth(delta) {
+            calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+            calSelectedDay = 1;
+            renderCalendar();
+        }
+
+        function selectCalDay(day) {
+            calSelectedDay = day;
+            renderCalendar();
+        }
+
+        function toggleCalAddForm() {
+            const form = document.getElementById('cal-add-form');
+            if (!form) return;
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden')) {
+                document.getElementById('cal-event-title')?.focus();
+            }
+        }
+
+        function saveCalEvent(e) {
+            e.preventDefault();
+            const title = (document.getElementById('cal-event-title')?.value || '').trim();
+            if (!title) return;
+            const list = loadCalEvents();
+            list.push({
+                id: 'ev_' + Date.now(),
+                title,
+                day: calSelectedDay,
+                month: calViewDate.getMonth() + 1,
+                year: calViewDate.getFullYear()
+            });
+            saveCalEvents(list);
+            document.getElementById('cal-event-title').value = '';
+            document.getElementById('cal-add-form').classList.add('hidden');
+            showToast('📅 Ajouté au calendrier');
+            renderCalendar();
+        }
+
+        function deleteCalEvent(id) {
+            const list = loadCalEvents().filter(e => e.id !== id);
+            saveCalEvents(list);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const y = calViewDate.getFullYear();
+            const m = calViewDate.getMonth();
+            const mNum = m + 1;
+            const monthKey = `${y}-${String(mNum).padStart(2, '0')}`;
+            const title = calViewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const titleEl = document.getElementById('cal-month-title');
+            if (titleEl) titleEl.textContent = title;
+
+            const holidays = getFrenchHolidaysForYear(y);
+            const userEvents = loadCalEvents().filter(e => e.month === mNum);
+            const profile = loadUserProfile();
+            const monthOps = getMonthItemsForKey(monthKey).filter(i => !i._movedOut);
+
+            const firstDay = new Date(y, m, 1).getDay();
+            const startOffset = (firstDay + 6) % 7;
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const now = new Date();
+            const isThisMonth = now.getFullYear() === y && now.getMonth() === m;
+
+            const grid = document.getElementById('cal-grid');
+            let html = '';
+            for (let i = 0; i < startOffset; i++) {
+                html += `<div class="h-10"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const isSelected = d === calSelectedDay;
+                const isToday = isThisMonth && d === now.getDate();
+                const hasHoliday = Boolean(holidays[`${mNum}-${d}`]) || userEvents.some(e => e.day === d) || (Number(profile.bdayMonth) === mNum && Number(profile.bdayDay) === d);
+                const hasIncome = monthOps.some(o => Number(o.day || 1) === d && o.type === 'income');
+                const hasExpense = monthOps.some(o => Number(o.day || 1) === d && o.type !== 'income');
+
+                const btnCls = isSelected
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : (isToday ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'hover:bg-slate-100 text-slate-700');
+
+                html += `
+                    <button type="button" onclick="selectCalDay(${d})" class="h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition ${btnCls}">
+                        <span>${d}</span>
+                        <span class="flex items-center gap-0.5 h-1.5">
+                            ${hasHoliday ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+                            ${hasIncome ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                            ${hasExpense ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>' : ''}
+                        </span>
+                    </button>`;
+            }
+            if (grid) grid.innerHTML = html;
+
+            const selLabel = new Date(y, m, calSelectedDay).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+            const selLabelEl = document.getElementById('cal-selected-label');
+            if (selLabelEl) selLabelEl.textContent = selLabel;
+
+            const detailsEl = document.getElementById('cal-day-details');
+            if (!detailsEl) return;
+            const rows = [];
+
+            if (Number(profile.bdayMonth) === mNum && Number(profile.bdayDay) === calSelectedDay) {
+                rows.push(`<div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">🎂 Ton anniversaire${profile.firstName ? ' ' + profile.firstName : ''} !</div>`);
+            }
+            const dayHolidays = holidays[`${mNum}-${calSelectedDay}`] || [];
+            dayHolidays.forEach(h => {
+                rows.push(`<div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-bold text-amber-900">${h}</div>`);
+            });
+            userEvents.filter(e => e.day === calSelectedDay).forEach(ev => {
+                rows.push(`<div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-800 flex items-center justify-between gap-2"><span>📌 ${ev.title}</span><button type="button" onclick="deleteCalEvent('${ev.id}')" class="text-slate-400 hover:text-rose-500 font-black">×</button></div>`);
+            });
+            monthOps.filter(o => Number(o.day || 1) === calSelectedDay).forEach(op => {
+                const isInc = op.type === 'income';
+                rows.push(`<div class="px-2.5 py-1.5 rounded-xl ${isInc ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} border text-[11px] font-bold flex items-center justify-between gap-2"><span class="truncate">${op.name}</span><span class="whitespace-nowrap">${isInc ? '+' : '-'} ${formatMoney(op.amount)}</span></div>`);
+            });
+
+            detailsEl.innerHTML = rows.length > 0 ? rows.join('') : `<p class="text-[11px] text-slate-400 text-center py-1">Rien de prévu ce jour-là.</p>`;
+        }
 
         function renderGuideStep() {
             const step = GUIDE_STEPS[currentGuideStep] || GUIDE_STEPS[0];
@@ -1553,23 +1549,15 @@
             if (Notification.permission !== 'granted') {
                 Notification.requestPermission().then(p => {
                     if (p === 'granted') {
-                        new Notification(`🔔 BudgetFlow — ${title}`, {
-                            body,
-                            tag: 'budgetflow-test',
-                            renotify: true
-                        });
+                        new Notification(`🔔 BudgetFlow — ${title}`, { body, tag: 'budgetflow-test', renotify: true });
                     }
                 });
                 return;
             }
-            new Notification(`🔔 BudgetFlow — ${title}`, {
-                body,
-                tag: 'budgetflow-test',
-                renotify: true
-            });
+            new Notification(`🔔 BudgetFlow — ${title}`, { body, tag: 'budgetflow-test', renotify: true });
         }
 
-        function pickRandomNotifBody(kind, count) {
+        function pickRandomNotifBody(kind) {
             const upcomingMessages = [
                 'Prends un instant pour jeter un œil à BudgetFlow et te préparer sereinement.',
                 'Un petit coup d’œil rapide sur ton budget t’évitera les surprises.',
@@ -1585,63 +1573,6 @@
             ];
             const list = kind === 'overdue' ? overdueMessages : upcomingMessages;
             return list[Math.floor(Math.random() * list.length)];
-        }
-
-        function checkAndTriggerNotifications() {
-            const s = loadNotifSettings();
-            if (!s.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
-
-            const now = new Date();
-            const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const todayDay = now.getDate();
-
-            let sent = {};
-            try { sent = JSON.parse(localStorage.getItem(NOTIF_SENT_KEY) || '{}'); } catch (e) { sent = {}; }
-            if (sent._date !== todayKey) sent = { _date: todayKey };
-
-            const monthItems = getMonthItemsForKey(currentMonthKey).filter(i => i.type !== 'income' && !i._movedOut && !i._viewPaid);
-            const upcomingList = monthItems.filter(it => {
-                const diffDays = Number(it.day || 1) - todayDay;
-                return diffDays >= 0 && diffDays <= Number(s.daysBefore || 2);
-            });
-            const overdueList = monthItems.filter(it => (Number(it.day || 1) - todayDay) < 0);
-
-            let changed = false;
-
-            if (upcomingList.length > 0 && !sent.upcoming_grouped) {
-                const count = upcomingList.length;
-                const title = count === 1 ? 'Prélèvement en approche' : `${count} prélèvements en approche`;
-                const body = pickRandomNotifBody('upcoming', count);
-                playNotifChime();
-                showInAppBanner('📅', title, body, 6500);
-                new Notification(`📅 BudgetFlow — ${title}`, {
-                    body,
-                    tag: 'bf-upcoming-grouped',
-                    renotify: true
-                });
-                sent.upcoming_grouped = true;
-                changed = true;
-            }
-
-            if (s.overdue && overdueList.length > 0 && !sent.overdue_grouped) {
-                const count = overdueList.length;
-                const title = count === 1 ? 'Petit rappel tout doux' : `Petit rappel tout doux (${count})`;
-                const body = pickRandomNotifBody('overdue', count);
-                playNotifChime();
-                showInAppBanner('🌿', title, body, 6500);
-                new Notification(`🌿 BudgetFlow — ${title}`, {
-                    body,
-                    tag: 'bf-overdue-grouped',
-                    renotify: true
-                });
-                sent.overdue_grouped = true;
-                changed = true;
-            }
-
-            if (changed) {
-                try { localStorage.setItem(NOTIF_SENT_KEY, JSON.stringify(sent)); } catch (e) {}
-            }
         }
 
         const ENERGY_PROVIDERS = {
@@ -1706,6 +1637,7 @@
             renderEnergyProviders(mode);
         }
 
+        // Configuration Firebase officielle de BudgetFlow
         const firebaseConfig = {
             apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
             authDomain: "budgetflow-ad622.firebaseapp.com",
@@ -2103,7 +2035,7 @@
             textEl.textContent = tip.text;
         }
 
-        function nextSmartTip(isRandom = false) {
+        function nextSmartTip() {
             smartTipIndex++;
             renderAll();
             restartSmartTipTimer();
@@ -2112,7 +2044,7 @@
         function restartSmartTipTimer() {
             if (smartTipTimer) clearInterval(smartTipTimer);
             smartTipTimer = setInterval(() => {
-                if (getActiveAccount().type !== 'savings') nextSmartTip(true);
+                if (getActiveAccount().type !== 'savings') nextSmartTip();
             }, 10000);
         }
 
@@ -2755,12 +2687,25 @@
             renderAll();
         }
 
+        // Générateur de code Cloud unique 6 caractères alphanumériques (sans O/0 ni I/1)
+        function generateBackupCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'BF-';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
         function openBackupCodeModal() {
             document.getElementById('backup-status').classList.add('hidden');
             const input = document.getElementById('backup-short-code');
             let savedCode = '';
             try { savedCode = localStorage.getItem(BACKUP_CODE_KEY) || ''; } catch (e) {}
-            if (!savedCode) { savedCode = 'BF-' + Math.floor(1000 + Math.random() * 9000); try { localStorage.setItem(BACKUP_CODE_KEY, savedCode); } catch (e) {} }
+            if (!savedCode) {
+                savedCode = generateBackupCode();
+                try { localStorage.setItem(BACKUP_CODE_KEY, savedCode); } catch (e) {}
+            }
             if (input) input.value = savedCode;
             openModal('backup-modal');
         }
@@ -2774,11 +2719,11 @@
         }
 
         function generateNewShortCodeOnly() {
-            const code = 'BF-' + Math.floor(1000 + Math.random() * 9000);
+            const code = generateBackupCode();
             const input = document.getElementById('backup-short-code');
             if (input) input.value = code;
             try { localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {}
-            showToast('✨ Nouveau code généré');
+            showToast('✨ Nouveau code généré : ' + code);
         }
 
         async function saveToCloudByCode() {
