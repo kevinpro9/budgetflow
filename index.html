@@ -671,19 +671,51 @@
                     <span>❓ Guide rapide (3 étapes)</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
-                    <span>☁️ Sauvegarde Cloud (code BF-XXXX)</span><span>›</span>
-                </button>
-                <button type="button" onclick="exportDataJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
-                    <span>💾 Exporter mes données (JSON)</span><span>›</span>
-                </button>
-                <button type="button" onclick="triggerImportJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
-                    <span>📥 Importer une sauvegarde (.json)</span><span>›</span>
+                    <span>☁️ Sauvegarde & Données</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
                     <span>📩 Contacter le développeur</span><span>›</span>
                 </button>
             </div>
             <button type="button" onclick="closeModal('settings-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Fermer</button>
+        </div>
+    </div>
+
+    <!-- Modale Soutenir BudgetFlow (Google Play Billing - Bientôt disponible) -->
+    <div id="support-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-5 pb-4 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold tracking-wide uppercase">Sans pub • Indépendant</span>
+                    <button type="button" onclick="closeModal('support-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
+                </div>
+                <div class="mt-4 flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">☕</div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-extrabold leading-tight">Soutenir BudgetFlow</h3>
+                        <p class="text-[11px] font-medium text-emerald-50/90 mt-0.5">Aide un projet fait maison à rester gratuit et sans pub.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="purchaseSupportTier('support_coffee_2', 'Un café ☕', '2,00 €')" class="w-full px-4 py-3.5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/80 flex items-center justify-between transition active:scale-[0.98]">
+                        <div class="flex items-center gap-3 text-left">
+                            <span class="text-2xl">☕</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-extrabold text-emerald-950">Un café</p>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase tracking-wide">Bientôt disponible</span>
+                                </div>
+                                <p class="text-[10px] text-emerald-800/75 mt-0.5">Pour encourager le projet</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black">2 €</span>
+                    </button>
+                </div>
+                <p id="support-status" class="hidden text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700"></p>
+                <p class="text-[9.5px] text-center text-slate-400 leading-snug">Paiement unique et sécurisé via <strong>Google Play</strong>. Aucun abonnement.</p>
+            </div>
         </div>
     </div>
 
@@ -1149,7 +1181,6 @@
             const p = loadUserProfile();
             const nameSuffix = p.firstName ? ` ${p.firstName}` : '';
 
-            // 1. Anniversaire de l'utilisateur (prioritaire)
             if (Number(p.bdayDay) === d && Number(p.bdayMonth) === m) {
                 return {
                     id: `bday-${now.getFullYear()}`,
@@ -1163,7 +1194,6 @@
                 };
             }
 
-            // 2. Fêtes & moments spéciaux automatiques
             if (m === 12 && (d === 24 || d === 25)) {
                 return {
                     id: `noel-${now.getFullYear()}`,
@@ -1254,8 +1284,6 @@
 
         function sendTestNotification() {
             playNotifChime();
-            const acc = getActiveAccount();
-            const startingBalance = getStartingBalance(acc, getMonthKey(currentDate));
             const monthItems = getMonthItems().filter(i => !i._movedOut);
             const unpaid = monthItems.filter(i => i.type !== 'income' && !i._viewPaid);
             const count = unpaid.length;
@@ -1429,7 +1457,6 @@
             renderEnergyProviders(mode);
         }
 
-        // Configuration Firebase officielle de BudgetFlow
         const firebaseConfig = {
             apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
             authDomain: "budgetflow-ad622.firebaseapp.com",
@@ -2662,7 +2689,6 @@
                 e.target.reset();
                 showToast('📩 Message envoyé !');
             } else {
-                // Secours : ouvre l'application e-mail avec les informations pré-remplies
                 const subject = encodeURIComponent(`[BudgetFlow v${APP_VERSION}] ${topic}`);
                 const body = encodeURIComponent(`${message}${email ? `\n\nRépondre à : ${email}` : ''}`);
                 window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
@@ -2673,7 +2699,20 @@
         }
 
         function launchSupportAction() {
-            showToast('💚 Merci du fond du cœur pour ton soutien !');
+            const st = document.getElementById('support-status');
+            if (st) st.classList.add('hidden');
+            closeModal('settings-modal');
+            openModal('support-modal');
+        }
+
+        async function purchaseSupportTier(sku, label, price) {
+            const st = document.getElementById('support-status');
+            if (st) {
+                st.className = 'text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800';
+                st.textContent = `⏳ Le soutien « ${label} (${price}) » via Google Play sera bientôt disponible ! Merci déjà pour ton intention 💚`;
+                st.classList.remove('hidden');
+            }
+            showToast('⏳ Bientôt disponible sur Google Play !');
         }
 
         renderAll();
