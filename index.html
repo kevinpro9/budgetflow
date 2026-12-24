@@ -50,6 +50,43 @@
         </div>
     </div>
 
+    <!-- Guide rapide d'utilisation (Onboarding 3 étapes) -->
+    <div id="guide-modal" class="fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-5 pb-4 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold tracking-wide uppercase">Guide rapide</span>
+                    <button type="button" onclick="closeGuideModal(true)" class="text-[11px] font-bold text-emerald-50/90 hover:text-white px-2 py-1 rounded-full hover:bg-white/10 transition">Passer</button>
+                </div>
+                <div class="mt-4 flex items-center gap-3">
+                    <div id="guide-icon" class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">➕</div>
+                    <div class="min-w-0">
+                        <p id="guide-step-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/90">Étape 1 sur 3</p>
+                        <h3 id="guide-title" class="text-base font-extrabold leading-tight">Ajoute & organise</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p id="guide-desc" class="text-xs text-slate-600 leading-relaxed font-medium"></p>
+
+                <div id="guide-pills" class="space-y-2"></div>
+
+                <!-- Indicateurs de progression -->
+                <div class="flex items-center justify-center gap-1.5 pt-1">
+                    <span id="guide-dot-0" class="h-1.5 w-6 rounded-full bg-emerald-600 transition-all duration-300"></span>
+                    <span id="guide-dot-1" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
+                    <span id="guide-dot-2" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" id="guide-prev-btn" onclick="prevGuideStep()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">Retour</button>
+                    <button type="button" id="guide-next-btn" onclick="nextGuideStep()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">Suivant ›</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modale de Bienvenue (première ouverture uniquement) -->
     <div id="welcome-profile-modal" class="fixed inset-0 z-[70] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
@@ -627,6 +664,9 @@
                 <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.2</span>
             </div>
             <div class="space-y-2">
+                <button type="button" onclick="closeModal('settings-modal'); openGuideModal(0);" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
+                    <span>❓ Guide rapide (3 étapes)</span><span>›</span>
+                </button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
                     <span>☁️ Sauvegarde Cloud (code BF-XXXX)</span><span>›</span>
                 </button>
@@ -833,7 +873,121 @@
         const USER_PROFILE_KEY = 'budgetflow_user_profile_v1';
         const EVENT_SHOWN_KEY = 'budgetflow_event_shown_v1';
         const WELCOME_PROFILE_SHOWN_KEY = 'budgetflow_welcome_profile_shown_v1';
+        const GUIDE_SHOWN_KEY = 'budgetflow_guide_shown_v1';
         let inAppBannerTimer = null;
+        let currentGuideStep = 0;
+
+        const GUIDE_STEPS = [
+            {
+                icon: '➕',
+                title: 'Ajoute & organise',
+                desc: 'Tout commence avec le bouton + en bas à droite. Enregistre tes revenus et tes factures en quelques secondes.',
+                pills: [
+                    { icon: '↻', title: 'Factures récurrentes', text: 'Revenues automatiquement chaque mois', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '💳', title: 'Paiements en 2x / 3x / 4x', text: 'Suivi clair (1/3, 2/3, 3/3)', bg: 'bg-purple-50 border-purple-200/80 text-purple-900' },
+                    { icon: '🐷', title: 'Multi-comptes & Livrets', text: 'Crée un Livret A avec objectif d’épargne', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
+                ]
+            },
+            {
+                icon: '✅',
+                title: 'Coche & reporte en 1 tap',
+                desc: 'Garde un œil tranquille sur ce qui est déjà passé et ce qui arrive bientôt.',
+                pills: [
+                    { icon: '☑️', title: 'Valide tes paiements', text: 'Coche une facture pour suivre ton reste à vivre', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '✏️', title: 'Appuie sur une opération', text: 'Pour modifier son montant, son jour ou la catégorie', bg: 'bg-slate-50 border-slate-200 text-slate-800' },
+                    { icon: '↻', title: 'Un imprévu ce mois-ci ?', text: 'Reporte une facture au mois suivant en un clic', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' }
+                ]
+            },
+            {
+                icon: '🛡️',
+                title: 'Anticipe & sauvegarde',
+                desc: 'Des outils simples pour éviter les mauvaises surprises et ne jamais perdre ton budget.',
+                pills: [
+                    { icon: '🛒', title: 'Puis-je me le permettre ?', text: 'Teste un achat avant de craquer', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '🛡️', title: 'Plan anti-découvert', text: 'Un plan positif pour revenir dans le vert', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' },
+                    { icon: '☁️', title: 'Code Cloud BF-XXXX', text: 'Retrouve tout sur un autre téléphone (Paramètres)', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
+                ]
+            }
+        ];
+
+        function renderGuideStep() {
+            const step = GUIDE_STEPS[currentGuideStep] || GUIDE_STEPS[0];
+            document.getElementById('guide-icon').textContent = step.icon;
+            document.getElementById('guide-step-label').textContent = `Étape ${currentGuideStep + 1} sur ${GUIDE_STEPS.length}`;
+            document.getElementById('guide-title').textContent = step.title;
+            document.getElementById('guide-desc').textContent = step.desc;
+
+            const pillsEl = document.getElementById('guide-pills');
+            pillsEl.innerHTML = step.pills.map(p => `
+                <div class="flex items-start gap-2.5 px-3 py-2.5 rounded-2xl border ${p.bg}">
+                    <span class="text-sm leading-none mt-0.5 flex-shrink-0">${p.icon}</span>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-extrabold leading-tight">${p.title}</p>
+                        <p class="text-[10px] opacity-80 leading-snug mt-0.5">${p.text}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            GUIDE_STEPS.forEach((_, idx) => {
+                const dot = document.getElementById(`guide-dot-${idx}`);
+                if (!dot) return;
+                if (idx === currentGuideStep) {
+                    dot.className = 'h-1.5 w-6 rounded-full bg-emerald-600 transition-all duration-300';
+                } else {
+                    dot.className = 'h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300';
+                }
+            });
+
+            const prevBtn = document.getElementById('guide-prev-btn');
+            const nextBtn = document.getElementById('guide-next-btn');
+            if (prevBtn) {
+                prevBtn.disabled = currentGuideStep === 0;
+                prevBtn.classList.toggle('opacity-40', currentGuideStep === 0);
+            }
+            if (nextBtn) {
+                nextBtn.textContent = currentGuideStep === GUIDE_STEPS.length - 1 ? "C'est parti ! 🚀" : 'Suivant ›';
+            }
+        }
+
+        function openGuideModal(step = 0) {
+            currentGuideStep = Math.max(0, Math.min(GUIDE_STEPS.length - 1, step));
+            renderGuideStep();
+            openModal('guide-modal');
+        }
+
+        function prevGuideStep() {
+            if (currentGuideStep > 0) {
+                currentGuideStep--;
+                renderGuideStep();
+            }
+        }
+
+        function nextGuideStep() {
+            if (currentGuideStep < GUIDE_STEPS.length - 1) {
+                currentGuideStep++;
+                renderGuideStep();
+            } else {
+                closeGuideModal(true);
+            }
+        }
+
+        function closeGuideModal(markSeen = true) {
+            if (markSeen) {
+                try { localStorage.setItem(GUIDE_SHOWN_KEY, '1'); } catch (e) {}
+            }
+            closeModal('guide-modal');
+        }
+
+        function maybeShowGuideOnFirstOpen() {
+            try {
+                if (localStorage.getItem(GUIDE_SHOWN_KEY)) return;
+            } catch (e) { return; }
+            if (Array.isArray(items) && items.length > 0) {
+                try { localStorage.setItem(GUIDE_SHOWN_KEY, '1'); } catch (e) {}
+                return;
+            }
+            openGuideModal(0);
+        }
 
         function loadNotifSettings() {
             try {
@@ -2469,7 +2623,7 @@
         renderAll();
         restartSmartTipTimer();
         setTimeout(() => {
-            maybeShowWelcomeProfile();
+            maybeShowGuideOnFirstOpen();
             checkSpecialEventBanner(false);
         }, 400);
     </script>
