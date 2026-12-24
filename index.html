@@ -571,7 +571,7 @@
 
     <!-- Modale Paramètres -->
     <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 max-h-[85dvh] overflow-y-auto no-scrollbar">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">⚙️ Paramètres</h3>
                 <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
@@ -588,32 +588,42 @@
                 </button>
             </div>
 
-            <!-- Notifications & Rappels -->
-            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+            <!-- Notifications & Rappels (repliable) -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
-                        <p class="text-[10px] text-slate-500">Messages regroupés & discrets</p>
-                    </div>
-                    <input type="checkbox" id="notif-enabled-toggle" onchange="toggleNotificationsSetting()" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
-                </div>
-                <div id="notif-options-wrap" class="space-y-2 pt-1.5 border-t border-slate-200/70">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-semibold text-slate-600">Prévenir avant l’échéance :</span>
-                        <select id="notif-days-before" onchange="saveNotificationSettings()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-800">
-                            <option value="1">1 jour avant</option>
-                            <option value="2">2 jours avant</option>
-                            <option value="3">3 jours avant</option>
-                        </select>
-                    </div>
-                    <label class="flex items-center justify-between gap-2 cursor-pointer">
-                        <span class="text-[11px] font-semibold text-slate-600">Alerter si facture non validée</span>
-                        <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
-                    </label>
-                    <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
-                        🔊 Tester la notification (son téléphone)
+                    <button type="button" onclick="toggleNotifFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
+                            <p class="text-[10px] text-slate-500">Messages regroupés & discrets</p>
+                        </div>
                     </button>
-                    <p class="text-[9.5px] text-slate-400 leading-snug">Astuce : pour changer la sonnerie, va dans les Paramètres Android → Notifications → Chrome / BudgetFlow → Son.</p>
+                    <button type="button" id="notif-toggle-btn" onclick="toggleNotifFieldsInSettings()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700 flex-shrink-0 transition">
+                        Afficher ▾
+                    </button>
+                </div>
+                <div id="notif-fields-wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-200/70">
+                    <label class="flex items-center justify-between gap-2 cursor-pointer">
+                        <span class="text-[11px] font-bold text-slate-700">Activer les rappels</span>
+                        <input type="checkbox" id="notif-enabled-toggle" onchange="toggleNotificationsSetting()" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                    </label>
+                    <div id="notif-options-wrap" class="space-y-2 pt-1.5 border-t border-slate-200/70">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-slate-600">Prévenir avant l’échéance :</span>
+                            <select id="notif-days-before" onchange="saveNotificationSettings()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-800">
+                                <option value="1">1 jour avant</option>
+                                <option value="2">2 jours avant</option>
+                                <option value="3">3 jours avant</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center justify-between gap-2 cursor-pointer">
+                            <span class="text-[11px] font-semibold text-slate-600">Alerter si facture non validée</span>
+                            <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
+                        </label>
+                        <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
+                            🔊 Tester la notification (son téléphone)
+                        </button>
+                        <p class="text-[9.5px] text-slate-400 leading-snug">Astuce : pour changer la sonnerie, va dans les Paramètres Android → Notifications → Chrome / BudgetFlow → Son.</p>
+                    </div>
                 </div>
             </div>
 
@@ -656,22 +666,12 @@
                 </div>
             </div>
 
-            <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-extrabold text-slate-800">Version installée</p>
-                    <p class="text-[11px] text-emerald-700 font-medium">Firebase Cloud + Hors ligne</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">v1.9.2</span>
-            </div>
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openGuideModal(0);" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
                     <span>❓ Guide rapide (3 étapes)</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
                     <span>☁️ Sauvegarde Cloud (code BF-XXXX)</span><span>›</span>
-                </button>
-                <button type="button" onclick="closeModal('settings-modal'); openReleaseModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
-                    <span>🎉 Voir les nouveautés de la mise à jour</span><span>›</span>
                 </button>
                 <button type="button" onclick="exportDataJson()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition">
                     <span>💾 Exporter mes données (JSON)</span><span>›</span>
@@ -1026,6 +1026,14 @@
             if (s.enabled && 'Notification' in window && Notification.permission === 'default') {
                 Notification.requestPermission().catch(() => {});
             }
+        }
+
+        function toggleNotifFieldsInSettings() {
+            const wrap = document.getElementById('notif-fields-wrap');
+            const btn = document.getElementById('notif-toggle-btn');
+            if (!wrap || !btn) return;
+            const isHidden = wrap.classList.toggle('hidden');
+            btn.textContent = isHidden ? 'Afficher ▾' : 'Masquer ▴';
         }
 
         function showInAppBanner(icon, title, body, duration = 6500) {
