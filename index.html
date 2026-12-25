@@ -285,16 +285,17 @@
             </div>
         </section>
 
-        <!-- Onglets de catégories -->
-        <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" id="tab-all" onclick="setTab('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex-shrink-0">Tout</button>
-            <button type="button" id="tab-expense" onclick="setTab('expense')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Factures (0)</button>
-            <button type="button" id="tab-upcoming" onclick="setTab('upcoming')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">⏳ À venir (0)</button>
-            <button type="button" id="tab-split" onclick="setTab('split')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">💳 3x / 4x (0)</button>
-            <button type="button" id="tab-income" onclick="setTab('income')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Revenus (0)</button>
+        <!-- Barre de filtres unique (fusionnée, sans doublons) -->
+        <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" id="filter-all" onclick="setUnifiedFilter('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition">Tout</button>
+            <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">À payer (0)</button>
+            <button type="button" id="filter-paid" onclick="setUnifiedFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">Validées ✅ (0)</button>
+            <button type="button" id="filter-postponed" onclick="setUnifiedFilter('postponed')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">Reportées (0)</button>
+            <button type="button" id="filter-split" onclick="setUnifiedFilter('split')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">💳 3x / 4x (0)</button>
+            <button type="button" id="filter-income" onclick="setUnifiedFilter('income')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">Revenus (0)</button>
         </section>
 
-        <!-- Barre de recherche + Bouton Outils -->
+        <!-- Barre de recherche + Bouton Outils + Masquer -->
         <section class="flex items-center gap-2">
             <div class="relative flex-1 min-w-0">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
@@ -303,22 +304,9 @@
             <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 text-emerald-900 text-xs font-extrabold shadow-sm flex items-center gap-1.5 flex-shrink-0 active:scale-95 transition" title="Outils : Notes, Promo & €/kg">
                 <span>🧰</span><span>Outils</span>
             </button>
-        </section>
-
-        <!-- Filtres de statut -->
-        <section class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button type="button" id="filter-all" onclick="setStatusFilter('all')" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0">Toutes</button>
-                <button type="button" id="filter-unpaid" onclick="setStatusFilter('unpaid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">À payer</button>
-                <button type="button" id="filter-paid" onclick="setStatusFilter('paid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Validées ✅ (0)</button>
-                <button type="button" id="filter-postponed" onclick="setStatusFilter('postponed')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
-            </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span id="paid-counter" class="hidden text-[11px] font-bold text-emerald-700 whitespace-nowrap">0/0 validées</span>
-                <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center gap-1 transition">
-                    <span>Masquer</span><span class="text-[9px]">▴</span>
-                </button>
-            </div>
+            <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-2.5 py-2.5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center gap-1 flex-shrink-0 shadow-sm transition" title="Masquer ou afficher la liste">
+                <span>Masquer</span><span class="text-[9px]">▴</span>
+            </button>
         </section>
 
         <!-- Résumé compact quand la liste est masquée -->
@@ -636,10 +624,9 @@
         </div>
     </div>
 
-    <!-- Modale Ajouter une opération (refonte moderne & ergonomique) -->
+    <!-- Modale Ajouter une opération -->
     <div id="add-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
-            <!-- En-tête dégradé émeraude harmonisé avec Outils & Calendrier -->
             <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-4 pb-3.5 text-white flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="w-9 h-9 rounded-xl bg-white/20 border border-white/20 flex items-center justify-center text-lg shadow-inner">➕</span>
@@ -652,7 +639,6 @@
             </div>
 
             <form onsubmit="handleAddOperation(event)" class="p-5 space-y-3.5 overflow-y-auto no-scrollbar">
-                <!-- Sélecteur Sortie / Entrée en pilule segmentée -->
                 <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
                     <label class="cursor-pointer">
                         <input type="radio" name="op-type" value="expense" checked onchange="syncAddModalTypeUI()" class="peer sr-only">
@@ -664,13 +650,11 @@
                     </label>
                 </div>
 
-                <!-- Nom de l'opération -->
                 <label class="block space-y-1">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Nom de l’opération</span>
                     <input type="text" id="op-name" required placeholder="Ex : Cantine, Netflix, Klarna, Salaire..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 </label>
 
-                <!-- Montant (€) & Jour du mois avec labels clairs -->
                 <div class="grid grid-cols-5 gap-2.5">
                     <label class="col-span-3 block space-y-1">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant (€)</span>
@@ -688,7 +672,6 @@
                     </label>
                 </div>
 
-                <!-- Catégorie -->
                 <label class="block space-y-1">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Catégorie</span>
                     <select id="op-category" onchange="toggleEnergySubcategory('add')" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
@@ -719,13 +702,11 @@
                     </div>
                 </div>
 
-                <!-- Suggestions rapides selon la catégorie choisie (auto-remplissage du Nom) -->
                 <div id="add-cat-suggestions-wrap" class="hidden space-y-1.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/70">
                     <p class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Suggestions rapides (1 tap)</p>
                     <div id="add-cat-suggestions" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <!-- Fréquence en boutons pilules (synchronisée avec le select #op-frequency) -->
                 <div class="space-y-1.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Fréquence</span>
                     <input type="hidden" id="op-frequency" value="once">
@@ -794,7 +775,6 @@
                     </div>
                 </div>
 
-                <!-- Suggestions rapides selon la catégorie choisie (mode Édition) -->
                 <div id="edit-cat-suggestions-wrap" class="hidden space-y-1.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/70">
                     <p class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Suggestions rapides (1 tap)</p>
                     <div id="edit-cat-suggestions" class="flex flex-wrap gap-1.5"></div>
@@ -802,7 +782,6 @@
 
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Enregistrer les modifications</button>
 
-                <!-- Section Reporter cette échéance -->
                 <div id="edit-postpone-section" class="hidden pt-2 border-t border-slate-100 space-y-2">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 text-center">↻ Reporter cette échéance</p>
                     <div class="grid grid-cols-2 gap-2">
@@ -815,7 +794,6 @@
                     </div>
                 </div>
 
-                <!-- Bouton Annuler le report -->
                 <button type="button" id="edit-undo-postpone-btn" onclick="undoPostponeFromEditModal()" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold transition">↩️ Annuler le report (remettre à l’origine)</button>
             </form>
         </div>
@@ -845,7 +823,6 @@
                 <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
             </div>
 
-            <!-- Ligne Soutien chaleureuse -->
             <div class="flex items-center justify-between gap-2.5 bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-cyan-50/60 border border-teal-300/60 rounded-2xl px-3.5 py-2.5">
                 <div class="min-w-0">
                     <p class="text-[11px] font-extrabold text-emerald-950 truncate">BudgetFlow te plaît ? 💚</p>
@@ -856,7 +833,6 @@
                 </button>
             </div>
 
-            <!-- Notifications & Rappels (repliable) -->
             <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="toggleNotifFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
@@ -895,7 +871,6 @@
                 </div>
             </div>
 
-            <!-- Profil facultatif -->
             <div class="bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-rose-50/60 border border-amber-200/80 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="toggleProfileFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
@@ -1810,7 +1785,6 @@
             'Gaz': ['Engie', 'TotalEnergies', 'Eni', 'EDF', 'Autre']
         };
 
-        // Suggestions automatiques de noms selon la catégorie (inclut Pacifica, Direct Assurance, École / Cantine & Logement)
         const CATEGORY_SUGGESTIONS = {
             'Logement / Loyer': ['Loyer', 'Charges', 'Syndic', 'Parking', 'Autre'],
             'Internet / Mobile': ['Orange', 'Free', 'SFR', 'Bouygues', 'Sosh', 'RED', 'Autre'],
@@ -1913,7 +1887,6 @@
             renderEnergyProviders(mode);
         }
 
-        // Configuration Firebase officielle de BudgetFlow
         const firebaseConfig = {
             apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
             authDomain: "budgetflow-ad622.firebaseapp.com",
@@ -1940,8 +1913,7 @@
         const LAST_VERSION_KEY = 'budgetflow_last_seen_version';
         const CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
         let currentDate = new Date();
-        let activeTab = 'all';
-        let statusFilter = 'all';
+        let activeFilter = 'all';
         let privacyMode = false;
         let operationsExpanded = true;
         let smartTipIndex = 0;
@@ -2264,18 +2236,20 @@
                     }
                 }
 
-                document.getElementById('tab-expense').textContent = `Factures (${expenses.length})`;
-                document.getElementById('tab-upcoming').textContent = `⏳ À venir (${upcoming.length})`;
-                document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
-                document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
-                const paidCount = expenses.filter(e => e._viewPaid).length;
+                const unpaidCount = activeItems.filter(e => !e._viewPaid).length;
                 const totalValidatedCount = activeItems.filter(e => e._viewPaid).length;
                 const postponedCount = monthItems.filter(e => e._movedOut || e.postponed || (e.name || '').toLowerCase().includes('(reportée)')).length;
-                document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} validées`;
+
+                const filterUnpaidBtn = document.getElementById('filter-unpaid');
+                if (filterUnpaidBtn) filterUnpaidBtn.textContent = `À payer (${unpaidCount})`;
                 const filterPaidBtn = document.getElementById('filter-paid');
                 if (filterPaidBtn) filterPaidBtn.textContent = `Validées ✅ (${totalValidatedCount})`;
                 const filterPostponedBtn = document.getElementById('filter-postponed');
                 if (filterPostponedBtn) filterPostponedBtn.textContent = `Reportées (${postponedCount})`;
+                const filterSplitBtn = document.getElementById('filter-split');
+                if (filterSplitBtn) filterSplitBtn.textContent = `💳 3x / 4x (${splits.length})`;
+                const filterIncomeBtn = document.getElementById('filter-income');
+                if (filterIncomeBtn) filterIncomeBtn.textContent = `Revenus (${incomes.length})`;
 
                 renderList();
                 renderDashboard(expenses, totalExpense, ratio);
@@ -2447,19 +2421,18 @@
             const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
             let filtered = getMonthItems();
 
-            if (activeTab === 'expense') filtered = filtered.filter(i => i.type !== 'income');
-            if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
-            if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
-            if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
-
-            if (statusFilter === 'paid') {
-                filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
-            } else if (statusFilter === 'unpaid' || statusFilter === 'all') {
-                // Dans « Toutes » et « À payer », les opérations validées disparaissent pour aller se ranger dans « Validées ✅ »
+            if (activeFilter === 'all' || activeFilter === 'unpaid') {
                 filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
-            } else if (statusFilter === 'postponed') {
+            } else if (activeFilter === 'paid') {
+                filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
+            } else if (activeFilter === 'postponed') {
                 filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
+            } else if (activeFilter === 'split') {
+                filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
+            } else if (activeFilter === 'income') {
+                filtered = filtered.filter(i => i.type === 'income' && !i._movedOut);
             }
+
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (toggleBtn) {
@@ -2479,7 +2452,7 @@
             if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">${statusFilter === 'paid' ? 'Aucune opération validée pour le moment.<br>Coche la case verte à gauche d’une facture pour la ranger ici !' : 'Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !'}</div>`;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">${activeFilter === 'paid' ? 'Aucune opération validée pour le moment.<br>Coche la case verte à gauche d’une facture pour la ranger ici !' : 'Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !'}</div>`;
                 return;
             }
 
@@ -2744,7 +2717,6 @@
             if (totalEl) totalEl.textContent = `${formatMoney(totalExpense)} total`;
             if (centerPctEl) centerPctEl.textContent = `${ratio}%`;
 
-            // 1. Donut SVG dynamique par catégorie
             const palette = ['#059669', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#6366f1', '#64748b'];
             const byCat = {};
             expenses.forEach(it => {
@@ -2788,10 +2760,8 @@
                 }
             }
 
-            // 2. Graphique Évolution sur 6 mois
             renderHistory6Months();
 
-            // 3. Prochains prélèvements (factures non payées)
             const upcoming = expenses
                 .filter(e => !e._viewPaid)
                 .sort((a, b) => Number(a.day || 1) - Number(b.day || 1));
@@ -2817,21 +2787,14 @@
             }
         }
 
-        function setTab(tab) {
-            activeTab = tab;
-            ['all', 'expense', 'upcoming', 'split', 'income'].forEach(t => {
-                const btn = document.getElementById(`tab-${t}`);
-                btn.className = t === tab ? 'px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex-shrink-0' : 'px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0';
-            });
-            renderList();
-        }
-
-        function setStatusFilter(f) {
-            statusFilter = f;
-            ['all', 'unpaid', 'paid', 'postponed'].forEach(s => {
+        function setUnifiedFilter(f) {
+            activeFilter = f;
+            ['all', 'unpaid', 'paid', 'postponed', 'split', 'income'].forEach(s => {
                 const btn = document.getElementById(`filter-${s}`);
                 if (!btn) return;
-                btn.className = s === f ? 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0' : 'px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0';
+                btn.className = s === f
+                    ? 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition'
+                    : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition';
             });
             renderList();
         }
@@ -3037,7 +3000,6 @@
             renderAll();
         }
 
-        // Générateur de code Cloud unique 6 caractères alphanumériques (sans O/0 ni I/1)
         function generateBackupCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = 'BF-';
@@ -3187,6 +3149,16 @@
             reader.readAsText(file);
         }
 
+        function copyContactEmail() {
+            const temp = document.createElement('textarea');
+            temp.value = CONTACT_EMAIL;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('📧 E-mail copié !');
+        }
+
         async function sendContactFeedback(e) {
             e.preventDefault();
             const topic = document.getElementById('contact-topic')?.value || 'Message';
@@ -3227,7 +3199,7 @@
             }
 
             if (sentToCloud) {
-                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug';
+                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2';
                 status.textContent = '✅ Merci ! Ton message a bien été envoyé et enregistré.';
                 status.classList.remove('hidden');
                 e.target.reset();
@@ -3236,7 +3208,7 @@
                 const subject = encodeURIComponent(`[BudgetFlow v${APP_VERSION}] ${topic}`);
                 const body = encodeURIComponent(`${message}${email ? `\n\nRépondre à : ${email}` : ''}`);
                 window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-                status.className = 'text-[11px] font-bold text-amber-700 leading-snug';
+                status.className = 'text-[11px] font-bold text-amber-700 leading-snug rounded-xl bg-amber-50 border border-amber-200 px-3 py-2';
                 status.textContent = '📧 Pas de connexion au Cloud — ton application e-mail va s’ouvrir pour finaliser l’envoi.';
                 status.classList.remove('hidden');
             }
@@ -3358,7 +3330,6 @@
             saveItems(); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(total)} ajouté à ton budget !`);
         }
 
-        // Promo
         function setQuickPromo(pct) { document.getElementById('promo-percent-input').value = pct; updatePromoCalc(); }
         function updatePromoCalc() {
             const price = parseFloat(document.getElementById('promo-price-input')?.value || '0');
@@ -3381,7 +3352,6 @@
             saveItems(); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(finalPrice)} ajouté à ton budget !`);
         }
 
-        // Comparateur €/kg
         function normQty(q, u) { return (u === 'g' || u === 'ml') ? q / 1000 : q; }
         function updateUnitCompare() {
             const pA = parseFloat(document.getElementById('cmp-price-a').value || '0'), qA = parseFloat(document.getElementById('cmp-qty-a').value || '0'), uA = document.getElementById('cmp-unit-a').value;
