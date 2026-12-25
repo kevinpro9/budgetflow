@@ -126,7 +126,7 @@
 
     <!-- En-tête BudgetFlow -->
     <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
-        <div class="w-full mx-auto space-y-3.5">
+        <div class="w-full max-w-3xl mx-auto space-y-3.5">
 
             <!-- Ligne 1 : Logo + Statut réseau + Boutons -->
             <div class="flex items-center justify-between gap-2">
@@ -235,7 +235,7 @@
     </header>
 
     <!-- CONTENU PRINCIPAL : COMPTE COURANT -->
-    <main id="main-checking-view" class="flex-1 w-full px-3 sm:px-5 pt-4 pb-28 space-y-4">
+    <main id="main-checking-view" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-28 space-y-4">
 
         <!-- Outils & Simulateurs -->
         <section class="space-y-2.5">
@@ -370,7 +370,7 @@
     </main>
 
     <!-- CONTENU PRINCIPAL : LIVRET / ÉPARGNE -->
-    <main id="main-savings-view" class="hidden flex-1 w-full px-3 sm:px-5 pt-4 pb-24 space-y-4">
+    <main id="main-savings-view" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-24 space-y-4">
         <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Ajout rapide sur ce livret</h2>
@@ -1146,7 +1146,8 @@
             '🏷️ Calculateur de remise avec boutons rapides (-10%, -20%, -30%, -50%)',
             '⚖️ Comparateur prix au kilo / litre (Produit A vs B) avec Meilleure affaire',
             '📅 Calendrier intégré réglé automatiquement sur la date du jour',
-            '💡 Plus de 25 astuces personnalisées et bienveillantes selon ton budget'
+            '💡 Plus de 25 astuces personnalisées et bienveillantes selon ton budget',
+            '📱 Affichage optimisé et centré sur tablettes'
         ];
 
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
