@@ -310,11 +310,11 @@
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button type="button" id="filter-all" onclick="setStatusFilter('all')" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex-shrink-0">Toutes</button>
                 <button type="button" id="filter-unpaid" onclick="setStatusFilter('unpaid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">À payer</button>
-                <button type="button" id="filter-paid" onclick="setStatusFilter('paid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Payées ✓</button>
+                <button type="button" id="filter-paid" onclick="setStatusFilter('paid')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Validées ✅ (0)</button>
                 <button type="button" id="filter-postponed" onclick="setStatusFilter('postponed')" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold flex-shrink-0">Reportées (0)</button>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span id="paid-counter" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">0/0 payées</span>
+                <span id="paid-counter" class="hidden text-[11px] font-bold text-emerald-700 whitespace-nowrap">0/0 validées</span>
                 <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center gap-1 transition">
                     <span>Masquer</span><span class="text-[9px]">▴</span>
                 </button>
@@ -1810,7 +1810,6 @@
             'Gaz': ['Engie', 'TotalEnergies', 'Eni', 'EDF', 'Autre']
         };
 
-        // Suggestions automatiques de noms selon la catégorie (inclut Pacifica, Direct Assurance, École, Cantine & Logement)
         // Suggestions automatiques de noms selon la catégorie (inclut Pacifica, Direct Assurance, École / Cantine & Logement)
         const CATEGORY_SUGGESTIONS = {
             'Logement / Loyer': ['Loyer', 'Charges', 'Syndic', 'Parking', 'Autre'],
@@ -2270,8 +2269,11 @@
                 document.getElementById('tab-split').textContent = `💳 3x / 4x (${splits.length})`;
                 document.getElementById('tab-income').textContent = `Revenus (${incomes.length})`;
                 const paidCount = expenses.filter(e => e._viewPaid).length;
+                const totalValidatedCount = activeItems.filter(e => e._viewPaid).length;
                 const postponedCount = monthItems.filter(e => e._movedOut || e.postponed || (e.name || '').toLowerCase().includes('(reportée)')).length;
-                document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} payées`;
+                document.getElementById('paid-counter').textContent = `${paidCount}/${expenses.length} validées`;
+                const filterPaidBtn = document.getElementById('filter-paid');
+                if (filterPaidBtn) filterPaidBtn.textContent = `Validées ✅ (${totalValidatedCount})`;
                 const filterPostponedBtn = document.getElementById('filter-postponed');
                 if (filterPostponedBtn) filterPostponedBtn.textContent = `Reportées (${postponedCount})`;
 
@@ -2449,9 +2451,15 @@
             if (activeTab === 'upcoming') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
             if (activeTab === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
             if (activeTab === 'income') filtered = filtered.filter(i => i.type === 'income');
-            if (statusFilter === 'paid') filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
-            if (statusFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
-            if (statusFilter === 'postponed') filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
+
+            if (statusFilter === 'paid') {
+                filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
+            } else if (statusFilter === 'unpaid' || statusFilter === 'all') {
+                // Dans « Toutes » et « À payer », les opérations validées disparaissent pour aller se ranger dans « Validées ✅ »
+                filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
+            } else if (statusFilter === 'postponed') {
+                filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
+            }
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
             if (toggleBtn) {
@@ -2471,7 +2479,7 @@
             if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !</div>`;
+                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">${statusFilter === 'paid' ? 'Aucune opération validée pour le moment.<br>Coche la case verte à gauche d’une facture pour la ranger ici !' : 'Aucune opération sur ce compte pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !'}</div>`;
                 return;
             }
 
@@ -2834,9 +2842,12 @@
             const key = getMonthKey(currentDate);
             if (!it.paidMonths || typeof it.paidMonths !== 'object') it.paidMonths = {};
             const currentVal = isItemPaidForMonth(it, key);
-            it.paidMonths[key] = !currentVal;
-            if (!it.recurring && !it.installmentTotal) it.paid = !currentVal;
+            const nextVal = !currentVal;
+            it.paidMonths[key] = nextVal;
+            if (!it.recurring && !it.installmentTotal) it.paid = nextVal;
             saveItems();
+            const cleanName = (it.name || 'Opération').replace(/\s*\(reportée\)/gi, '').trim();
+            showToast(nextVal ? `✅ ${cleanName} validée → rangée dans Validées` : `↩️ ${cleanName} remise dans À payer`);
             renderAll();
         }
 
