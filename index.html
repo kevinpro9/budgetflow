@@ -616,82 +616,97 @@
                     <button type="button" onclick="closeModal('calendar-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black ml-1 transition">✕</button>
                 </div>
             </div>
-
             <div class="p-4 space-y-3 overflow-y-auto no-scrollbar">
-                <!-- Jours de la semaine -->
-                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
-                    <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+                <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400">
+                    <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
                 </div>
-
-                <!-- Grille des jours -->
                 <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
-
-                <!-- Légende discrète -->
-                <div class="flex items-center justify-center gap-3 text-[10px] font-semibold text-slate-500 pt-1">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Fête / Rappel</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Revenu</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Facture</span>
-                </div>
-
-                <!-- Détail du jour sélectionné -->
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
+                <div class="border-t border-slate-100 pt-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p id="cal-selected-label" class="text-xs font-extrabold text-slate-800 capitalize">25 décembre</p>
-                        <button type="button" onclick="toggleCalAddForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">+ Ajouter</button>
+                        <p id="cal-selected-label" class="text-xs font-extrabold text-slate-800 capitalize"></p>
+                        <button type="button" onclick="toggleCalAddForm()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold transition">+ Rappel</button>
                     </div>
-
-                    <!-- Mini formulaire d'ajout -->
-                    <form id="cal-add-form" onsubmit="saveCalEvent(event)" class="hidden space-y-2 pt-1">
-                        <input type="text" id="cal-event-title" required placeholder="Ex : Anniversaire Marie, RDV..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="toggleCalAddForm()" class="py-1.5 rounded-xl bg-slate-200 text-slate-700 text-[11px] font-bold">Annuler</button>
-                            <button type="submit" class="py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">Enregistrer</button>
-                        </div>
+                    <form id="cal-add-form" onsubmit="saveCalEvent(event)" class="hidden flex items-center gap-1.5">
+                        <input type="text" id="cal-event-title" required placeholder="Ex : Rendez-vous, Anniv, Pense-bête..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">OK</button>
                     </form>
-
                     <div id="cal-day-details" class="space-y-1.5"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modale Ajouter une opération -->
+    <!-- Modale Ajouter une opération (refonte moderne & ergonomique) -->
     <div id="add-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Nouvelle opération</h3>
-                <button type="button" onclick="closeModal('add-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">✕</button>
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
+            <!-- En-tête dégradé émeraude harmonisé avec Outils & Calendrier -->
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-4 pb-3.5 text-white flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-white/20 border border-white/20 flex items-center justify-center text-lg shadow-inner">➕</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold leading-tight">Nouvelle opération</h3>
+                        <p id="add-modal-subtitle" class="text-[10px] text-emerald-100 font-semibold">Ajouter une dépense ou un revenu</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('add-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition" aria-label="Fermer">✕</button>
             </div>
-            <form onsubmit="handleAddOperation(event)" class="space-y-3">
-                <div class="grid grid-cols-2 gap-2">
+
+            <form onsubmit="handleAddOperation(event)" class="p-5 space-y-3.5 overflow-y-auto no-scrollbar">
+                <!-- Sélecteur Sortie / Entrée en pilule segmentée -->
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
                     <label class="cursor-pointer">
-                        <input type="radio" name="op-type" value="expense" checked class="peer sr-only">
-                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-700 transition">Facture / Sortie</div>
+                        <input type="radio" name="op-type" value="expense" checked onchange="syncAddModalTypeUI()" class="peer sr-only">
+                        <div class="py-2 rounded-xl text-center text-xs font-extrabold text-slate-500 peer-checked:bg-white peer-checked:text-rose-600 peer-checked:shadow-sm transition">Facture / Sortie</div>
                     </label>
                     <label class="cursor-pointer">
-                        <input type="radio" name="op-type" value="income" class="peer sr-only">
-                        <div class="py-2 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-700 transition">Revenu / Entrée</div>
+                        <input type="radio" name="op-type" value="income" onchange="syncAddModalTypeUI()" class="peer sr-only">
+                        <div class="py-2 rounded-xl text-center text-xs font-extrabold text-slate-500 peer-checked:bg-white peer-checked:text-emerald-700 peer-checked:shadow-sm transition">Revenu / Entrée</div>
                     </label>
                 </div>
-                <input type="text" id="op-name" required placeholder="Nom (ex: Cantine, Netflix, Klarna...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="Montant / mois (€)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                    <input type="number" min="1" max="31" id="op-day" value="5" placeholder="Jour (1-31)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+
+                <!-- Nom de l'opération -->
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Nom de l’opération</span>
+                    <input type="text" id="op-name" required placeholder="Ex : Cantine, Netflix, Klarna, Salaire..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                </label>
+
+                <!-- Montant (€) & Jour du mois avec labels clairs -->
+                <div class="grid grid-cols-5 gap-2.5">
+                    <label class="col-span-3 block space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant (€)</span>
+                        <div class="relative">
+                            <input type="number" step="0.01" min="0.01" id="op-amount" required placeholder="0,00" class="w-full pl-3.5 pr-7 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400">€</span>
+                        </div>
+                    </label>
+                    <label class="col-span-2 block space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Jour du mois</span>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-extrabold text-slate-400">Le</span>
+                            <input type="number" min="1" max="31" id="op-day" value="5" placeholder="5" class="w-full pl-8 pr-2.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        </div>
+                    </label>
                 </div>
-                <select id="op-category" onchange="toggleEnergySubcategory('add')" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                    <option value="Logement / Loyer">🏠 Logement / Loyer</option>
-                    <option value="Assurance logement">🏠 Assurance logement</option>
-                    <option value="Assurance automobile">🚗 Assurance automobile</option>
-                    <option value="Énergie">⚡ Énergie</option>
-                    <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
-                    <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
-                    <option value="École">🏫 École</option>
-                    <option value="Internet / Mobile">📱 Internet / Mobile</option>
-                    <option value="Abonnements">📺 Abonnements</option>
-                    <option value="Courses">🛒 Courses</option>
-                    <option value="Revenu">💰 Revenu</option>
-                    <option value="Autre">📌 Autre</option>
-                </select>
+
+                <!-- Catégorie -->
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Catégorie</span>
+                    <select id="op-category" onchange="toggleEnergySubcategory('add')" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <option value="Logement / Loyer">🏠 Logement / Loyer</option>
+                        <option value="Assurance logement">🏠 Assurance logement</option>
+                        <option value="Assurance automobile">🚗 Assurance automobile</option>
+                        <option value="Énergie">⚡ Énergie</option>
+                        <option value="Paiement en 3x / 4x">💳 Paiement en 3x / 4x</option>
+                        <option value="Cantine / Enfants">🍽️ Cantine / Enfants</option>
+                        <option value="École">🏫 École</option>
+                        <option value="Internet / Mobile">📱 Internet / Mobile</option>
+                        <option value="Abonnements">📺 Abonnements</option>
+                        <option value="Courses">🛒 Courses</option>
+                        <option value="Revenu">💰 Revenu</option>
+                        <option value="Autre">📌 Autre</option>
+                    </select>
+                </label>
+
                 <div id="add-energy-sub" class="hidden space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
                     <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Préciser le type</p>
                     <div class="grid grid-cols-3 gap-1.5">
@@ -704,17 +719,28 @@
                         <div id="add-providers" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
-                <div class="space-y-1.5">
-                    <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fréquence</label>
-                    <select id="op-frequency" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                        <option value="once">Ponctuelle (ce mois uniquement)</option>
-                        <option value="recurring">Récurrente (tous les mois)</option>
-                        <option value="2">Paiement en 2x (1/2 → 2/2)</option>
-                        <option value="3">Paiement en 3x (1/3 → 3/3)</option>
-                        <option value="4">Paiement en 4x (1/4 → 4/4)</option>
-                    </select>
+
+                <!-- Suggestions rapides selon la catégorie choisie (auto-remplissage du Nom) -->
+                <div id="add-cat-suggestions-wrap" class="hidden space-y-1.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/70">
+                    <p class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Suggestions rapides (1 tap)</p>
+                    <div id="add-cat-suggestions" class="flex flex-wrap gap-1.5"></div>
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter au compte actif</button>
+
+                <!-- Fréquence en boutons pilules (synchronisée avec le select #op-frequency) -->
+                <div class="space-y-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Fréquence</span>
+                    <input type="hidden" id="op-frequency" value="once">
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" onclick="selectAddFrequency('once')" id="freq-pill-once" class="py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-[10px] font-extrabold transition">1x</button>
+                        <button type="button" onclick="selectAddFrequency('recurring')" id="freq-pill-recurring" class="py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">↻ Mois</button>
+                        <button type="button" onclick="selectAddFrequency('2')" id="freq-pill-2" class="py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">2x</button>
+                        <button type="button" onclick="selectAddFrequency('3')" id="freq-pill-3" class="py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">3x</button>
+                        <button type="button" onclick="selectAddFrequency('4')" id="freq-pill-4" class="py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold transition">4x</button>
+                    </div>
+                    <p id="freq-pill-hint" class="text-[10px] text-slate-400 font-medium">Ponctuelle : ce mois uniquement</p>
+                </div>
+
+                <button type="submit" id="add-op-submit-btn" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 active:scale-[0.99] transition">+ Ajouter la facture</button>
             </form>
         </div>
     </div>
@@ -769,6 +795,13 @@
                         <div id="edit-providers" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
+
+                <!-- Suggestions rapides selon la catégorie choisie (mode Édition) -->
+                <div id="edit-cat-suggestions-wrap" class="hidden space-y-1.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/70">
+                    <p class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Suggestions rapides (1 tap)</p>
+                    <div id="edit-cat-suggestions" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Enregistrer les modifications</button>
 
                 <!-- Section Reporter cette échéance -->
@@ -1774,6 +1807,21 @@
             'Eau': ['Eau du Grand Lyon', 'Veolia', 'Suez', 'Saur', 'Eau de Paris', 'Autre'],
             'Gaz': ['Engie', 'TotalEnergies', 'Eni', 'EDF', 'Autre']
         };
+
+        // Suggestions automatiques de noms selon la catégorie (inclut Pacifica, Direct Assurance, École, Cantine & Logement)
+        const CATEGORY_SUGGESTIONS = {
+            'Logement / Loyer': ['Loyer', 'Charges', 'Syndic', 'Parking', 'Autre'],
+            'Internet / Mobile': ['Orange', 'Free', 'SFR', 'Bouygues', 'Sosh', 'RED', 'Autre'],
+            'Abonnements': ['Netflix', 'Spotify', 'Disney+', 'Prime Video', 'Canal+', 'Autre'],
+            'Paiement en 3x / 4x': ['Klarna', 'PayPal', 'Scalapay', 'Oney', 'Alma', 'Autre'],
+            'Cantine / Enfants': ['Cantine', 'Garderie', 'Périscolaire', 'Crèche', 'Argent de poche', 'Autre'],
+            'École': ['Scolarité', 'Fournitures', 'Sortie scolaire', 'Association', 'Uniforme', 'Autre'],
+            'Courses': ['Lidl', 'Leclerc', 'Carrefour', 'Auchan', 'Intermarché', 'Autre'],
+            'Assurance logement': ['Pacifica', 'Direct Assurance', 'AXA', 'MAIF', 'Macif', 'Matmut', 'Allianz', 'Autre'],
+            'Assurance automobile': ['Pacifica', 'Direct Assurance', 'AXA', 'MAIF', 'Macif', 'Matmut', 'Allianz', 'Autre'],
+            'Revenu': ['Salaire', 'CAF', 'France Travail', 'Virement', 'Autre']
+        };
+
         let energyModalState = {
             add: { energySub: 'Eau', provider: '' },
             edit: { energySub: 'Eau', provider: '' }
@@ -1794,6 +1842,39 @@
                 box.classList.add('hidden');
                 if (nameInput) nameInput.required = true;
             }
+            renderCategorySuggestions(mode, cat);
+        }
+
+        function renderCategorySuggestions(mode, cat) {
+            const wrap = document.getElementById(mode + '-cat-suggestions-wrap');
+            const container = document.getElementById(mode + '-cat-suggestions');
+            if (!wrap || !container) return;
+            const list = CATEGORY_SUGGESTIONS[cat];
+            if (!list || list.length === 0) {
+                wrap.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            wrap.classList.remove('hidden');
+            const nameVal = (document.getElementById(mode === 'add' ? 'op-name' : 'edit-op-name')?.value || '').trim();
+            container.innerHTML = list.map(item => {
+                const active = nameVal.toLowerCase() === item.toLowerCase();
+                return `<button type="button" onclick="pickCategorySuggestion('${mode}','${item.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'}">${item}</button>`;
+            }).join('');
+        }
+
+        function pickCategorySuggestion(mode, name) {
+            const input = document.getElementById(mode === 'add' ? 'op-name' : 'edit-op-name');
+            if (input) {
+                if (name !== 'Autre') {
+                    input.value = name;
+                } else {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+            const cat = document.getElementById(mode === 'add' ? 'op-category' : 'edit-op-category')?.value;
+            renderCategorySuggestions(mode, cat);
         }
 
         function selectEnergySub(mode, sub) {
@@ -2468,10 +2549,10 @@
                             <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                                 <span class="w-8 h-8 rounded-xl bg-white/80 border border-slate-200/60 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-extrabold ${titleColorClass} truncate flex items-center flex-wrap ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
-                                        <span class="truncate">${cleanName}</span>${catBadge}${instBadge}${postponedBadge}
+                                    <p class="text-xs font-extrabold ${titleColorClass} truncate flex items-center flex-wrap gap-y-0.5 ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm truncate max-w-full">${cleanName}</span>${catBadge}${instBadge}${postponedBadge}
                                     </p>
-                                    <p class="text-[10px] text-slate-500 truncate">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}`}</p>
+                                    <p class="text-[10px] text-slate-500 truncate mt-0.5">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${it.category || 'Autre'} • Le ${it.day || 1} ${monthName}`}</p>
                                 </div>
                             </div>
                         </div>
@@ -2737,7 +2818,34 @@
 
         function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
         function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
-        function openAddModal() { toggleEnergySubcategory('add'); openModal('add-modal'); }
+        function openAddModal() { toggleEnergySubcategory('add'); selectAddFrequency('once'); syncAddModalTypeUI(); openModal('add-modal'); }
+        function selectAddFrequency(val) {
+            const hidden = document.getElementById('op-frequency');
+            if (hidden) hidden.value = val;
+            const hints = {
+                once: 'Ponctuelle : ce mois uniquement',
+                recurring: 'Récurrente : répétée automatiquement chaque mois',
+                '2': 'Paiement en 2x (1/2 → 2/2)',
+                '3': 'Paiement en 3x (1/3 → 3/3)',
+                '4': 'Paiement en 4x (1/4 → 4/4)'
+            };
+            const hintEl = document.getElementById('freq-pill-hint');
+            if (hintEl) hintEl.textContent = hints[val] || '';
+            ['once', 'recurring', '2', '3', '4'].forEach(k => {
+                const btn = document.getElementById('freq-pill-' + k);
+                if (!btn) return;
+                btn.className = k === val
+                    ? 'py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-[10px] font-extrabold shadow-sm transition'
+                    : 'py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-bold hover:bg-slate-100 transition';
+            });
+        }
+        function syncAddModalTypeUI() {
+            const type = document.querySelector('input[name="op-type"]:checked')?.value || 'expense';
+            const btn = document.getElementById('add-op-submit-btn');
+            const sub = document.getElementById('add-modal-subtitle');
+            if (btn) btn.textContent = type === 'income' ? '+ Ajouter le revenu' : '+ Ajouter la facture';
+            if (sub) sub.textContent = type === 'income' ? 'Enregistrer une entrée d’argent' : 'Enregistrer une dépense ou un prélèvement';
+        }
         function openSettingsModal() { syncNotificationSettingsUI(); syncUserProfileUI(); openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
 
