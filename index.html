@@ -1145,8 +1145,8 @@
             '🧰 Nouveau menu Outils : Notes (courses + total auto en €), Promo & Comparateur €/kg',
             '🏷️ Calculateur de remise avec boutons rapides (-10%, -20%, -30%, -50%)',
             '⚖️ Comparateur prix au kilo / litre (Produit A vs B) avec Meilleure affaire',
-            '📅 Calendrier intégré avec fêtes, jours fériés français et rappels',
-            '☁️ Codes Cloud BF-XXXXXX (6 caractères) ultra sécurisés'
+            '📅 Calendrier intégré réglé automatiquement sur la date du jour',
+            '💡 Plus de 25 astuces personnalisées et bienveillantes selon ton budget'
         ];
 
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
@@ -1263,9 +1263,9 @@
         }
 
         function openCalendarModal() {
-            calViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
             const now = new Date();
-            calSelectedDay = (calViewDate.getFullYear() === now.getFullYear() && calViewDate.getMonth() === now.getMonth()) ? now.getDate() : 1;
+            calViewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            calSelectedDay = now.getDate();
             const form = document.getElementById('cal-add-form');
             if (form) form.classList.add('hidden');
             renderCalendar();
@@ -2259,21 +2259,55 @@
 
         function getSmartTips(remaining, totalIncome, expenses, upcoming, splits) {
             const tips = [];
+
+            // --- 1. Conseils liés à la situation en cours ---
             if (remaining < 0) {
                 tips.push({ icon: '🛡️', title: 'On respire', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Clique sur une facture à venir pour la reporter et souffler un peu.` });
                 tips.push({ icon: '⚠️', title: 'Petit point d’attention', text: 'Ton budget est dans le rouge ce mois-ci. Prends 5 minutes pour revoir tes priorités.' });
             } else if (totalIncome > 0 && remaining < totalIncome * 0.1) {
                 tips.push({ icon: '⚖️', title: 'Marge serrée', text: `Il te reste ${formatMoney(remaining)} pour le mois. Évite les achats impulsifs quelques jours pour garder l’équilibre.` });
+            } else if (totalIncome > 0 && remaining > 0) {
+                tips.push({ icon: '🌱', title: 'Belle marge', text: `Il te reste ${formatMoney(remaining)} ce mois-ci : tu peux en glisser une petite partie sur un Livret !` });
             }
+
             if (splits.length >= 2) {
-                tips.push({ icon: '💳', title: 'Astuce 3x / 4x', text: `Tu as ${splits.length} paiements échelonnés en cours.` });
+                tips.push({ icon: '💳', title: 'Astuce 3x / 4x', text: `Tu as ${splits.length} paiements échelonnés en cours. Vérifie bien la fin de chacun avant d’en reprendre un.` });
+            } else if (splits.length === 1) {
+                tips.push({ icon: '💳', title: 'Suivi 3x / 4x', text: 'Tu as un paiement en plusieurs fois actif : il est bien compté dans ton reste à vivre.' });
             }
+
             if (upcoming.length > 0) {
                 const nextUp = [...upcoming].sort((a, b) => (a.day || 1) - (b.day || 1))[0];
                 tips.push({ icon: '📅', title: 'Prochaine échéance', text: `Pense à « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` });
             }
+
+            // --- 2. Carte bleue & achat facile (doux et sans jugement) ---
+            tips.push({ icon: '⏳', title: 'La règle des 24h', text: 'Une envie soudaine en ligne ? Laisse l’article dans le panier 24h. Si tu en as toujours envie demain, c’est que c’était utile.' });
+            tips.push({ icon: '💳', title: 'Sans jugement', text: 'Payer en un clic, c’est fait pour être tentant. Retirer sa carte enregistrée sur 1 ou 2 applis redonne juste le temps de réfléchir.' });
+            tips.push({ icon: '🛒', title: 'Avant de valider', text: 'Utilise « Puis-je me le permettre ? » avant un achat plaisir : voir l’impact sur le jour par jour aide vraiment.' });
+            tips.push({ icon: '🎁', title: 'Droit au plaisir', text: 'Se faire plaisir, c’est normal et sain ! Le secret, c’est juste de le prévoir tranquillement dans le budget du mois.' });
+            tips.push({ icon: '📱', title: 'Paiement sans contact', text: 'Les petits paiements de 5 ou 10 € s’accumulent vite sans qu’on les voie. Un coup d’œil le soir suffit pour garder le cap.' });
+            tips.push({ icon: '🧘', title: 'Pause anti-stress', text: 'On achète parfois juste pour se changer les idées. Un petit tour dehors ou une pause café aide souvent tout autant.' });
+
+            // --- 3. Astuces courses & outils BudgetFlow ---
             tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Utilise 🧰 Outils à côté de la recherche pour tes listes de courses, calculer une promo ou comparer le prix au kilo !' });
+            tips.push({ icon: '⚖️', title: 'Piège du grand format', text: 'Le plus gros paquet n’est pas toujours moins cher : vérifie en 2 secondes avec le comparateur €/kg dans 🧰 Outils.' });
+            tips.push({ icon: '🏷️', title: 'Calcul de remise', text: 'En rayon, le bouton Promo de 🧰 Outils te donne tout de suite le vrai prix après -10%, -20%, -30% ou -50%.' });
+            tips.push({ icon: '📝', title: 'Liste avant d’y aller', text: 'Noter ses courses dans 🧰 Outils (avec les prix) évite les surprises à la caisse et calcule le total tout seul.' });
+            tips.push({ icon: '🥪', title: 'Astuce supermarché', text: 'Faire ses courses après avoir mangé réduit vraiment les achats d’envie au passage en caisse.' });
+
+            // --- 4. Factures, abonnements & sérénité ---
+            tips.push({ icon: '📺', title: 'Tri des abonnements', text: 'Pense à regarder une fois par mois si tu utilises toujours tous tes abonnements (streaming, applis, sport).' });
+            tips.push({ icon: '⚡', title: 'Énergie & contrats', text: 'Comparer son contrat électricité, mobile ou assurance une fois par an peut libérer 15 à 30 € par mois.' });
+            tips.push({ icon: '✅', title: 'Listes propres', text: 'Coche la case verte à gauche d’une facture dès qu’elle est passée : elle se range toute seule dans Validées ✅.' });
+            tips.push({ icon: '🏁', title: 'Coller à la vraie vie', text: 'Si tu démarres déjà en positif ou à découvert, ajuste ton « Solde de départ » pour que le reste à vivre soit exact.' });
+            tips.push({ icon: '🐷', title: 'Petits pas d’épargne', text: 'Même 10 ou 20 € mis de côté sur un Livret en début de mois font une vraie différence sur l’année.' });
+            tips.push({ icon: '☁️', title: 'Sauvegarde tranquille', text: 'Pense à enregistrer ton code Cloud BF-XXXXXX dans Paramètres pour ne jamais perdre ton budget.' });
+            tips.push({ icon: '📅', title: 'Calendrier intégré', text: 'Le bouton 📅 en haut t’ouvre le calendrier du mois avec tes prélèvements, rappels et jours fériés.' });
+            tips.push({ icon: '👁', title: 'Mode discrétion', text: 'En public ou dans les transports, appuie sur l’œil 👁 en haut pour masquer tous tes montants en un instant.' });
             tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
+            tips.push({ icon: '💚', title: 'Chaque mois est neuf', text: 'Un mois un peu compliqué ne définit rien. Tu as déjà le bon réflexe en gardant un œil sur tes comptes !' });
+
             return tips;
         }
 
