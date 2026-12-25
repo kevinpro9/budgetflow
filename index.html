@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="google-site-verification" content="eNyIQGE8XOLuOMtUiv3_kbs8Aed5KPQvu4jz2X1md9g" />
     <link rel="manifest" href="manifest.json">
-    <title>BudgetFlow - v1.9.2</title>
+    <title>BudgetFlow - v1.9.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         html {
@@ -50,7 +50,7 @@
         </div>
     </div>
 
-    <!-- Guide rapide d'utilisation (Onboarding 3 étapes) -->
+    <!-- Guide rapide d'utilisation (Onboarding 4 étapes) -->
     <div id="guide-modal" class="fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
             <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-5 pb-4 text-white">
@@ -61,7 +61,7 @@
                 <div class="mt-4 flex items-center gap-3">
                     <div id="guide-icon" class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">➕</div>
                     <div class="min-w-0">
-                        <p id="guide-step-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/90">Étape 1 sur 3</p>
+                        <p id="guide-step-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/90">Étape 1 sur 4</p>
                         <h3 id="guide-title" class="text-base font-extrabold leading-tight">Ajoute & organise</h3>
                     </div>
                 </div>
@@ -77,6 +77,7 @@
                     <span id="guide-dot-0" class="h-1.5 w-6 rounded-full bg-emerald-600 transition-all duration-300"></span>
                     <span id="guide-dot-1" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
                     <span id="guide-dot-2" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
+                    <span id="guide-dot-3" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -155,7 +156,7 @@
             <!-- Ligne 3 : Sélecteur de mois -->
             <div id="month-selector-row" class="flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1.5 border border-white/10">
                 <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">‹</button>
-                <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">24 décembre 2026</span>
+                <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">25 décembre 2026</span>
                 <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">›</button>
             </div>
 
@@ -293,10 +294,15 @@
             <button type="button" id="tab-income" onclick="setTab('income')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0">Revenus (0)</button>
         </section>
 
-        <!-- Barre de recherche -->
-        <section class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
-            <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+        <!-- Barre de recherche + Bouton Outils -->
+        <section class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+                <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            </div>
+            <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 text-emerald-900 text-xs font-extrabold shadow-sm flex items-center gap-1.5 flex-shrink-0 active:scale-95 transition" title="Outils : Notes, Promo & €/kg">
+                <span>🧰</span><span>Outils</span>
+            </button>
         </section>
 
         <!-- Filtres de statut -->
@@ -416,6 +422,160 @@
     <!-- Input fichier caché pour l'import JSON -->
     <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
+    <!-- MODALE OUTILS (Notes, Promo & €/kg — sans calculatrice) -->
+    <div id="tools-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-4 pt-3.5 pb-3 text-white flex-shrink-0 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base">🧰</span>
+                        <div>
+                            <h3 class="text-sm font-extrabold leading-tight">Outils</h3>
+                            <p class="text-[10px] text-emerald-100 font-semibold">Courses malines &amp; économies</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeModal('tools-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
+                </div>
+
+                <!-- Sélecteur d'onglets "pilule" -->
+                <div class="grid grid-cols-3 gap-1 bg-black/15 p-1 rounded-2xl border border-white/10">
+                    <button type="button" id="tools-tab-notes" onclick="switchToolsTab('notes')" class="py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm transition">📝 Notes</button>
+                    <button type="button" id="tools-tab-promo" onclick="switchToolsTab('promo')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition">🏷️ Promo</button>
+                    <button type="button" id="tools-tab-compare" onclick="switchToolsTab('compare')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition">⚖️ €/kg</button>
+                </div>
+            </div>
+
+            <!-- ONGLET 1 : NOTES INTELLIGENTES -->
+            <div id="tools-pane-notes" class="flex-1 flex flex-col overflow-hidden">
+                <!-- Vue LISTE des notes -->
+                <div id="notes-list-view" class="p-4 space-y-3 overflow-y-auto no-scrollbar flex-1">
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]">🔎</span>
+                            <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Rechercher une note..." class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200/70 text-[11px] font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        </div>
+                        <button type="button" onclick="createNewNote('checklist')" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm transition">+ Liste</button>
+                        <button type="button" onclick="createNewNote('text')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm transition">+ Note</button>
+                    </div>
+                    <div id="notes-cards-container" class="space-y-2"></div>
+                </div>
+
+                <!-- Vue ÉDITEUR d'une note -->
+                <div id="notes-editor-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70 flex-shrink-0">
+                        <button type="button" onclick="backToNotesList()" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-extrabold hover:bg-slate-100 transition">‹ Notes</button>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="note-pin-btn" onclick="toggleCurrentNotePin()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-center transition" title="Épingler">📌</button>
+                            <button type="button" id="note-mode-btn" onclick="toggleCurrentNoteMode()" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700 transition">☑️ Liste</button>
+                            <button type="button" onclick="deleteCurrentNote()" class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs flex items-center justify-center transition" title="Supprimer">🗑️</button>
+                        </div>
+                    </div>
+
+                    <div id="note-editor-body" class="p-4 space-y-3 overflow-y-auto no-scrollbar flex-1 bg-white">
+                        <input type="text" id="note-title-input" oninput="updateCurrentNoteTitle()" placeholder="Titre (ex : Courses Lidl, Idées cadeaux...)" class="w-full text-sm font-extrabold text-slate-900 bg-transparent border-b border-slate-200/80 pb-1.5 focus:outline-none focus:border-emerald-500">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setNoteColor('white')" class="w-5 h-5 rounded-full bg-white border-2 border-slate-300"></button>
+                            <button type="button" onclick="setNoteColor('emerald')" class="w-5 h-5 rounded-full bg-emerald-100 border-2 border-emerald-300"></button>
+                            <button type="button" onclick="setNoteColor('amber')" class="w-5 h-5 rounded-full bg-amber-100 border-2 border-amber-300"></button>
+                            <button type="button" onclick="setNoteColor('sky')" class="w-5 h-5 rounded-full bg-sky-100 border-2 border-sky-300"></button>
+                            <button type="button" onclick="setNoteColor('rose')" class="w-5 h-5 rounded-full bg-rose-100 border-2 border-rose-300"></button>
+                        </div>
+                        <textarea id="note-text-input" oninput="updateCurrentNoteText()" rows="7" placeholder="Écris librement… Dès que tu mets un prix (ex: Café 3,50€ ou Veste 45€), le total se calcule tout seul en bas !" class="hidden w-full bg-transparent text-xs font-medium text-slate-800 leading-relaxed focus:outline-none resize-none"></textarea>
+                        <div id="note-checklist-wrap" class="space-y-2">
+                            <form onsubmit="addChecklistItem(event)" class="flex items-center gap-1.5">
+                                <input type="text" id="note-new-item-input" placeholder="Ex : Pâtes 2,40€ ou Lait" class="flex-1 px-3 py-2 rounded-xl bg-white/90 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                                <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+</button>
+                            </form>
+                            <div id="note-checklist-items" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+
+                    <div id="note-total-bar" class="px-3.5 py-2.5 bg-emerald-50/95 border-t border-emerald-200/80 flex items-center justify-between gap-2 flex-shrink-0">
+                        <div>
+                            <p class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Total détecté</p>
+                            <p id="note-detected-total" class="text-sm font-black text-emerald-950">0,00 €</p>
+                        </div>
+                        <button type="button" onclick="sendNoteTotalToBudgetFlow()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition whitespace-nowrap">+ Ajouter au budget</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ONGLET 2 : CALCULATEUR DE PROMO / REMISE -->
+            <div id="tools-pane-promo" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+                <div class="space-y-2.5">
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Prix de départ (€)</span>
+                        <input type="number" step="0.01" min="0" id="promo-price-input" oninput="updatePromoCalc()" placeholder="Ex : 89,90" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-base font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                    <div class="space-y-1.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Remise (%)</span>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="setQuickPromo(10)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition">-10%</button>
+                            <button type="button" onclick="setQuickPromo(20)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition">-20%</button>
+                            <button type="button" onclick="setQuickPromo(30)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition">-30%</button>
+                            <button type="button" onclick="setQuickPromo(50)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition">-50%</button>
+                        </div>
+                        <div class="flex items-center gap-2 pt-0.5">
+                            <input type="number" step="1" min="0" max="100" id="promo-percent-input" oninput="updatePromoCalc()" placeholder="Autre remise (ex : 15)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                            <span class="text-xs font-extrabold text-slate-500">%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white border border-emerald-200/90 rounded-3xl p-4 text-center space-y-1.5 shadow-sm">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Prix final à payer</p>
+                    <p id="promo-final-price" class="text-3xl font-black text-emerald-950 tracking-tight">0,00 €</p>
+                    <span id="promo-saved-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">💰 Tu économises 0,00 €</span>
+                </div>
+                <button type="button" onclick="addPromoPurchaseToBudget()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ Ajouter cet achat au budget</button>
+            </div>
+
+            <!-- ONGLET 3 : COMPARATEUR PRIX AU KILO / LITRE -->
+            <div id="tools-pane-compare" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+                <p class="text-[11px] text-slate-500 leading-snug">Compare deux paquets en 2 secondes pour savoir lequel est <strong>vraiment</strong> moins cher :</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div id="cmp-card-a" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-slate-800">Produit A</span>
+                            <span id="cmp-badge-a" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-extrabold">🏆 Top</span>
+                        </div>
+                        <input type="number" step="0.01" min="0" id="cmp-price-a" oninput="updateUnitCompare()" placeholder="Prix (€)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                        <div class="flex items-center gap-1">
+                            <input type="number" step="0.01" min="0" id="cmp-qty-a" oninput="updateUnitCompare()" placeholder="Poids" class="w-full min-w-0 px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                            <select id="cmp-unit-a" onchange="updateUnitCompare()" class="px-1 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                                <option value="ml">mL</option>
+                                <option value="l">L</option>
+                            </select>
+                        </div>
+                        <p id="cmp-res-a" class="text-[10px] font-extrabold text-slate-500 text-center pt-0.5">—</p>
+                    </div>
+                    <div id="cmp-card-b" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-slate-800">Produit B</span>
+                            <span id="cmp-badge-b" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-extrabold">🏆 Top</span>
+                        </div>
+                        <input type="number" step="0.01" min="0" id="cmp-price-b" oninput="updateUnitCompare()" placeholder="Prix (€)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                        <div class="flex items-center gap-1">
+                            <input type="number" step="0.01" min="0" id="cmp-qty-b" oninput="updateUnitCompare()" placeholder="Poids" class="w-full min-w-0 px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                            <select id="cmp-unit-b" onchange="updateUnitCompare()" class="px-1 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
+                                <option value="g">g</option>
+                                <option value="kg" selected>kg</option>
+                                <option value="ml">mL</option>
+                                <option value="l">L</option>
+                            </select>
+                        </div>
+                        <p id="cmp-res-b" class="text-[10px] font-extrabold text-slate-500 text-center pt-0.5">—</p>
+                    </div>
+                </div>
+                <div id="cmp-verdict-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-center">
+                    <p id="cmp-verdict-text" class="text-xs font-bold text-slate-500">Entre les prix et poids des deux produits pour voir le gagnant.</p>
+                </div>
+                <button type="button" onclick="resetUnitCompare()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Effacer la comparaison</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modale Calendrier du mois -->
     <div id="calendar-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col">
@@ -453,7 +613,7 @@
                 <!-- Détail du jour sélectionné -->
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p id="cal-selected-label" class="text-xs font-extrabold text-slate-800 capitalize">24 décembre</p>
+                        <p id="cal-selected-label" class="text-xs font-extrabold text-slate-800 capitalize">25 décembre</p>
                         <button type="button" onclick="toggleCalAddForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">+ Ajouter</button>
                     </div>
 
@@ -722,7 +882,7 @@
 
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openGuideModal(0);" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
-                    <span>❓ Guide rapide (3 étapes)</span><span>›</span>
+                    <span>❓ Guide rapide (4 étapes)</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
                     <span>☁️ Sauvegarde & Données</span><span>›</span>
@@ -805,7 +965,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.9.2</span>
+                <span class="text-xs font-bold text-slate-400">v1.9.5</span>
             </div>
             <h3 class="text-base font-extrabold text-slate-900">Ce qui change dans cette version</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -947,13 +1107,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.9.2';
+        const APP_VERSION = '1.9.5';
         const APP_RELEASE_NOTES = [
+            '🧰 Nouveau menu Outils : Notes (courses + total auto en €), Promo & Comparateur €/kg',
+            '🏷️ Calculateur de remise avec boutons rapides (-10%, -20%, -30%, -50%)',
+            '⚖️ Comparateur prix au kilo / litre (Produit A vs B) avec Meilleure affaire',
             '📅 Calendrier intégré avec fêtes, jours fériés français et rappels',
-            '☁️ Codes Cloud BF-XXXXXX (6 caractères) ultra sécurisés',
-            '🔔 Notifications système : rappels doux, discrets et regroupés',
-            '⚡ Sous-menus fournisseurs sous Énergie (EDF, Eau du Grand Lyon, Engie...)',
-            '🎨 Thèmes pastel doux et badges pour chaque catégorie'
+            '☁️ Codes Cloud BF-XXXXXX (6 caractères) ultra sécurisés'
         ];
 
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
@@ -963,6 +1123,7 @@
         const WELCOME_PROFILE_SHOWN_KEY = 'budgetflow_welcome_profile_shown_v1';
         const GUIDE_SHOWN_KEY = 'budgetflow_guide_shown_v1';
         const CAL_EVENTS_KEY = 'budgetflow_cal_events_v1';
+        const NOTES_KEY = 'budgetflow_notes_v1';
         let inAppBannerTimer = null;
         let currentGuideStep = 0;
 
@@ -998,6 +1159,16 @@
                     { icon: '🛒', title: 'Puis-je me le permettre ?', text: 'Teste un achat avant de craquer', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
                     { icon: '🛡️', title: 'Plan anti-découvert', text: 'Un plan positif pour revenir dans le vert', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' },
                     { icon: '☁️', title: 'Code Cloud BF-XXXXXX', text: 'Retrouve tout sur un autre téléphone (Paramètres)', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
+                ]
+            },
+            {
+                icon: '🧰',
+                title: 'Outils malins intégrés',
+                desc: 'Tout ce qu’il te faut au supermarché pour dépenser moins, accessible à côté de la barre de recherche.',
+                pills: [
+                    { icon: '📝', title: 'Notes & Courses', text: 'Total automatique en € + ajout au budget en 1 tap', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '🏷️', title: 'Promo & Remises', text: 'Boutons -10%, -20%, -30%, -50% et économie calculée', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' },
+                    { icon: '⚖️', title: 'Comparateur €/kg & €/L', text: 'Repère instantanément la meilleure affaire en rayon', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
                 ]
             }
         ];
@@ -2019,6 +2190,7 @@
                 const nextUp = [...upcoming].sort((a, b) => (a.day || 1) - (b.day || 1))[0];
                 tips.push({ icon: '📅', title: 'Prochaine échéance', text: `Pense à « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` });
             }
+            tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Utilise 🧰 Outils à côté de la recherche pour tes listes de courses, calculer une promo ou comparer le prix au kilo !' });
             tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
             return tips;
         }
@@ -2908,6 +3080,150 @@
             }
             showToast('⏳ Bientôt disponible sur Google Play !');
         }
+
+        // --- OUTILS : NOTES, PROMO & €/KG ---
+        let notesList = [];
+        try { notesList = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch (e) { notesList = []; }
+        if (!Array.isArray(notesList)) notesList = [];
+        let currentNoteId = null;
+        const NOTE_COLOR_CLASSES = {
+            white: 'bg-white border-slate-200',
+            emerald: 'bg-emerald-50 border-emerald-200',
+            amber: 'bg-amber-50 border-amber-200',
+            sky: 'bg-sky-50 border-sky-200',
+            rose: 'bg-rose-50 border-rose-200'
+        };
+        function saveNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesList)); } catch (e) {} }
+        function openToolsModal(tab = 'notes') { backToNotesList(); switchToolsTab(tab); openModal('tools-modal'); }
+        function switchToolsTab(tab) {
+            ['notes', 'promo', 'compare'].forEach(t => {
+                document.getElementById(`tools-pane-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tools-tab-${t}`).className = t === tab
+                    ? 'py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm transition'
+                    : 'py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition';
+            });
+        }
+        function extractEuroTotal(str) {
+            if (!str) return 0;
+            const regex = /(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)/gi;
+            let m, sum = 0;
+            while ((m = regex.exec(str)) !== null) {
+                const v = parseFloat(m[1].replace(',', '.'));
+                if (!isNaN(v)) sum += v;
+            }
+            return sum;
+        }
+        function getNoteTotal(n) {
+            if (!n) return 0;
+            if (n.mode === 'checklist') return (n.items || []).reduce((s, i) => s + extractEuroTotal(i.text), 0);
+            return extractEuroTotal(n.text);
+        }
+        function getCurrentNote() { return notesList.find(n => n.id === currentNoteId) || null; }
+        function createNewNote(mode = 'checklist') {
+            const note = { id: 'note_' + Date.now(), title: mode === 'checklist' ? 'Liste de courses' : 'Nouvelle note', mode, color: 'emerald', pinned: false, text: '', items: [], updatedAt: Date.now() };
+            notesList.unshift(note); saveNotes(); openNoteEditor(note.id);
+        }
+        function backToNotesList() { currentNoteId = null; document.getElementById('notes-editor-view').classList.add('hidden'); document.getElementById('notes-list-view').classList.remove('hidden'); renderNotesList(); }
+        function renderNotesList() {
+            const q = (document.getElementById('notes-search')?.value || '').toLowerCase();
+            let list = [...notesList].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (q) list = list.filter(n => (n.title || '').toLowerCase().includes(q) || (n.text || '').toLowerCase().includes(q));
+            const c = document.getElementById('notes-cards-container');
+            if (!c) return;
+            if (list.length === 0) { c.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400 font-semibold">Aucune note pour le moment.<br>Clique sur <strong>+ Liste</strong> pour tes courses !</div>`; return; }
+            c.innerHTML = list.map(n => {
+                const tot = getNoteTotal(n);
+                const cls = NOTE_COLOR_CLASSES[n.color] || NOTE_COLOR_CLASSES.white;
+                return `<button type="button" onclick="openNoteEditor('${n.id}')" class="w-full text-left p-3 rounded-2xl border ${cls} shadow-sm flex items-center justify-between gap-2">
+                    <div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 truncate">${n.pinned ? '📌 ' : ''}${n.title || 'Sans titre'}</p><p class="text-[10px] text-slate-500">${n.mode === 'checklist' ? `${(n.items || []).length} article(s)` : 'Note libre'}</p></div>
+                    ${tot > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap">${formatMoney(tot)}</span>` : ''}
+                </button>`;
+            }).join('');
+        }
+        function openNoteEditor(id) {
+            const n = notesList.find(x => x.id === id); if (!n) return;
+            currentNoteId = id;
+            document.getElementById('notes-list-view').classList.add('hidden');
+            document.getElementById('notes-editor-view').classList.remove('hidden');
+            document.getElementById('note-title-input').value = n.title || '';
+            document.getElementById('note-text-input').value = n.text || '';
+            applyNoteEditorUI(n);
+        }
+        function applyNoteEditorUI(n) {
+            document.getElementById('note-editor-body').className = `p-4 space-y-3 overflow-y-auto no-scrollbar flex-1 ${(NOTE_COLOR_CLASSES[n.color] || NOTE_COLOR_CLASSES.white).split(' ')[0]}`;
+            document.getElementById('note-pin-btn').className = `w-8 h-8 rounded-xl border text-xs flex items-center justify-center ${n.pinned ? 'bg-amber-100 border-amber-300' : 'bg-white border-slate-200'}`;
+            document.getElementById('note-mode-btn').textContent = n.mode === 'checklist' ? '📝 Texte' : '☑️ Liste';
+            document.getElementById('note-text-input').classList.toggle('hidden', n.mode === 'checklist');
+            document.getElementById('note-checklist-wrap').classList.toggle('hidden', n.mode !== 'checklist');
+            if (n.mode === 'checklist') renderChecklistItems(n);
+            document.getElementById('note-detected-total').textContent = formatMoney(getNoteTotal(n));
+        }
+        function renderChecklistItems(n) {
+            const el = document.getElementById('note-checklist-items');
+            const arr = [...(n.items || [])].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+            el.innerHTML = arr.length ? arr.map(i => `<div class="flex items-center justify-between gap-2 bg-white/80 rounded-xl px-2.5 py-2 border border-slate-200/70"><label class="flex items-center gap-2 min-w-0 flex-1"><input type="checkbox" ${i.done ? 'checked' : ''} onchange="toggleCheckItem('${i.id}')" class="w-4 h-4 accent-emerald-600"><span class="text-xs font-semibold truncate ${i.done ? 'line-through text-slate-400' : 'text-slate-800'}">${i.text}</span></label><button onclick="delCheckItem('${i.id}')" class="text-slate-400 hover:text-rose-500 font-bold">×</button></div>`).join('') : `<p class="text-[11px] text-slate-400 text-center py-2">Ajoute un article (ex : Pommes 3,20€)</p>`;
+        }
+        function addChecklistItem(e) { e.preventDefault(); const n = getCurrentNote(); const inp = document.getElementById('note-new-item-input'); const t = inp.value.trim(); if (!n || !t) return; n.items = n.items || []; n.items.push({ id: 'i_' + Date.now(), text: t, done: false }); n.updatedAt = Date.now(); inp.value = ''; saveNotes(); applyNoteEditorUI(n); }
+        function toggleCheckItem(id) { const n = getCurrentNote(); const it = (n?.items || []).find(i => i.id === id); if (it) { it.done = !it.done; saveNotes(); applyNoteEditorUI(n); } }
+        function delCheckItem(id) { const n = getCurrentNote(); if (n) { n.items = (n.items || []).filter(i => i.id !== id); saveNotes(); applyNoteEditorUI(n); } }
+        function updateCurrentNoteTitle() { const n = getCurrentNote(); if (n) { n.title = document.getElementById('note-title-input').value; n.updatedAt = Date.now(); saveNotes(); } }
+        function updateCurrentNoteText() { const n = getCurrentNote(); if (n) { n.text = document.getElementById('note-text-input').value; n.updatedAt = Date.now(); saveNotes(); document.getElementById('note-detected-total').textContent = formatMoney(getNoteTotal(n)); } }
+        function toggleCurrentNotePin() { const n = getCurrentNote(); if (n) { n.pinned = !n.pinned; saveNotes(); applyNoteEditorUI(n); } }
+        function toggleCurrentNoteMode() { const n = getCurrentNote(); if (n) { n.mode = n.mode === 'checklist' ? 'text' : 'checklist'; saveNotes(); applyNoteEditorUI(n); } }
+        function setNoteColor(c) { const n = getCurrentNote(); if (n) { n.color = c; saveNotes(); applyNoteEditorUI(n); } }
+        function deleteCurrentNote() { notesList = notesList.filter(n => n.id !== currentNoteId); saveNotes(); backToNotesList(); }
+        function sendNoteTotalToBudgetFlow() {
+            const n = getCurrentNote(); const total = getNoteTotal(n);
+            if (!n || total <= 0) { showToast("Ajoute un prix en € d'abord"); return; }
+            const monthKey = getMonthKey(currentDate);
+            items.push({ id: 'op_' + Date.now(), accountId: activeAccountId, type: 'expense', name: (n.title || 'Courses').trim(), amount: Number(total.toFixed(2)), day: new Date().getDate(), category: 'Courses', paid: false, paidMonths: {}, skippedMonths: [], month: monthKey, startMonth: monthKey, recurring: false, installmentTotal: 0 });
+            saveItems(); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(total)} ajouté à ton budget !`);
+        }
+
+        // Promo
+        function setQuickPromo(pct) { document.getElementById('promo-percent-input').value = pct; updatePromoCalc(); }
+        function updatePromoCalc() {
+            const price = parseFloat(document.getElementById('promo-price-input')?.value || '0');
+            const pct = parseFloat(document.getElementById('promo-percent-input')?.value || '0');
+            const finalEl = document.getElementById('promo-final-price');
+            const savedEl = document.getElementById('promo-saved-badge');
+            if (isNaN(price) || price <= 0 || isNaN(pct) || pct < 0) { finalEl.textContent = formatMoney(0); savedEl.textContent = `💰 Tu économises ${formatMoney(0)}`; return; }
+            const clamped = Math.min(100, pct), saved = price * (clamped / 100);
+            finalEl.textContent = formatMoney(price - saved);
+            savedEl.textContent = `💰 Tu économises ${formatMoney(saved)}`;
+        }
+        function addPromoPurchaseToBudget() {
+            const price = parseFloat(document.getElementById('promo-price-input')?.value || '0');
+            const pct = parseFloat(document.getElementById('promo-percent-input')?.value || '0');
+            if (isNaN(price) || price <= 0) { showToast("Entre d'abord un prix de départ"); return; }
+            const clamped = Math.max(0, Math.min(100, isNaN(pct) ? 0 : pct));
+            const finalPrice = Number((price * (1 - clamped / 100)).toFixed(2));
+            const monthKey = getMonthKey(currentDate);
+            items.push({ id: 'op_' + Date.now(), accountId: activeAccountId, type: 'expense', name: clamped > 0 ? `Achat en promo (-${clamped}%)` : 'Achat', amount: finalPrice, day: new Date().getDate(), category: 'Autre', paid: false, paidMonths: {}, skippedMonths: [], month: monthKey, startMonth: monthKey, recurring: false, installmentTotal: 0 });
+            saveItems(); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(finalPrice)} ajouté à ton budget !`);
+        }
+
+        // Comparateur €/kg
+        function normQty(q, u) { return (u === 'g' || u === 'ml') ? q / 1000 : q; }
+        function updateUnitCompare() {
+            const pA = parseFloat(document.getElementById('cmp-price-a').value || '0'), qA = parseFloat(document.getElementById('cmp-qty-a').value || '0'), uA = document.getElementById('cmp-unit-a').value;
+            const pB = parseFloat(document.getElementById('cmp-price-b').value || '0'), qB = parseFloat(document.getElementById('cmp-qty-b').value || '0'), uB = document.getElementById('cmp-unit-b').value;
+            const lA = (uA === 'ml' || uA === 'l') ? 'L' : 'kg', lB = (uB === 'ml' || uB === 'l') ? 'L' : 'kg';
+            const perA = (pA > 0 && normQty(qA, uA) > 0) ? pA / normQty(qA, uA) : null;
+            const perB = (pB > 0 && normQty(qB, uB) > 0) ? pB / normQty(qB, uB) : null;
+            document.getElementById('cmp-res-a').textContent = perA !== null ? `${formatMoney(perA)} / ${lA}` : '—';
+            document.getElementById('cmp-res-b').textContent = perB !== null ? `${formatMoney(perB)} / ${lB}` : '—';
+            const base = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2 transition-all';
+            const win = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-3 space-y-2 shadow-sm transition-all';
+            document.getElementById('cmp-card-a').className = base; document.getElementById('cmp-card-b').className = base;
+            document.getElementById('cmp-badge-a').classList.add('hidden'); document.getElementById('cmp-badge-b').classList.add('hidden');
+            const vBox = document.getElementById('cmp-verdict-box'), vTxt = document.getElementById('cmp-verdict-text');
+            if (perA === null || perB === null) { vBox.className = 'bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-center'; vTxt.className = 'text-xs font-bold text-slate-500'; vTxt.textContent = 'Entre les prix et poids des deux produits pour voir le gagnant.'; return; }
+            if (Math.abs(perA - perB) < 0.01) { vBox.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center'; vTxt.className = 'text-xs font-extrabold text-amber-900'; vTxt.textContent = '⚖️ Même prix au kilo / litre !'; }
+            else if (perA < perB) { document.getElementById('cmp-card-a').className = win; document.getElementById('cmp-badge-a').classList.remove('hidden'); vBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center'; vTxt.className = 'text-xs font-extrabold text-emerald-900'; vTxt.textContent = `🏆 Produit A est ${Math.round(((perB - perA) / perB) * 100)}% moins cher !`; }
+            else { document.getElementById('cmp-card-b').className = win; document.getElementById('cmp-badge-b').classList.remove('hidden'); vBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center'; vTxt.className = 'text-xs font-extrabold text-emerald-900'; vTxt.textContent = `🏆 Produit B est ${Math.round(((perA - perB) / perA) * 100)}% moins cher !`; }
+        }
+        function resetUnitCompare() { ['cmp-price-a', 'cmp-qty-a', 'cmp-price-b', 'cmp-qty-b'].forEach(id => document.getElementById(id).value = ''); updateUnitCompare(); }
 
         renderAll();
         restartSmartTipTimer();
