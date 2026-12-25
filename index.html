@@ -2717,77 +2717,95 @@
                 return `
                     <div class="flex flex-col items-center gap-1 h-full justify-end">
                         <div class="flex items-end gap-1 w-full justify-center h-20">
-                            <div class="w-2.5 rounded-t bg-emerald-500 transition-all" style="height:${incH}%"></div>
-                            <div class="w-2.5 rounded-t bg-rose-400 transition-all" style="height:${expH}%"></div>
+                            <div class="w-2.5 rounded-t bg-emerald-500 transition-all duration-500" style="height:${incH}%"></div>
+                            <div class="w-2.5 rounded-t bg-rose-400 transition-all duration-500" style="height:${expH}%"></div>
                         </div>
                         <span class="text-[9px] font-bold ${m.isCurrent ? 'text-indigo-900 font-black' : 'text-slate-400'}">${m.label}</span>
                     </div>`;
             }).join('');
         }
 
-        function copyContactEmail() {
-            const temp = document.createElement('textarea');
-            temp.value = CONTACT_EMAIL;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast('📋 E-mail copié !');
-        }
+        function renderDashboard(expenses, totalExpense, ratio) {
+            const totalEl = document.getElementById('dash-total-expense');
+            const centerPctEl = document.getElementById('donut-center-pct');
+            const svg = document.getElementById('donut-chart');
+            const legend = document.getElementById('donut-legend');
+            const upcomingCountEl = document.getElementById('upcoming-count');
+            const upcomingListEl = document.getElementById('upcoming-list');
 
-        async function sendContactFeedback(e) {
-            e.preventDefault();
-            const topic = document.getElementById('contact-topic')?.value || 'Message';
-            const email = (document.getElementById('contact-email')?.value || '').trim();
-            const message = (document.getElementById('contact-message')?.value || '').trim();
-            const status = document.getElementById('contact-status');
-            const btn = document.getElementById('contact-submit-btn');
+            if (totalEl) totalEl.textContent = `${formatMoney(totalExpense)} total`;
+            if (centerPctEl) centerPctEl.textContent = `${ratio}%`;
 
-            if (!message) return;
+            // 1. Donut SVG dynamique par catégorie
+            const palette = ['#059669', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#6366f1', '#64748b'];
+            const byCat = {};
+            expenses.forEach(it => {
+                const cat = it.category || 'Autre';
+                byCat[cat] = (byCat[cat] || 0) + Number(it.amount || 0);
+            });
+            const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+            const r = 46;
+            const c = 2 * Math.PI * r;
 
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = 'Envoi en cours...';
-            }
+            if (svg && legend) {
+                if (totalExpense <= 0 || entries.length === 0) {
+                    svg.innerHTML = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>`;
+                    legend.innerHTML = `<p class="text-[11px] text-slate-400 font-medium">Ajoute une facture pour voir la répartition par catégorie.</p>`;
+                } else {
+                    let offset = 0;
+                    const circles = [`<circle cx="60" cy="60" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>`];
+                    const legendRows = [];
 
-            const payload = {
-                topic,
-                email: email || null,
-                message,
-                appVersion: APP_VERSION,
-                createdAt: Date.now(),
-                dateLabel: new Date().toLocaleString('fr-FR')
-            };
-
-            let sentToCloud = false;
-            if (db && navigator.onLine) {
-                try {
-                    await db.collection('feedbacks').add(payload);
-                    sentToCloud = true;
-                } catch (err) {
-                    console.warn('Firestore feedback error:', err);
+                    entries.forEach(([cat, val], idx) => {
+                        const color = palette[idx % palette.length];
+                        const pct = Math.round((val / totalExpense) * 100);
+                        const segLen = (val / totalExpense) * c;
+                        circles.push(
+                            `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="14" stroke-dasharray="${segLen} ${c}" stroke-dashoffset="${-offset}" stroke-linecap="butt" class="transition-all duration-500"></circle>`
+                        );
+                        offset += segLen;
+                        if (idx < 5) {
+                            legendRows.push(`
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="flex items-center gap-1.5 min-w-0 font-bold text-slate-700 truncate">
+                                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${color}"></span>
+                                        <span class="truncate">${cat}</span>
+                                    </span>
+                                    <span class="font-extrabold text-slate-900 whitespace-nowrap">${pct}%</span>
+                                </div>`);
+                        }
+                    });
+                    svg.innerHTML = circles.join('');
+                    legend.innerHTML = legendRows.join('');
                 }
             }
 
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Envoyer le message 🚀';
-            }
+            // 2. Graphique Évolution sur 6 mois
+            renderHistory6Months();
 
-            if (sentToCloud) {
-                status.className = 'text-[11px] font-bold text-emerald-700 leading-snug rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2';
-                status.textContent = '✅ Merci ! Ton message a bien été envoyé et enregistré.';
-                status.classList.remove('hidden');
-                e.target.reset();
-                showToast('📩 Message envoyé !');
-            } else {
-                const subject = encodeURIComponent(`[BudgetFlow v${APP_VERSION}] ${topic}`);
-                const body = encodeURIComponent(`${message}${email ? `\n\nRépondre à : ${email}` : ''}`);
-                const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-                status.className = 'text-[11px] font-bold text-amber-800 leading-snug rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 space-y-2';
-                status.innerHTML = `<p>📧 L’envoi direct n’a pas abouti. Clique ci-dessous pour ouvrir ton appli e-mail :</p><a href="${mailtoUrl}" class="inline-block px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold transition">Ouvrir mon e-mail</a>`;
-                status.classList.remove('hidden');
-                showToast('📧 Utilise le lien e-mail affiché');
+            // 3. Prochains prélèvements (factures non payées)
+            const upcoming = expenses
+                .filter(e => !e._viewPaid)
+                .sort((a, b) => Number(a.day || 1) - Number(b.day || 1));
+
+            if (upcomingCountEl) upcomingCountEl.textContent = `${upcoming.length} à venir`;
+            if (upcomingListEl) {
+                if (upcoming.length === 0) {
+                    upcomingListEl.innerHTML = `<div class="px-4 py-4 text-center text-[11px] font-semibold text-emerald-700">🎉 Tout est déjà payé pour ce mois-ci !</div>`;
+                } else {
+                    const mName = getCurrentMonthName();
+                    upcomingListEl.innerHTML = upcoming.slice(0, 5).map(u => {
+                        const safeId = String(u.id ?? '').replace(/'/g, "\\'");
+                        return `
+                            <button type="button" onclick="openEditModal('${safeId}')" class="w-full px-4 py-2.5 hover:bg-amber-50/70 flex items-center justify-between gap-2 text-left transition">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-slate-800 truncate">${u.name}</p>
+                                    <p class="text-[10px] text-amber-800/80 font-medium">Le ${u.day || 1} ${mName} • ${u.category || 'Autre'}</p>
+                                </div>
+                                <span class="text-xs font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span>
+                            </button>`;
+                    }).join('');
+                }
             }
         }
 
