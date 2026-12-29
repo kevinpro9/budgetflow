@@ -1204,6 +1204,11 @@
                     <p id="piggy-pct-badge" class="text-[11px] font-extrabold text-rose-700 bg-rose-100 px-3 py-0.5 rounded-full mt-1">0% de l'objectif</p>
                 </div>
 
+                <!-- Message de motivation dynamique selon le palier atteint -->
+                <div id="piggy-motivation-box" class="bg-gradient-to-r from-amber-50 via-rose-50/70 to-emerald-50/70 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-center">
+                    <p id="piggy-motivation-text" class="text-[11px] font-bold text-slate-700 leading-snug">Glisse ta première pièce : chaque petit pas compte ! 🌱</p>
+                </div>
+
                 <!-- Boutons pièces rapides -->
                 <div class="space-y-1.5">
                     <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Glisser une pièce</p>
@@ -3557,6 +3562,19 @@
 
         // --- TIRELIRE INTERACTIVE & DÉFI CAGNOTTE ---
         const PIGGY_KEY = 'budgetflow_piggy_v1';
+        const PIGGY_MILESTONES = [
+            { min: 500, msg: '👑 Incroyable ! 500 €+ : un vrai coussin de sécurité pour tes projets et tes vacances !' },
+            { min: 200, msg: '✈️ 200 € atteints ! C’est comme ça qu’on finance des vacances ou qu’on évite de payer en 4 fois !' },
+            { min: 100, msg: '🎉 Déjà 100 € ! C’est exactement comme ça qu’on s’achète ce qu’on veut sans payer en plusieurs fois !' },
+            { min: 50,  msg: '🔥 50 € dans la tirelire ! Un vrai réflexe de pro : tu te construis une petite liberté !' },
+            { min: 20,  msg: '💪 20 € ! Petit à petit, c’est comme ça qu’on devient riche et tranquille dans sa tête !' },
+            { min: 10,  msg: '✨ 10 € de côté ! Le plus dur, c’est de commencer — et tu l’as déjà fait !' },
+            { min: 0.01, msg: '🌱 Bravo pour ce début ! Chaque pièce glissée ici te rapproche de tes projets.' },
+            { min: 0,   msg: 'Glisse ta première pièce : chaque petit pas compte ! 🌱' }
+        ];
+        function getPiggyMotivation(balance) {
+            return (PIGGY_MILESTONES.find(m => balance >= m.min) || PIGGY_MILESTONES[PIGGY_MILESTONES.length - 1]).msg;
+        }
         function loadPiggyState() {
             try {
                 const raw = localStorage.getItem(PIGGY_KEY);
@@ -3597,11 +3615,14 @@
             if (badgeEl) {
                 badgeEl.textContent = pct >= 100 ? '🎉 Objectif atteint !' : `${pct}% de l’objectif`;
             }
+            const motEl = document.getElementById('piggy-motivation-text');
+            if (motEl) motEl.textContent = getPiggyMotivation(p.balance);
         }
         function addPiggyAmount(amount) {
             const val = Number(amount);
             if (isNaN(val) || val <= 0) return;
             const p = loadPiggyState();
+            const prevBal = p.balance;
             p.balance = Number((p.balance + val).toFixed(2));
             savePiggyState(p);
             const coin = document.getElementById('piggy-coin');
@@ -3611,7 +3632,13 @@
                 coin.classList.add('coin-drop-active');
             }
             renderPiggyModal();
-            showToast(`🐷 +${formatMoney(val)} dans ta tirelire !`);
+            const milestoneThresholds = [500, 200, 100, 50, 20, 10];
+            const crossed = milestoneThresholds.find(t => prevBal < t && p.balance >= t);
+            if (crossed) {
+                showToast(`🏆 Palier ${crossed} € atteint ! ${getPiggyMotivation(p.balance).split('!')[0]}!`);
+            } else {
+                showToast(`🐷 +${formatMoney(val)} dans ta tirelire !`);
+            }
         }
         function handleCustomPiggyAdd(e) {
             e.preventDefault();
