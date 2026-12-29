@@ -2309,6 +2309,30 @@
             tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
             tips.push({ icon: '💚', title: 'Chaque mois est neuf', text: 'Un mois un peu compliqué ne définit rien. Tu as déjà le bon réflexe en gardant un œil sur tes comptes !' });
 
+            // --- 5. Nouveaux messages dynamiques & bienveillants ---
+            if (expenses.length > 0) {
+                const biggest = [...expenses].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+                if (biggest) {
+                    tips.push({ icon: '🎯', title: 'Plus gros poste', text: `Ta dépense principale ce mois-ci est « ${biggest.name} » (${formatMoney(biggest.amount)}). C’est toujours utile de l’avoir en tête.` });
+                }
+            }
+            if (upcoming.length === 0 && expenses.length > 0) {
+                tips.push({ icon: '🎉', title: 'Bravo !', text: 'Toutes tes factures du mois sont cochées ! Tu peux souffler jusqu’au mois prochain.' });
+            }
+            const daysLeftNow = getDaysLeft();
+            if (daysLeftNow <= 7 && remaining > 0) {
+                tips.push({ icon: '🏁', title: 'Dernière ligne droite', text: `Plus que ${daysLeftNow} jour${daysLeftNow > 1 ? 's' : ''} ce mois-ci et tu es toujours dans le vert (${formatMoney(remaining)}). Beau travail !` });
+            }
+            tips.push({ icon: '☕', title: 'Petites dépenses', text: 'Un café ou une petite douceur de temps en temps fait du bien — l’idée n’est pas de tout couper, juste de garder le rythme.' });
+            tips.push({ icon: '📊', title: 'Coup d’œil au graphique', text: 'Un petit tour sur le Dashboard en bas te montre en 2 secondes où part le plus gros de ton budget ce mois-ci.' });
+            tips.push({ icon: '📦', title: 'Avant un retour colis', text: 'Un achat qui ne te convainc finalement pas ? Le renvoyer dans les délais évite de payer pour rien.' });
+            tips.push({ icon: '💡', title: 'Objectif réaliste', text: 'Mieux vaut prévoir une petite enveloppe « imprévus » que de se sentir bloqué à la moindre surprise.' });
+            tips.push({ icon: '🗓️', title: 'Anticiper le mois suivant', text: 'Tu peux déjà utiliser les flèches ‹ › en haut pour voir à quoi ressemblera ton prochain mois.' });
+            tips.push({ icon: '🔄', title: 'Factures régulières', text: 'En réglant tes charges fixes en « ↻ Mois », tu gagnes du temps : elles reviennent toutes seules chaque mois.' });
+            tips.push({ icon: '🤝', title: 'Zéro culpabilité', text: 'Gérer un budget, ce n’est pas être parfait. C’est juste savoir où on en est pour prendre des décisions tranquilles.' });
+            tips.push({ icon: '📲', title: 'Un réflexe rapide', text: 'Ajouter une dépense juste après un achat prend 5 secondes et évite d’avoir à tout reconstituer le dimanche.' });
+            tips.push({ icon: '🌟', title: 'Petite victoire', text: 'Chaque facture cochée ou vérifiée est une petite victoire pour ta tranquillité d’esprit.' });
+
             return tips;
         }
 
