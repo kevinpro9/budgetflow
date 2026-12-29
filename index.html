@@ -1190,6 +1190,51 @@
     <!-- Petit toast de notification interne -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
+    <!-- Modale Première ouverture de la Tirelire -->
+    <div id="piggy-intro-modal" class="fixed inset-0 z-[65] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 px-5 pt-5 pb-4 text-white text-center space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner">🐷</div>
+                <h3 class="text-base font-extrabold leading-tight">Bienvenue dans Ma Tirelire</h3>
+            </div>
+            <div id="piggy-intro-question" class="p-5 space-y-4">
+                <p class="text-xs text-slate-700 font-semibold leading-relaxed text-center">
+                    As-tu une tirelire à disposition pour y déposer ta monnaie ?
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="showPiggyIntroLater()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                        Pas encore
+                    </button>
+                    <button type="button" onclick="confirmPiggyAvailable()" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition">
+                        Oui, j’en ai une
+                    </button>
+                </div>
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="text-base flex-shrink-0">🛠️</span>
+                    <div class="min-w-0">
+                        <span class="inline-block px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[9px] font-extrabold uppercase tracking-wider">À venir</span>
+                        <p class="text-[11px] text-amber-950 font-semibold leading-snug mt-0.5">Une tirelire connectée pensée pour BudgetFlow est en cours de développement.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="piggy-intro-later" class="hidden p-5 space-y-4 text-center">
+                <p class="text-xs text-slate-700 font-semibold leading-relaxed">
+                    Pas de souci ! Reviens ici dès que tu auras une tirelire pour suivre tes économies.
+                </p>
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 text-left">
+                    <span class="text-base flex-shrink-0">🛠️</span>
+                    <div class="min-w-0">
+                        <span class="inline-block px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[9px] font-extrabold uppercase tracking-wider">En cours de développement</span>
+                        <p class="text-[11px] text-amber-950 font-semibold leading-snug mt-0.5">Une tirelire connectée compatible avec BudgetFlow arrivera plus tard !</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('piggy-intro-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+                    D’accord, à plus tard
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modale Tirelire Interactive & Défi Cagnotte -->
     <div id="piggy-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
@@ -3698,6 +3743,7 @@
 
         // --- TIRELIRE INTERACTIVE & DÉFI CAGNOTTE ---
         const PIGGY_KEY = 'budgetflow_piggy_v1';
+        const PIGGY_READY_KEY = 'budgetflow_piggy_ready_v1';
         const PIGGY_MILESTONES = [
             { min: 500, msg: '👑 Incroyable ! 500 €+ : un vrai coussin de sécurité pour tes projets et tes vacances !' },
             { min: 200, msg: '✈️ 200 € atteints ! C’est comme ça qu’on finance des vacances ou qu’on évite de payer en 4 fois !' },
@@ -3722,8 +3768,26 @@
             try { localStorage.setItem(PIGGY_KEY, JSON.stringify(state)); } catch (e) {}
         }
         function openPiggyModal() {
+            let isReady = false;
+            try { isReady = localStorage.getItem(PIGGY_READY_KEY) === '1'; } catch (e) {}
+            if (!isReady) {
+                document.getElementById('piggy-intro-question')?.classList.remove('hidden');
+                document.getElementById('piggy-intro-later')?.classList.add('hidden');
+                openModal('piggy-intro-modal');
+                return;
+            }
             renderPiggyModal();
             openModal('piggy-modal');
+        }
+        function confirmPiggyAvailable() {
+            try { localStorage.setItem(PIGGY_READY_KEY, '1'); } catch (e) {}
+            closeModal('piggy-intro-modal');
+            renderPiggyModal();
+            openModal('piggy-modal');
+        }
+        function showPiggyIntroLater() {
+            document.getElementById('piggy-intro-question')?.classList.add('hidden');
+            document.getElementById('piggy-intro-later')?.classList.remove('hidden');
         }
         function renderPiggyModal() {
             const p = loadPiggyState();
