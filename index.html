@@ -34,6 +34,15 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        @keyframes coinDropAnim {
+            0% { transform: translateY(-28px) scale(0.7); opacity: 0; }
+            25% { opacity: 1; }
+            80% { transform: translateY(22px) scale(1); opacity: 1; }
+            100% { transform: translateY(34px) scale(0.6); opacity: 0; }
+        }
+        .coin-drop-active {
+            animation: coinDropAnim 0.65s ease-in forwards;
+        }
     </style>
 </head>
 <body class="bg-gradient-to-b from-emerald-50/70 via-slate-50 to-teal-50/40 text-slate-900 min-h-[100dvh] flex flex-col">
@@ -1135,6 +1144,92 @@
     <!-- Petit toast de notification interne -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
+    <!-- Modale Tirelire Interactive & Défi Cagnotte -->
+    <div id="piggy-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
+            <div class="bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 px-5 pt-4 pb-3.5 text-white flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center text-lg shadow-inner">🐷</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold leading-tight">Ma Tirelire</h3>
+                        <p id="piggy-goal-subtitle" class="text-[10px] text-rose-50 font-semibold">Objectif : 100,00 €</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('piggy-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto no-scrollbar">
+                <!-- Dessin SVG Tirelire animée -->
+                <div class="relative flex flex-col items-center justify-center bg-gradient-to-b from-rose-50/70 to-amber-50/50 border border-rose-200/70 rounded-3xl py-4 px-3">
+                    <!-- Pièce animée -->
+                    <div id="piggy-coin" class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-amber-200 shadow-md flex items-center justify-center text-[11px] font-black text-amber-950 opacity-0 pointer-events-none z-10">€</div>
+
+                    <svg viewBox="0 0 200 150" class="w-44 h-32 drop-shadow-sm">
+                        <defs>
+                            <clipPath id="piggy-body-clip">
+                                <ellipse cx="100" cy="86" rx="58" ry="42" />
+                            </clipPath>
+                        </defs>
+                        <!-- Oreilles -->
+                        <path d="M56 54 L66 32 L80 48 Z" fill="#f472b6" />
+                        <path d="M124 46 L138 30 L146 56 Z" fill="#f472b6" />
+                        <!-- Queue en tire-bouchon -->
+                        <path d="M38 82 Q22 76 26 64 Q30 56 38 64" fill="none" stroke="#ec4899" stroke-width="5" stroke-linecap="round" />
+                        <!-- Pattes -->
+                        <rect x="64" y="114" width="16" height="22" rx="8" fill="#db2777" />
+                        <rect x="120" y="114" width="16" height="22" rx="8" fill="#db2777" />
+                        <!-- Corps fond -->
+                        <ellipse cx="100" cy="86" rx="58" ry="42" fill="#fce7f3" stroke="#ec4899" stroke-width="4" />
+                        <!-- Remplissage dynamique -->
+                        <g clip-path="url(#piggy-body-clip)">
+                            <rect id="piggy-fill-rect" x="35" y="128" width="130" height="0" fill="#fbbf24" class="transition-all duration-500 ease-out" />
+                            <rect id="piggy-fill-shine" x="35" y="128" width="130" height="6" fill="#fde68a" opacity="0.7" class="transition-all duration-500 ease-out" />
+                        </g>
+                        <!-- Contour par-dessus -->
+                        <ellipse cx="100" cy="86" rx="58" ry="42" fill="none" stroke="#ec4899" stroke-width="4" />
+                        <!-- Fente à pièces -->
+                        <rect x="86" y="45" width="28" height="5" rx="2.5" fill="#831843" />
+                        <!-- Groin -->
+                        <ellipse cx="156" cy="88" rx="14" ry="12" fill="#f472b6" stroke="#db2777" stroke-width="3" />
+                        <circle cx="152" cy="86" r="2.2" fill="#831843" />
+                        <circle cx="160" cy="86" r="2.2" fill="#831843" />
+                        <!-- Œil -->
+                        <circle cx="132" cy="72" r="4" fill="#831843" />
+                        <circle cx="133.5" cy="70.5" r="1.4" fill="#ffffff" />
+                        <!-- Joue -->
+                        <ellipse cx="122" cy="84" rx="7" ry="4" fill="#f9a8d4" opacity="0.8" />
+                    </svg>
+
+                    <p id="piggy-balance" class="text-3xl font-black text-slate-900 tracking-tight mt-1">0,00 €</p>
+                    <p id="piggy-pct-badge" class="text-[11px] font-extrabold text-rose-700 bg-rose-100 px-3 py-0.5 rounded-full mt-1">0% de l'objectif</p>
+                </div>
+
+                <!-- Boutons pièces rapides -->
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Glisser une pièce</p>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="addPiggyAmount(1)" class="py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold active:scale-95 transition">+1 €</button>
+                        <button type="button" onclick="addPiggyAmount(2)" class="py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold active:scale-95 transition">+2 €</button>
+                        <button type="button" onclick="addPiggyAmount(5)" class="py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold active:scale-95 transition">+5 €</button>
+                        <button type="button" onclick="addPiggyAmount(10)" class="py-2.5 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">+10 €</button>
+                    </div>
+                </div>
+
+                <!-- Montant libre -->
+                <form onsubmit="handleCustomPiggyAdd(event)" class="flex items-center gap-2">
+                    <input type="number" step="0.5" min="0.5" id="piggy-custom-amount" placeholder="Autre montant (€)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400/40">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Ajouter</button>
+                </form>
+
+                <!-- Objectif & actions -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button type="button" onclick="editPiggyGoal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">🎯 Changer l'objectif</button>
+                    <button type="button" onclick="resetPiggy()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">Vider</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2013,7 +2108,8 @@
                     : '';
                 return `<button type="button" onclick="switchAccount('${acc.id}')" class="${cls}"><span>${acc.icon || '💳'}</span><span>${acc.name}</span>${closeBtn}</button>`;
             }).join('');
-            bar.innerHTML = buttons;
+            const piggyBtn = `<button type="button" onclick="openPiggyModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 flex-shrink-0 transition"><span>🐷</span><span>Tirelire</span></button>`;
+            bar.innerHTML = buttons + piggyBtn;
         }
 
         function formatMoney(val) {
@@ -3458,6 +3554,100 @@
             }
         }
         function resetUnitCompare() { ['cmp-price-a', 'cmp-qty-a', 'cmp-price-b', 'cmp-qty-b'].forEach(id => document.getElementById(id).value = ''); updateUnitCompare(); }
+
+        // --- TIRELIRE INTERACTIVE & DÉFI CAGNOTTE ---
+        const PIGGY_KEY = 'budgetflow_piggy_v1';
+        function loadPiggyState() {
+            try {
+                const raw = localStorage.getItem(PIGGY_KEY);
+                if (raw) return { balance: 0, goal: 100, ...JSON.parse(raw) };
+            } catch (e) {}
+            return { balance: 0, goal: 100 };
+        }
+        function savePiggyState(state) {
+            try { localStorage.setItem(PIGGY_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+        function openPiggyModal() {
+            renderPiggyModal();
+            openModal('piggy-modal');
+        }
+        function renderPiggyModal() {
+            const p = loadPiggyState();
+            const goal = p.goal > 0 ? p.goal : 100;
+            const pct = Math.min(100, Math.round((p.balance / goal) * 100));
+            const maxH = 84;
+            const fillH = Math.round((pct / 100) * maxH);
+            const yTop = 128 - fillH;
+
+            const fillRect = document.getElementById('piggy-fill-rect');
+            const fillShine = document.getElementById('piggy-fill-shine');
+            if (fillRect) {
+                fillRect.setAttribute('y', yTop);
+                fillRect.setAttribute('height', fillH);
+            }
+            if (fillShine) {
+                fillShine.setAttribute('y', yTop);
+                fillShine.setAttribute('height', fillH > 4 ? 6 : 0);
+            }
+            const balEl = document.getElementById('piggy-balance');
+            if (balEl) balEl.textContent = formatMoney(p.balance);
+            const subEl = document.getElementById('piggy-goal-subtitle');
+            if (subEl) subEl.textContent = `Objectif : ${formatMoney(goal)}`;
+            const badgeEl = document.getElementById('piggy-pct-badge');
+            if (badgeEl) {
+                badgeEl.textContent = pct >= 100 ? '🎉 Objectif atteint !' : `${pct}% de l’objectif`;
+            }
+        }
+        function addPiggyAmount(amount) {
+            const val = Number(amount);
+            if (isNaN(val) || val <= 0) return;
+            const p = loadPiggyState();
+            p.balance = Number((p.balance + val).toFixed(2));
+            savePiggyState(p);
+            const coin = document.getElementById('piggy-coin');
+            if (coin) {
+                coin.classList.remove('coin-drop-active');
+                void coin.offsetWidth;
+                coin.classList.add('coin-drop-active');
+            }
+            renderPiggyModal();
+            showToast(`🐷 +${formatMoney(val)} dans ta tirelire !`);
+        }
+        function handleCustomPiggyAdd(e) {
+            e.preventDefault();
+            const inp = document.getElementById('piggy-custom-amount');
+            const val = parseFloat(inp?.value || '0');
+            if (isNaN(val) || val <= 0) return;
+            addPiggyAmount(val);
+            inp.value = '';
+        }
+        function editPiggyGoal() {
+            const p = loadPiggyState();
+            const existing = document.getElementById('piggy-goal-edit');
+            if (existing) existing.remove();
+            const modal = document.createElement('div');
+            modal.id = 'piggy-goal-edit';
+            modal.className = 'fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+            modal.innerHTML = `<div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3"><div class="flex items-center justify-between"><h4 class="text-sm font-extrabold text-slate-900">🎯 Objectif Tirelire</h4><button type="button" onclick="document.getElementById('piggy-goal-edit').remove()" class="text-slate-400 font-bold">✕</button></div><input type="number" step="1" min="1" id="piggy-goal-input" value="${p.goal}" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800"><button type="button" onclick="savePiggyGoal()" class="w-full py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Enregistrer</button></div>`;
+            document.body.appendChild(modal);
+        }
+        function savePiggyGoal() {
+            const val = parseFloat(document.getElementById('piggy-goal-input')?.value || '100');
+            if (!isNaN(val) && val > 0) {
+                const p = loadPiggyState();
+                p.goal = val;
+                savePiggyState(p);
+                renderPiggyModal();
+            }
+            document.getElementById('piggy-goal-edit')?.remove();
+        }
+        function resetPiggy() {
+            const p = loadPiggyState();
+            p.balance = 0;
+            savePiggyState(p);
+            renderPiggyModal();
+            showToast('🐷 Tirelire vidée');
+        }
 
         renderAll();
         restartSmartTipTimer();
