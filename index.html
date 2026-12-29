@@ -2013,7 +2013,7 @@
                     : '';
                 return `<button type="button" onclick="switchAccount('${acc.id}')" class="${cls}"><span>${acc.icon || '💳'}</span><span>${acc.name}</span>${closeBtn}</button>`;
             }).join('');
-            bar.innerHTML = buttons + `<button type="button" onclick="openAddAccountModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold flex-shrink-0 transition">+ Compte</button>`;
+            bar.innerHTML = buttons;
         }
 
         function formatMoney(val) {
