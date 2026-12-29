@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="google-site-verification" content="eNyIQGE8XOLuOMtUiv3_kbs8Aed5KPQvu4jz2X1md9g" />
     <link rel="manifest" href="manifest.json">
-    <title>BudgetFlow - v1.9.5</title>
+    <title>BudgetFlow - v1.9.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         html {
@@ -364,6 +364,25 @@
                     </div>
                     <div class="p-4">
                         <div id="history-6m-chart" class="grid grid-cols-6 gap-2 items-end h-28 pt-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Récapitulatif automatique des abonnements -->
+            <div class="bg-gradient-to-br from-pink-50/70 via-white to-purple-50/40 rounded-2xl border border-pink-200/80 overflow-hidden shadow-sm">
+                <div class="px-4 py-2.5 bg-pink-50/80 border-b border-pink-100 flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-pink-900">🔄 Tes abonnements</span>
+                    <span id="subs-count-badge" class="px-2 py-0.5 rounded-full bg-pink-100 text-[10px] font-extrabold text-pink-800">0 actif</span>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Par mois</p>
+                        <p id="subs-monthly-total" class="text-lg font-black text-pink-950 leading-tight">0,00 €</p>
+                        <p id="subs-names-preview" class="text-[10px] text-slate-500 truncate mt-0.5">Ajoute une opération en « Abonnements » ou « Internet / Mobile »</p>
+                    </div>
+                    <div class="text-right flex-shrink-0 bg-white/80 border border-pink-200/80 rounded-2xl px-3.5 py-2 shadow-sm">
+                        <p class="text-[9px] font-extrabold uppercase tracking-wider text-purple-700">Soit par an</p>
+                        <p id="subs-yearly-total" class="text-base font-black text-purple-900">0,00 €</p>
                     </div>
                 </div>
             </div>
@@ -1004,7 +1023,7 @@
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">ℹ️ Nouveautés</span>
-                <span class="text-xs font-bold text-slate-400">v1.9.5</span>
+                <span class="text-xs font-bold text-slate-400">v1.9.9</span>
             </div>
             <h3 class="text-base font-extrabold text-slate-900">Ce qui change dans cette version</h3>
             <ul id="release-notes-list" class="space-y-2"></ul>
@@ -1241,13 +1260,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.9.5';
+        const APP_VERSION = '1.9.9';
         const APP_RELEASE_NOTES = [
+            '🔄 Nouveau : récapitulatif automatique des abonnements (par mois et par an) dans le Dashboard',
+            '🐷 Ma Tirelire interactive avec messages de motivation à chaque palier',
             '🧰 Nouveau menu Outils : Notes (courses + total auto en €), Promo & Comparateur €/kg',
-            '🏷️ Calculateur de remise avec boutons rapides (-10%, -20%, -30%, -50%)',
-            '⚖️ Comparateur prix au kilo / litre (Produit A vs B) avec Meilleure affaire',
             '📅 Calendrier intégré réglé automatiquement sur la date du jour',
-            '💡 Plus de 25 astuces personnalisées et bienveillantes selon ton budget',
+            '💡 Plus de 30 astuces personnalisées et bienveillantes selon ton budget',
             '📱 Affichage optimisé et centré sur tablettes'
         ];
 
@@ -2882,6 +2901,29 @@
             }).join('');
         }
 
+        function renderSubscriptionsSummary(expenses) {
+            const subs = expenses.filter(e => {
+                const cat = (e.category || '').toLowerCase();
+                return cat.includes('abonnement') || cat.includes('internet') || cat.includes('mobile');
+            });
+            const monthly = subs.reduce((s, e) => s + Number(e.amount || 0), 0);
+            const yearly = monthly * 12;
+            const badge = document.getElementById('subs-count-badge');
+            const mEl = document.getElementById('subs-monthly-total');
+            const yEl = document.getElementById('subs-yearly-total');
+            const pEl = document.getElementById('subs-names-preview');
+            if (badge) badge.textContent = `${subs.length} actif${subs.length > 1 ? 's' : ''}`;
+            if (mEl) mEl.textContent = formatMoney(monthly);
+            if (yEl) yEl.textContent = formatMoney(yearly);
+            if (pEl) {
+                if (subs.length === 0) {
+                    pEl.textContent = 'Ajoute une opération en « Abonnements » ou « Internet / Mobile »';
+                } else {
+                    pEl.textContent = subs.map(s => (s.name || '').replace(/\s*\(reportée\)/gi, '').trim()).filter(Boolean).slice(0, 4).join(' • ');
+                }
+            }
+        }
+
         function renderDashboard(expenses, totalExpense, ratio) {
             const totalEl = document.getElementById('dash-total-expense');
             const centerPctEl = document.getElementById('donut-center-pct');
@@ -2937,6 +2979,7 @@
             }
 
             renderHistory6Months();
+            renderSubscriptionsSummary(expenses);
 
             const upcoming = expenses
                 .filter(e => !e._viewPaid)
