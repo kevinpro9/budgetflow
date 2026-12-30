@@ -241,16 +241,16 @@
                 </div>
             </div>
 
-            <!-- Bandeau Conseil du moment fin & teinté vert menthe -->
-            <div id="smart-tip-card" class="bg-gradient-to-r from-emerald-50/95 via-teal-50/70 to-emerald-50/90 rounded-2xl border border-emerald-200/90 px-3 py-2 shadow-sm flex items-center justify-between gap-2 transition-colors">
-                <div class="flex items-start gap-2 min-w-0">
-                    <span id="smart-tip-icon" class="text-sm leading-none mt-0.5 flex-shrink-0">💡</span>
+            <!-- Bandeau Conseil du moment : fond blanc pur net avec accent vertical vert -->
+            <div id="smart-tip-card" class="bg-white rounded-2xl border border-emerald-300/90 border-l-4 border-l-emerald-500 px-3.5 py-2.5 shadow-md flex items-center justify-between gap-2.5 transition-colors">
+                <div class="flex items-start gap-2.5 min-w-0">
+                    <span id="smart-tip-icon" class="text-base leading-none mt-0.5 flex-shrink-0">💡</span>
                     <div class="min-w-0">
                         <p id="smart-tip-title" class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 leading-none">Conseil du moment</p>
-                        <p id="smart-tip-text" class="text-[11px] font-medium text-slate-700 leading-snug mt-0.5">Ajoute tes revenus et factures pour recevoir des conseils adaptés à ton budget.</p>
+                        <p id="smart-tip-text" class="text-[11px] font-semibold text-slate-700 leading-snug mt-0.5">Ajoute tes revenus et factures pour recevoir des conseils adaptés à ton budget.</p>
                     </div>
                 </div>
-                <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-white/80 hover:bg-white border border-emerald-200/60 text-emerald-700 text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" title="Autre conseil">↻</button>
+                <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" title="Autre conseil">↻</button>
             </div>
         </section>
 
@@ -1633,19 +1633,25 @@
 
         function getSmartTips(remaining, totalIncome, expenses, upcoming, splits) {
             const tips = [];
-            if (remaining < 0) tips.push({ icon: '🛡️', title: 'On respire', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Clique sur une facture à venir pour la reporter.` });
-            else if (totalIncome > 0) tips.push({ icon: '🌱', title: 'Belle marge', text: `Il te reste ${formatMoney(remaining)} ce mois-ci : tu peux en glisser une petite partie sur un Livret !` });
-            if (splits.length > 0) tips.push({ icon: '💳', title: 'Suivi 3x / 4x', text: `Tu as ${splits.length} paiement(s) échelonné(s) actif(s) : ils sont bien pris en compte.` });
+            if (remaining < 0) tips.push({ icon: '🛡️', title: 'On garde le cap', text: `Un mois un peu tendu à ${formatMoney(remaining)}, et alors ? Tout se rattrape. Tape sur une facture à venir pour te redonner de l’air tout de suite.` });
+            else if (totalIncome > 0) tips.push({ icon: '🌱', title: 'Tu gères', text: `Joli ! Il te reste ${formatMoney(remaining)} devant toi ce mois-ci. De quoi respirer… ou offrir un petit bonus à ta Tirelire.` });
+            if (splits.length > 0) tips.push({ icon: '💳', title: 'Zéro surprise', text: `Tes ${splits.length} paiement(s) en 3x / 4x sont déjà comptés dans ton budget. Tu avances l’esprit léger !` });
             if (upcoming.length > 0) {
                 const nextUp = [...upcoming].sort((a, b) => (a.day || 1) - (b.day || 1))[0];
-                tips.push({ icon: '📅', title: 'Prochaine échéance', text: `Pense à « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` });
+                tips.push({ icon: '📅', title: 'Tout est anticipé', text: `« ${nextUp.name} » (-${formatMoney(nextUp.amount)}) arrive le ${nextUp.day || 1} ${getCurrentMonthName()}. Tu l’as vu venir : rien ne peut te prendre par surprise.` });
             }
-            tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Utilise Outils pour tes listes de courses, calculer une promo ou comparer le prix au kilo.' });
-            tips.push({ icon: '✅', title: 'Listes propres', text: 'Coche une facture pour la ranger dans Validées ✅ et mettre à jour le compteur.' });
-            tips.push({ icon: '⏳', title: 'La règle des 24h', text: 'Une envie soudaine en ligne ? Laisse l’article dans le panier 24h avant de valider.' });
-            tips.push({ icon: '⚖️', title: 'Piège du grand format', text: 'Le plus gros paquet n’est pas toujours moins cher : vérifie avec le comparateur €/kg dans Outils.' });
-            tips.push({ icon: '🏷️', title: 'Calcul de remise', text: 'En rayon, l’onglet Promo te donne tout de suite le vrai prix après -10%, -20%, -30% ou -50%.' });
-            tips.push({ icon: '🐷', title: 'Petits pas d’épargne', text: 'Même 10 ou 20 € glissés dans ta Tirelire font une vraie différence sur l’année.' });
+            tips.push({ icon: '✨', title: 'Un pas après l’autre', text: 'Pas besoin d’être parfait avec son argent. Juste de regarder où ça va — et t’es déjà en train de le faire.' });
+            tips.push({ icon: '🌿', title: 'Chaque euro compte', text: '5 € économisés ici, 10 € évités là… C’est comme ça que les vrais projets prennent vie, doucement mais sûrement.' });
+            tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Passe faire un tour dans Outils avant de passer en caisse : ta liste se calcule toute seule et ton budget te dit merci.' });
+            tips.push({ icon: '⏳', title: 'La pause de 24h', text: 'Une envie en ligne ? Laisse-la dormir 24h dans le panier. Si tu la veux encore demain, fonce sans regret !' });
+            tips.push({ icon: '✅', title: 'La satisfaction de cocher', text: 'Coche une facture dès qu’elle passe : rien de plus satisfaisant que de voir la liste « À payer » rétrécir.' });
+            tips.push({ icon: '⚖️', title: 'Le bon réflexe en rayon', text: 'Ne te fie pas toujours au gros paquet. En 2 secondes, le comparateur €/kg t’évite de payer plus cher pour rien.' });
+            tips.push({ icon: '📈', title: 'Regarder plus loin', text: 'Un petit check dans « Évolution » sur le Dashboard et tu vois tout le chemin parcouru depuis tes débuts.' });
+            tips.push({ icon: '👁️', title: 'Ton bouclier discrétion', text: 'Dehors ou au café ? Un tap sur l’œil en haut et tes chiffres restent juste pour toi.' });
+            tips.push({ icon: '🔄', title: 'Fais le tri sans stress', text: 'Un petit abo qu’on n’ouvre plus, c’est vite 100 € par an récupérés pour quelque chose qui te fait vraiment plaisir.' });
+            tips.push({ icon: '🏷️', title: 'La magie des promos', text: 'En rayon, l’onglet Promo te montre ce que tu gardes vraiment dans ta poche — pas juste ce qui est barré.' });
+            tips.push({ icon: '🐷', title: 'Ta bulle de sécurité', text: 'Même une petite pièce dans ta Tirelire aujourd’hui, c’est déjà une victoire pour ton toi du futur.' });
+            tips.push({ icon: '💚', title: 'Zéro pression', text: 'Un imprévu ? Ça arrive même aux meilleurs. Respire, ajuste ton mois sur BudgetFlow, et tu repars serein.' });
             return tips;
         }
 
