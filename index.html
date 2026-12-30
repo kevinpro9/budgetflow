@@ -18,7 +18,13 @@
             margin: 0;
             padding-top: 0;
             padding-bottom: env(safe-area-inset-bottom);
-            background: linear-gradient(180deg, #f0fdf9 0%, #f8fafc 45%, #f1f5f9 100%);
+            background-color: #ecfdf5;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 88% 35%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.12) 0%, transparent 50%),
+                linear-gradient(180deg, #d1fae5 0%, #ecfdf5 35%, #e6f7f2 70%, #d9f3ea 100%);
+            background-attachment: fixed;
             min-height: 100vh;
         }
         #app-header {
@@ -199,139 +205,153 @@
     </header>
 
     <!-- CONTENU PRINCIPAL : COMPTE COURANT -->
-    <main id="main-checking-view" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-36 space-y-4">
+    <main id="main-checking-view" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-36 space-y-3">
         <section class="space-y-2.5">
-            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-200/80 p-3 shadow-sm flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg flex-shrink-0">🏁</div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-slate-800 truncate">Solde de départ ce mois-ci</p>
-                        <p id="starting-balance-sub" class="text-[11px] text-slate-500 truncate">0,00 € (ex: -500 si déjà à découvert)</p>
-                    </div>
+            <!-- Barre compacte Solde de départ (1 ligne) -->
+            <div class="bg-gradient-to-r from-slate-50 to-emerald-50/80 backdrop-blur-sm rounded-2xl border border-emerald-200/80 px-3 py-2 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm flex-shrink-0">🏁</span>
+                    <p class="text-[11px] font-extrabold text-slate-800 truncate">Solde de départ ce mois-ci : <span id="starting-balance-sub" class="font-semibold text-slate-500">0,00 € (ex: -500 si déjà à découvert)</span></p>
                 </div>
-                <button type="button" onclick="openStartingBalanceModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-extrabold flex-shrink-0 transition">Ajuster</button>
+                <button type="button" onclick="openStartingBalanceModal()" class="px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-[10px] font-extrabold flex-shrink-0 shadow-xs transition">Ajuster</button>
             </div>
-            <div class="bg-emerald-50/90 rounded-2xl border border-emerald-200/80 p-3 shadow-sm flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg flex-shrink-0">🛒</div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-emerald-950 truncate">Puis-je me le permettre ?</p>
-                        <p class="text-[11px] text-emerald-800/80 truncate">Testez un achat avant de craquer</p>
+
+            <!-- Grille 2 colonnes : Simuler / En découvert -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-gradient-to-br from-teal-50/95 via-emerald-50/80 to-white rounded-2xl border border-teal-200/90 p-3 shadow-sm flex flex-col justify-between gap-2.5">
+                    <div class="flex items-start gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base flex-shrink-0">🛒</div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-extrabold text-emerald-950 leading-tight">Puis-je me le permettre ?</p>
+                            <p class="text-[10px] text-emerald-800/80 leading-tight mt-0.5">Testez un achat avant de craquer</p>
+                        </div>
                     </div>
+                    <button type="button" onclick="openAffordModal()" class="self-start px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">Simuler</button>
                 </div>
-                <button type="button" onclick="openAffordModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold flex-shrink-0 transition">Simuler</button>
-            </div>
-            <div id="overdraft-card" class="bg-amber-50/85 rounded-2xl border border-amber-200/80 p-3 shadow-sm flex items-center justify-between gap-3 transition-colors">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="overdraft-card-icon" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg flex-shrink-0">🛡️</div>
-                    <div class="min-w-0">
-                        <p id="overdraft-card-title" class="text-xs font-extrabold text-amber-950 truncate">En découvert ?</p>
-                        <p id="overdraft-card-sub" class="text-[11px] text-amber-800/80 truncate">Un plan simple et positif pour repartir dans le vert</p>
+
+                <div id="overdraft-card" class="bg-gradient-to-br from-amber-50/95 via-amber-50/70 to-white rounded-2xl border border-amber-200/90 p-3 shadow-sm flex flex-col justify-between gap-2.5 transition-colors">
+                    <div class="flex items-start gap-2 min-w-0">
+                        <div id="overdraft-card-icon" class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base flex-shrink-0">🛡️</div>
+                        <div class="min-w-0">
+                            <p id="overdraft-card-title" class="text-[11px] font-extrabold text-amber-950 leading-tight">En découvert ?</p>
+                            <p id="overdraft-card-sub" class="text-[10px] text-amber-800/80 leading-tight mt-0.5">Un plan simple et positif pour repartir</p>
+                        </div>
                     </div>
+                    <button type="button" onclick="openOverdraftModal()" id="overdraft-card-btn" class="self-start px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-extrabold shadow-xs transition">Voir le plan</button>
                 </div>
-                <button type="button" onclick="openOverdraftModal()" id="overdraft-card-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex-shrink-0 transition">Voir le plan</button>
             </div>
-            <div id="smart-tip-card" class="bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-200/80 px-3.5 py-2.5 shadow-sm flex items-start justify-between gap-2.5 transition-colors">
-                <div class="flex items-start gap-2.5 min-w-0">
-                    <span id="smart-tip-icon" class="text-base leading-none mt-0.5 flex-shrink-0">💡</span>
+
+            <!-- Bandeau Conseil du moment fin & teinté vert menthe -->
+            <div id="smart-tip-card" class="bg-gradient-to-r from-emerald-50/95 via-teal-50/70 to-emerald-50/90 rounded-2xl border border-emerald-200/90 px-3 py-2 shadow-sm flex items-center justify-between gap-2 transition-colors">
+                <div class="flex items-start gap-2 min-w-0">
+                    <span id="smart-tip-icon" class="text-sm leading-none mt-0.5 flex-shrink-0">💡</span>
                     <div class="min-w-0">
-                        <p id="smart-tip-title" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Conseil du moment</p>
+                        <p id="smart-tip-title" class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 leading-none">Conseil du moment</p>
                         <p id="smart-tip-text" class="text-[11px] font-medium text-slate-700 leading-snug mt-0.5">Ajoute tes revenus et factures pour recevoir des conseils adaptés à ton budget.</p>
                     </div>
                 </div>
-                <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" title="Autre conseil">↻</button>
+                <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-white/80 hover:bg-white border border-emerald-200/60 text-emerald-700 text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" title="Autre conseil">↻</button>
             </div>
         </section>
 
+        <!-- Filtres rapides -->
         <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button type="button" id="filter-all" onclick="setUnifiedFilter('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition">Tout</button>
-            <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">À payer (0)</button>
-            <button type="button" id="filter-paid" onclick="setUnifiedFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Validées ✅ (0)</button>
-            <button type="button" id="filter-postponed" onclick="setUnifiedFilter('postponed')" class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Reportées (0)</button>
-            <button type="button" id="filter-split" onclick="setUnifiedFilter('split')" class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">💳 3x / 4x (0)</button>
-            <button type="button" id="filter-income" onclick="setUnifiedFilter('income')" class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Revenus (0)</button>
+            <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">À payer (0)</button>
+            <button type="button" id="filter-paid" onclick="setUnifiedFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Validées ✅ (0)</button>
+            <button type="button" id="filter-postponed" onclick="setUnifiedFilter('postponed')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Reportées (0)</button>
+            <button type="button" id="filter-split" onclick="setUnifiedFilter('split')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">💳 3x / 4x (0)</button>
+            <button type="button" id="filter-income" onclick="setUnifiedFilter('income')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition">Revenus (0)</button>
         </section>
 
+        <!-- Recherche, Outils & Masquer/Afficher -->
         <section class="flex items-center gap-2">
             <div class="relative flex-1 min-w-0">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
-                <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white/95 border border-emerald-200/80 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <input type="text" id="search-input" oninput="renderList()" placeholder="Rechercher (ex: Netflix, SFR, Klarna...)" class="w-full pl-8 pr-3 py-2 rounded-full bg-white/95 border border-emerald-200/80 text-xs font-semibold text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
             </div>
-            <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 text-emerald-900 text-xs font-extrabold shadow-sm flex items-center gap-1.5 flex-shrink-0 active:scale-95 transition" title="Outils : Notes, Promo & €/kg">
+            <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0 transition">
                 <span>🧰</span><span>Outils</span>
             </button>
-            <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-2.5 py-2.5 rounded-2xl bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-slate-600 flex items-center gap-1 flex-shrink-0 shadow-sm transition" title="Masquer ou afficher la liste">
+            <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-sm flex-shrink-0 transition">
                 <span>Masquer</span><span class="text-[9px]">▴</span>
             </button>
         </section>
 
-        <button type="button" id="operations-collapsed-bar" onclick="toggleOperationsList()" class="hidden w-full bg-white/95 hover:bg-emerald-50 rounded-2xl border border-emerald-200/80 px-4 py-3 shadow-sm flex items-center justify-between text-xs font-bold text-slate-600 transition">
-            <span id="operations-collapsed-text">0 opérations masquées</span>
-            <span class="text-emerald-700 font-extrabold">Afficher ▾</span>
-        </button>
+        <!-- Bandeau affiché lorsque la liste est masquée -->
+        <div id="operations-collapsed-bar" onclick="toggleOperationsList()" class="hidden bg-white/90 hover:bg-white rounded-2xl border border-emerald-200/80 px-4 py-3 shadow-sm flex items-center justify-between cursor-pointer transition">
+            <span id="operations-collapsed-text" class="text-xs font-bold text-slate-700">0 opération masquée</span>
+            <span class="text-xs font-extrabold text-emerald-700">Afficher ▾</span>
+        </div>
 
-        <section id="operations-list" class="space-y-2"></section>
+        <!-- Liste des opérations -->
+        <section id="operations-list" class="space-y-2.5"></section>
 
-        <section id="dashboard-section" class="pt-3 space-y-3 rounded-3xl bg-gradient-to-b from-white/90 via-emerald-50/35 to-slate-50/80 border border-slate-200/80 p-3.5 shadow-sm">
-            <div class="flex items-center gap-2">
-                <h2 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 border border-emerald-700/30 text-xs font-extrabold text-white shadow-sm">
-                    <span>📊</span><span>Dashboard & Statistiques</span>
-                </h2>
+        <section id="dashboard-section" class="rounded-3xl bg-white/75 backdrop-blur-sm border border-emerald-200/90 overflow-hidden shadow-md">
+            <!-- Bandeau titre vert émeraude foncé -->
+            <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 px-4 py-2.5 flex items-center gap-2 text-white">
+                <span class="text-sm">📊</span>
+                <h2 class="text-xs font-extrabold tracking-tight">Dashboard & Statistiques</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-gradient-to-br from-emerald-50/90 via-white/95 to-teal-50/80 rounded-2xl border border-emerald-200/80 overflow-hidden shadow-sm">
-                    <div class="px-4 py-2.5 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Graphique de répartition</span>
-                        <span id="dash-total-expense" class="text-[11px] font-bold text-emerald-900">0,00 € total</span>
+
+            <!-- Grille 2x2 de cartes blanches bien détachées -->
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
+                    <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900 truncate">Graphique de répartition</span>
+                        <span id="dash-total-expense" class="text-[10px] font-bold text-emerald-800 whitespace-nowrap">0,00 € total</span>
                     </div>
-                    <div class="p-4 flex items-center gap-4">
-                        <div class="relative w-28 h-28 flex-shrink-0">
+                    <div class="p-3.5 flex items-center gap-3">
+                        <div class="relative w-24 h-24 flex-shrink-0">
                             <svg id="donut-chart" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span id="donut-center-pct" class="text-base font-black text-emerald-950 leading-none">0%</span>
-                                <span class="text-[9px] text-emerald-700/70 font-semibold mt-0.5">des revenus</span>
+                                <span id="donut-center-pct" class="text-sm font-black text-emerald-950 leading-none">0%</span>
+                                <span class="text-[8px] text-emerald-700/70 font-semibold mt-0.5">des revenus</span>
                             </div>
                         </div>
-                        <div id="donut-legend" class="flex-1 space-y-1.5 min-w-0"></div>
+                        <div id="donut-legend" class="flex-1 space-y-1 min-w-0"></div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-emerald-50/80 via-white/95 to-teal-50/80 rounded-2xl border border-emerald-200/80 overflow-hidden shadow-sm">
-                    <div class="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-100 flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">📈 Évolution sur 6 mois</span>
-                        <div class="flex items-center gap-2.5 text-[9px] font-bold text-emerald-800/80">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>Revenus</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-400 inline-block"></span>Factures</span>
+
+                <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
+                    <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900 truncate">📈 Évolution sur 6 mois</span>
+                        <div class="flex items-center gap-2 text-[9px] font-bold text-emerald-800/80 flex-shrink-0">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>Rev.</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-400 inline-block"></span>Fact.</span>
                         </div>
                     </div>
-                    <div class="p-4 space-y-2">
-                        <div id="history-6m-chart" class="flex items-end justify-center gap-3 sm:gap-4 h-28 pt-2"></div>
-                        <div id="history-6m-detail" class="hidden rounded-2xl bg-white/90 border border-emerald-200/80 px-3 py-2 shadow-xs"></div>
+                    <div class="p-3.5 space-y-2">
+                        <div id="history-6m-chart" class="flex items-end justify-center gap-2 h-24 pt-2"></div>
+                        <div id="history-6m-detail" class="hidden rounded-2xl bg-slate-50 border border-emerald-200/80 px-2.5 py-2 shadow-xs"></div>
                     </div>
                 </div>
-            </div>
-            <div class="bg-gradient-to-br from-emerald-50/80 via-white/95 to-teal-50/75 rounded-2xl border border-emerald-200/80 overflow-hidden shadow-sm">
-                <div class="px-4 py-2.5 bg-emerald-50/85 border-b border-emerald-100 flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-950">🔄 Tes abonnements</span>
-                    <span id="subs-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-extrabold text-emerald-800">0 actif</span>
-                </div>
-                <div class="p-4 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Par mois</p>
-                        <p id="subs-monthly-total" class="text-lg font-black text-emerald-950 leading-tight">0,00 €</p>
-                        <p id="subs-names-preview" class="text-[10px] text-slate-500 truncate mt-0.5">Ajoute une opération en « Abonnements » ou « Internet / Mobile »</p>
+
+                <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
+                    <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-950 truncate">🔄 Tes abonnements</span>
+                        <span id="subs-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[9px] font-extrabold text-emerald-800 whitespace-nowrap">0 actif</span>
                     </div>
-                    <div class="text-right flex-shrink-0 bg-white/90 border border-emerald-200/80 rounded-2xl px-3.5 py-2 shadow-sm">
-                        <p class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Soit par an</p>
-                        <p id="subs-yearly-total" class="text-base font-black text-emerald-900">0,00 €</p>
+                    <div class="p-3.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Par mois</p>
+                            <p id="subs-monthly-total" class="text-base font-black text-emerald-950 leading-tight">0,00 €</p>
+                            <p id="subs-names-preview" class="text-[10px] text-slate-500 truncate mt-0.5">Ajoute une opération en « Abonnements » ou « Internet / Mobile »</p>
+                        </div>
+                        <div class="text-right flex-shrink-0 bg-emerald-50/60 border border-emerald-200/80 rounded-xl px-2.5 py-1.5">
+                            <p class="text-[8px] font-extrabold uppercase tracking-wider text-emerald-700">Soit par an</p>
+                            <p id="subs-yearly-total" class="text-xs font-black text-emerald-900">0,00 €</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="bg-gradient-to-br from-emerald-50/80 via-white/95 to-teal-50/75 rounded-2xl border border-emerald-200/80 overflow-hidden shadow-sm">
-                <div class="px-4 py-2.5 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">📅 Prochains prélèvements</span>
-                    <span id="upcoming-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-extrabold text-emerald-800">0 à venir</span>
+
+                <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
+                    <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900 truncate">📅 Prochains prélèvements</span>
+                        <span id="upcoming-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-[9px] font-extrabold text-emerald-800 whitespace-nowrap">0 à venir</span>
+                    </div>
+                    <div id="upcoming-list" class="divide-y divide-emerald-100/70"></div>
                 </div>
-                <div id="upcoming-list" class="divide-y divide-emerald-100/70"></div>
             </div>
         </section>
     </main>
