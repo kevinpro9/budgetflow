@@ -36,30 +36,17 @@
         }
         @keyframes coinDropAnim {
             0% { transform: translateY(-28px) scale(0.7); opacity: 0; }
-            25% { opacity: 1; }
-            80% { transform: translateY(22px) scale(1); opacity: 1; }
-            100% { transform: translateY(34px) scale(0.6); opacity: 0; }
+            40% { opacity: 1; }
+            100% { transform: translateY(34px) scale(1); opacity: 0; }
         }
         .coin-drop-active {
             animation: coinDropAnim 0.65s ease-in forwards;
         }
     </style>
 </head>
-<body class="bg-gradient-to-b from-emerald-50/70 via-slate-50 to-teal-50/40 text-slate-900 min-h-[100dvh] flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Bannière de notification interne (style vert émeraude) -->
-    <div id="inapp-notif-banner" style="top: max(0.75rem, env(safe-area-inset-top));" class="fixed left-3 right-3 z-[60] max-w-md mx-auto transition-all duration-300 ease-out transform -translate-y-32 opacity-0 pointer-events-none">
-        <div class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 text-white rounded-2xl shadow-2xl border border-emerald-400/40 px-4 py-3 flex items-start gap-3">
-            <div id="inapp-notif-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0 shadow-inner">🔔</div>
-            <div class="flex-1 min-w-0">
-                <p id="inapp-notif-title" class="text-xs font-extrabold tracking-tight leading-snug">BudgetFlow</p>
-                <p id="inapp-notif-body" class="text-[11px] font-medium text-emerald-50/95 leading-snug mt-0.5"></p>
-            </div>
-            <button type="button" onclick="hideInAppBanner()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center flex-shrink-0 transition" aria-label="Fermer">✕</button>
-        </div>
-    </div>
-
-    <!-- Guide rapide d'utilisation (Onboarding 5 étapes) -->
+    <!-- Guide rapide d'utilisation (Onboarding 6 étapes) -->
     <div id="guide-modal" class="fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
             <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-5 pb-4 text-white">
@@ -70,7 +57,7 @@
                 <div class="mt-4 flex items-center gap-3">
                     <div id="guide-icon" class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">➕</div>
                     <div class="min-w-0">
-                        <p id="guide-step-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/90">Étape 1 sur 5</p>
+                        <p id="guide-step-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/90">Étape 1 sur 6</p>
                         <h3 id="guide-title" class="text-base font-extrabold leading-tight">Ajoute & organise</h3>
                     </div>
                 </div>
@@ -88,6 +75,7 @@
                     <span id="guide-dot-2" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
                     <span id="guide-dot-3" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
                     <span id="guide-dot-4" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
+                    <span id="guide-dot-5" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -940,7 +928,7 @@
 
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openGuideModal(0);" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition">
-                    <span>❓ Guide rapide (5 étapes)</span><span>›</span>
+                    <span>❓ Guide rapide (6 étapes)</span><span>›</span>
                 </button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition">
                     <span>☁️ Sauvegarde & Données</span><span>›</span>
@@ -1405,6 +1393,15 @@
                     { icon: '🐷', title: 'Ma Tirelire interactive', text: 'Glisse des pièces (+1, +2, +5, +10 €) et débloque des encouragements à 10, 20, 100, 200 €…', bg: 'bg-rose-50 border-rose-200/80 text-rose-900' },
                     { icon: '📅', title: 'Calendrier intégré', text: 'Retrouve tes prélèvements, rappels et jours fériés en un clic en haut', bg: 'bg-sky-50 border-sky-200/80 text-sky-900' },
                     { icon: '💡', title: 'Conseils dynamiques', text: 'Astuces budget, sport & esprit libre qui s’adaptent à ta situation', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' }
+                ]
+            },
+            {
+                icon: '💚',
+                title: 'Gratuit & sans pub',
+                desc: 'Pour garder une application claire et sans publicité, le projet vit grâce à ses utilisateurs. Un espace « Soutenir » (totalement optionnel) se trouve dans les Paramètres.',
+                pills: [
+                    { icon: '🚫', title: 'Zéro publicité', text: 'Une interface calme, rapide et sans aucune interruption', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '☕', title: 'Soutien libre', text: 'Disponible à tout moment dans Paramètres → Soutenir', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }
                 ]
             }
         ];
