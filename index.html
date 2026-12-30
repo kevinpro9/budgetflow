@@ -274,7 +274,7 @@
 
         <section id="dashboard-section" class="pt-3 space-y-3 rounded-3xl bg-gradient-to-b from-emerald-50/70 via-emerald-100/60 to-teal-100/65 border border-emerald-200/70 p-3.5 shadow-sm">
             <div class="flex items-center gap-2">
-                <h2 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-200/80 text-xs font-extrabold text-emerald-950 shadow-sm">
+                <h2 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 border border-emerald-700/30 text-xs font-extrabold text-white shadow-sm">
                     <span>📊</span><span>Dashboard & Statistiques</span>
                 </h2>
             </div>
@@ -304,7 +304,7 @@
                         </div>
                     </div>
                     <div class="p-4">
-                        <div id="history-6m-chart" class="grid grid-cols-6 gap-2 items-end h-28 pt-2"></div>
+                        <div id="history-6m-chart" class="flex items-end justify-center gap-4 h-28 pt-2"></div>
                     </div>
                 </div>
             </div>
@@ -1112,9 +1112,10 @@
 
     <script>
         const APP_VERSION = '1.9.9';
+        const APP_START_MONTH_KEY = 'budgetflow_start_month_v1';
         const APP_RELEASE_NOTES = [
             '🎨 Couleurs et badges restaurés sur chaque facture et revenu',
-            '📊 Graphiques Dashboard (répartition, 6 mois et prochains prélèvements) restaurés',
+            '📊 Graphiques Dashboard (répartition, 6 mois progressif et prochains prélèvements)',
             '📲 Notifications avec vrai logo vert moderne BudgetFlow (€) et cloche 🔔',
             '🗑️ Bouton pour supprimer toutes ses données (avec confirmation)',
             '🔄 Récapitulatif automatique des abonnements (mois & an)',
@@ -1434,6 +1435,22 @@
         let currentDate = new Date(), activeFilter = 'all', privacyMode = false, operationsExpanded = true, smartTipIndex = 0, smartTipTimer = null;
         let accounts = loadAccounts(), activeAccountId = 'main', items = loadItems();
 
+        function getOrInitAppStartMonth() {
+            const nowKey = getMonthKey(new Date());
+            try {
+                let stored = localStorage.getItem(APP_START_MONTH_KEY);
+                if (!stored || !/^\d{4}-\d{2}$/.test(stored)) {
+                    stored = nowKey;
+                    localStorage.setItem(APP_START_MONTH_KEY, stored);
+                }
+                return stored;
+            } catch (e) {
+                return nowKey;
+            }
+        }
+        // Mémorise dès le premier lancement le mois de téléchargement/arrivée
+        getOrInitAppStartMonth();
+
         function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2800); }
         function updateNetworkStatus() { const b = document.getElementById('network-badge'); if (!b) return; b.innerHTML = navigator.onLine ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>En ligne` : `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>Hors ligne`; }
         window.addEventListener('online', updateNetworkStatus); window.addEventListener('offline', updateNetworkStatus);
@@ -1649,22 +1666,36 @@
 
         function renderHistory6Months() {
             const container = document.getElementById('history-6m-chart'); if (!container) return;
+            const currentKey = getMonthKey(currentDate);
+            const appStartKey = getOrInitAppStartMonth();
+            const accItems = items.filter(it => String(it.accountId || 'main') === String(activeAccountId));
+            let firstKey = appStartKey;
+            accItems.forEach(it => {
+                const k = it.startMonth || it.month;
+                if (k && /^\d{4}-\d{2}$/.test(k) && k < firstKey) firstKey = k;
+            });
+
+            // Affiche uniquement les mois depuis le démarrage (1 barre le 1er mois, 2 le 2e, etc., jusqu'à 6 mois max)
+            const totalElapsed = Math.max(0, monthDiff(firstKey, currentKey)) + 1;
+            const count = Math.min(6, totalElapsed);
+            const startOffsetFromCurrent = count - 1;
+
             const months = []; let maxVal = 0;
-            for (let i = -5; i <= 0; i++) {
-                const d = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+            for (let i = startOffsetFromCurrent; i >= 0; i--) {
+                const d = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
                 const key = getMonthKey(d), label = d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
                 const mItems = getMonthItemsForKey(key).filter(it => !it._movedOut);
                 const inc = mItems.filter(it => it.type === 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
                 const exp = mItems.filter(it => it.type !== 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
                 if (inc > maxVal) maxVal = inc; if (exp > maxVal) maxVal = exp;
-                months.push({ label: label.charAt(0).toUpperCase() + label.slice(1), inc, exp, isCurrent: i === 0 });
+                months.push({ label: label.charAt(0).toUpperCase() + label.slice(1), inc, exp, isCurrent: key === currentKey });
             }
             const safeMax = maxVal > 0 ? maxVal : 1;
             container.innerHTML = months.map(m => `
-                <div class="flex flex-col items-center gap-1 h-full justify-end">
-                    <div class="flex items-end gap-1 w-full justify-center h-20">
-                        <div class="w-2.5 rounded-t bg-emerald-500 transition-all duration-500" style="height:${m.inc > 0 ? Math.max(8, Math.round((m.inc / safeMax) * 100)) : 2}%"></div>
-                        <div class="w-2.5 rounded-t bg-rose-400 transition-all duration-500" style="height:${m.exp > 0 ? Math.max(8, Math.round((m.exp / safeMax) * 100)) : 2}%"></div>
+                <div class="flex flex-col items-center gap-1 h-full justify-end min-w-[36px]">
+                    <div class="flex items-end gap-1 justify-center h-20">
+                        <div class="w-3 rounded-t bg-emerald-500 transition-all duration-500" style="height:${m.inc > 0 ? Math.max(8, Math.round((m.inc / safeMax) * 100)) : 2}%"></div>
+                        <div class="w-3 rounded-t bg-rose-400 transition-all duration-500" style="height:${m.exp > 0 ? Math.max(8, Math.round((m.exp / safeMax) * 100)) : 2}%"></div>
                     </div>
                     <span class="text-[9px] font-bold ${m.isCurrent ? 'text-emerald-950 font-black' : 'text-slate-500'}">${m.label}</span>
                 </div>`).join('');
@@ -1705,6 +1736,12 @@
             document.getElementById('subs-count-badge').textContent = `${subs.length} actif${subs.length > 1 ? 's' : ''}`;
             document.getElementById('subs-monthly-total').textContent = formatMoney(mTot);
             document.getElementById('subs-yearly-total').textContent = formatMoney(mTot * 12);
+            const subsPreview = document.getElementById('subs-names-preview');
+            if (subsPreview) {
+                subsPreview.textContent = subs.length === 0
+                    ? 'Ajoute une opération en « Abonnements » ou « Internet / Mobile »'
+                    : subs.map(s => (s.name || '').replace(/\s*\(reportée\)/gi, '').trim()).filter(Boolean).slice(0, 5).join(' • ');
+            }
 
             const upcoming = expenses.filter(e => !e._viewPaid).sort((a, b) => Number(a.day || 1) - Number(b.day || 1));
             if (upcomingCountEl) upcomingCountEl.textContent = `${upcoming.length} à venir`;
