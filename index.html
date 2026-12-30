@@ -46,6 +46,16 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
+    <!-- Bannière de notification interne (utilisée pour les aperçus, rappels & messages push au premier plan) -->
+    <div id="inapp-notif-banner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-sm bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl shadow-2xl px-3.5 py-2.5 flex items-start gap-2.5 transition-all duration-300 -translate-y-32 opacity-0 pointer-events-none">
+        <span id="inapp-notif-icon" class="text-xl leading-none mt-0.5 flex-shrink-0">🔔</span>
+        <div class="min-w-0 flex-1">
+            <p id="inapp-notif-title" class="text-xs font-extrabold text-slate-900 leading-tight truncate">BudgetFlow</p>
+            <p id="inapp-notif-body" class="text-[11px] font-medium text-slate-600 leading-snug mt-0.5"></p>
+        </div>
+        <button type="button" onclick="hideInAppBanner()" class="text-slate-400 hover:text-slate-600 text-xs font-black px-1">✕</button>
+    </div>
+
     <!-- Guide rapide d'utilisation (Onboarding 6 étapes) -->
     <div id="guide-modal" class="fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
@@ -855,7 +865,7 @@
                     <button type="button" onclick="toggleNotifFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
-                            <p class="text-[10px] text-slate-500">Messages regroupés & discrets</p>
+                            <p class="text-[10px] text-slate-500">Messages push FCM (même appli fermée)</p>
                         </div>
                     </button>
                     <button type="button" id="notif-toggle-btn" onclick="toggleNotifFieldsInSettings()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700 flex-shrink-0 transition">
@@ -880,6 +890,10 @@
                             <span class="text-[11px] font-semibold text-slate-600">Alerter si facture non validée</span>
                             <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
                         </label>
+                        <button type="button" onclick="registerPushToken(true)" class="w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 transition">
+                            📲 Activer les notifications Push (FCM)
+                        </button>
+                        <p id="fcm-status-text" class="text-[9.5px] font-semibold text-slate-500 leading-snug"></p>
                         <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
                             🔊 Tester la notification (son téléphone)
                         </button>
@@ -1314,13 +1328,15 @@
         </div>
     </div>
 
-    <!-- Firebase SDK -->
+    <!-- Firebase SDK (App, Firestore & Cloud Messaging) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
     <script>
         const APP_VERSION = '1.9.9';
         const APP_RELEASE_NOTES = [
+            '📲 Notifications Push FCM (avec bannière BudgetFlow même application fermée)',
             '🗑️ Nouveau : bouton pour supprimer toutes ses données (avec confirmation) dans Sauvegarde & Données',
             '🔄 Nouveau : récapitulatif automatique des abonnements (par mois et par an) dans le Dashboard',
             '🐷 Ma Tirelire interactive avec messages de motivation à chaque palier',
@@ -1330,6 +1346,8 @@
             '📱 Affichage optimisé et centré sur tablettes'
         ];
 
+        const FCM_VAPID_KEY = 'BNAmCt9zo2nA39Envoo9kKJ4GazOWGO0p6B6QD0rMF6TlUYgafym0o40TtQOHLrHJ5GduEY2ixTtvJFSWU_PLRA';
+        const FCM_TOKEN_KEY = 'budgetflow_fcm_token_v1';
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
         const NOTIF_SENT_KEY = 'budgetflow_notif_sent_v1';
         const USER_PROFILE_KEY = 'budgetflow_user_profile_v1';
@@ -1694,10 +1712,18 @@
             const days = document.getElementById('notif-days-before');
             const overdue = document.getElementById('notif-overdue-toggle');
             const wrap = document.getElementById('notif-options-wrap');
+            const fcmStatus = document.getElementById('fcm-status-text');
             if (toggle) toggle.checked = Boolean(s.enabled);
             if (days) days.value = String(s.daysBefore || 2);
             if (overdue) overdue.checked = Boolean(s.overdue);
             if (wrap) wrap.classList.toggle('hidden', !s.enabled);
+            if (fcmStatus) {
+                let savedToken = '';
+                try { savedToken = localStorage.getItem(FCM_TOKEN_KEY) || ''; } catch (e) {}
+                fcmStatus.textContent = savedToken
+                    ? '✅ Notifications Push actives sur cet appareil.'
+                    : 'Appuie sur le bouton ci-dessus pour activer la réception appli fermée.';
+            }
         }
 
         function toggleNotificationsSetting() {
@@ -1705,7 +1731,7 @@
             const wrap = document.getElementById('notif-options-wrap');
             if (wrap) wrap.classList.toggle('hidden', !s.enabled);
             if (s.enabled && 'Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission().catch(() => {});
+                registerPushToken(false);
             }
         }
 
@@ -2098,13 +2124,71 @@
         };
 
         let db = null;
+        let fcmMessaging = null;
         try {
             if (typeof firebase !== 'undefined' && !firebase.apps.length) {
                 firebase.initializeApp(firebaseConfig);
                 db = firebase.firestore();
+                if (typeof firebase.messaging === 'function' && firebase.messaging.isSupported()) {
+                    fcmMessaging = firebase.messaging();
+                    fcmMessaging.onMessage((payload) => {
+                        const title = (payload.notification && payload.notification.title) || (payload.data && payload.data.title) || 'BudgetFlow';
+                        const body = (payload.notification && payload.notification.body) || (payload.data && payload.data.body) || '';
+                        playNotifChime();
+                        showInAppBanner('🔔', title, body, 7000);
+                    });
+                }
             }
         } catch (e) {
             console.warn('Firebase init warning:', e);
+        }
+
+        async function registerPushToken(manual = false) {
+            const statusEl = document.getElementById('fcm-status-text');
+            if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+                if (manual) showToast('Notifications non supportées sur ce navigateur');
+                return null;
+            }
+            if (!fcmMessaging) {
+                if (manual) showToast('Firebase Messaging indisponible ici');
+                return null;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') {
+                    if (statusEl) statusEl.textContent = '⚠️ Autorisation refusée dans les paramètres du téléphone.';
+                    if (manual) showToast('Autorise les notifications pour les recevoir');
+                    return null;
+                }
+                const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                const token = await fcmMessaging.getToken({
+                    vapidKey: FCM_VAPID_KEY,
+                    serviceWorkerRegistration: registration
+                });
+                if (token) {
+                    try { localStorage.setItem(FCM_TOKEN_KEY, token); } catch (e) {}
+                    if (db && navigator.onLine) {
+                        const s = loadNotifSettings();
+                        let savedCode = '';
+                        try { savedCode = localStorage.getItem(BACKUP_CODE_KEY) || ''; } catch (e) {}
+                        await db.collection('fcm_tokens').doc(token).set({
+                            token,
+                            code: savedCode || null,
+                            daysBefore: s.daysBefore || 2,
+                            overdue: Boolean(s.overdue),
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+                    if (statusEl) statusEl.textContent = '✅ Notifications Push actives sur cet appareil.';
+                    if (manual) showToast('✅ Notifications Push activées !');
+                    return token;
+                }
+            } catch (err) {
+                console.warn('FCM register error:', err);
+                if (statusEl) statusEl.textContent = '❌ Impossible d’activer les notifications Push pour le moment.';
+                if (manual) showToast('❌ Erreur lors de l’activation Push');
+            }
+            return null;
         }
 
         const STORAGE_KEY = 'budgetflow_data_v1';
@@ -2483,7 +2567,7 @@
             }
 
             // --- 2. Carte bleue & achat facile (doux et sans jugement) ---
-            tips.push({ icon: '⏳', title: 'La règle des 24h', text: 'Une envie soudaine en ligne ? Laisse l’article dans le panier 24h. Si tu en as toujours envie demain, c’est que c’était utile.' });
+            tips.push({ icon: '⏳', title: 'La règle des 24h', text: 'Une envie soudaine en ligne ? Laisse l’article dans le panier 24h. Si tu en as toujours envie demain, c’était utile.' });
             tips.push({ icon: '💳', title: 'Sans jugement', text: 'Payer en un clic, c’est fait pour être tentant. Retirer sa carte enregistrée sur 1 ou 2 applis redonne juste le temps de réfléchir.' });
             tips.push({ icon: '🛒', title: 'Avant de valider', text: 'Utilise « Puis-je me le permettre ? » avant un achat plaisir : voir l’impact sur le jour par jour aide vraiment.' });
             tips.push({ icon: '🎁', title: 'Droit au plaisir', text: 'Se faire plaisir, c’est normal et sain ! Le secret, c’est juste de le prévoir tranquillement dans le budget du mois.' });
@@ -3930,6 +4014,9 @@
         setTimeout(() => {
             maybeShowGuideOnFirstOpen();
             checkSpecialEventBanner(false);
+            if ('Notification' in window && Notification.permission === 'granted') {
+                registerPushToken(false);
+            }
         }, 400);
     </script>
 </body>
