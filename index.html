@@ -1115,12 +1115,12 @@
     <script>
         const APP_VERSION = '1.9.9';
         const APP_RELEASE_NOTES = [
+            '🎨 Couleurs et badges restaurés sur chaque facture et revenu',
+            '📊 Graphiques Dashboard (répartition, 6 mois et prochains prélèvements) restaurés',
             '📲 Notifications avec vrai logo vert moderne BudgetFlow (€) et cloche 🔔',
             '🗑️ Bouton pour supprimer toutes ses données (avec confirmation)',
             '🔄 Récapitulatif automatique des abonnements (mois & an)',
-            '🐷 Ma Tirelire interactive avec messages de motivation',
-            '🧰 Outils : Notes (courses + total auto en €), Promo & Comparateur €/kg',
-            '📅 Calendrier intégré réglé sur la date du jour'
+            '🐷 Ma Tirelire interactive avec messages de motivation'
         ];
 
         const BF_ICON_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -1138,16 +1138,11 @@
         const FCM_TOKEN_KEY = 'budgetflow_fcm_token_v1';
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
         const USER_PROFILE_KEY = 'budgetflow_user_profile_v1';
-        const EVENT_SHOWN_KEY = 'budgetflow_event_shown_v1';
         const WELCOME_PROFILE_SHOWN_KEY = 'budgetflow_welcome_profile_shown_v1';
         const GUIDE_SHOWN_KEY = 'budgetflow_guide_shown_v1';
         const CAL_EVENTS_KEY = 'budgetflow_cal_events_v1';
-        const NOTES_KEY = 'budgetflow_notes_v1';
-        let inAppBannerTimer = null;
-        let notifTestTimer = null;
-        let currentGuideStep = 0;
-        let calViewDate = new Date();
-        let calSelectedDay = new Date().getDate();
+        let inAppBannerTimer = null, notifTestTimer = null, currentGuideStep = 0;
+        let calViewDate = new Date(), calSelectedDay = new Date().getDate();
 
         const GUIDE_STEPS = [
             { icon: '➕', title: 'Ajoute & organise', desc: 'Tout commence avec le bouton + en bas à droite.', pills: [{ icon: '↻', title: 'Factures récurrentes', text: 'Revenues automatiquement chaque mois', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' }] },
@@ -1306,7 +1301,6 @@
         function dismissWelcomeProfile(save) { if (save) { const p = { firstName: (document.getElementById('welcome-firstname')?.value || '').trim(), bdayDay: document.getElementById('welcome-bday-day')?.value || '', bdayMonth: document.getElementById('welcome-bday-month')?.value || '' }; try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(p)); } catch (e) {} syncUserProfileUI(); showToast('🎉 Merci ! On garde ça au chaud.'); } try { localStorage.setItem(WELCOME_PROFILE_SHOWN_KEY, '1'); } catch (e) {} closeModal('welcome-profile-modal'); }
         function previewFestivalBanner() { unlockAudioContext(); const p = loadUserProfile(); showInAppBanner('🎂', `Joyeux anniversaire${p.firstName ? ' ' + p.firstName : ''} !`, 'Profite à fond de ta journée 💚', 7000, true); }
 
-        // Test bannière en 5 secondes (logo vert émeraude BudgetFlow + cloche + son + vibration)
         function sendTestNotification() {
             if (!('Notification' in window)) { showToast('Notifications non supportées'); return; }
             unlockAudioContext();
@@ -1330,18 +1324,12 @@
                         if ('serviceWorker' in navigator) {
                             const reg = await navigator.serviceWorker.ready;
                             await reg.showNotification('🔔 ' + title, {
-                                body,
-                                icon: BF_ICON_SVG,
-                                badge: BF_ICON_SVG,
-                                tag: 'budgetflow-test',
-                                renotify: true,
-                                silent: false,
-                                vibrate: [150, 80, 150]
+                                body, icon: BF_ICON_SVG, badge: BF_ICON_SVG,
+                                tag: 'budgetflow-test', renotify: true, silent: false, vibrate: [150, 80, 150]
                             });
                             return;
                         }
                     } catch (e) {}
-
                     try { new Notification('🔔 ' + title, { body, icon: BF_ICON_SVG, tag: 'budgetflow-test', renotify: true, silent: false }); } catch (e) {}
                 }, 1000);
             };
@@ -1441,8 +1429,8 @@
             return null;
         }
 
-        const STORAGE_KEY = 'budgetflow_data_v1', ACCOUNTS_KEY = 'budgetflow_accounts_v1', BACKUP_CODE_KEY = 'budgetflow_short_code_v1', LAST_VERSION_KEY = 'budgetflow_last_seen_version', CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
-        let currentDate = new Date(), activeFilter = 'all', privacyMode = false, operationsExpanded = true, smartTipIndex = 0, smartTipTimer = null;
+        const STORAGE_KEY = 'budgetflow_data_v1', ACCOUNTS_KEY = 'budgetflow_accounts_v1', BACKUP_CODE_KEY = 'budgetflow_short_code_v1', CONTACT_EMAIL = 'contact.budgetflow3@gmail.com';
+        let currentDate = new Date(), activeFilter = 'all', privacyMode = false, operationsExpanded = true, smartTipIndex = 0;
         let accounts = loadAccounts(), activeAccountId = 'main', items = loadItems();
 
         function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2800); }
@@ -1471,7 +1459,11 @@
         }
         function changeMonth(delta) { currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1); renderAll(); }
         function isItemPaidForMonth(it, mk) { return (it.paidMonths && mk in it.paidMonths) ? Boolean(it.paidMonths[mk]) : (!it.recurring && !it.installmentTotal ? Boolean(it.paid) : false); }
-        function isSplitItem(it) { return Number(it.installmentTotal || 0) > 1 || (it.category || '').toLowerCase().includes('3x'); }
+        function isSplitItem(it) {
+            const cat = (it.category || '').toLowerCase();
+            const name = (it.name || '').toLowerCase();
+            return Number(it.installmentTotal || 0) > 1 || cat.includes('3x') || cat.includes('4x') || name.includes('klarna') || name.includes('scalapay') || name.includes('alma') || name.includes('oney') || name.includes('younited');
+        }
         function getMonthItemsForKey(vk) {
             const res = [];
             items.forEach(it => {
@@ -1507,6 +1499,25 @@
             renderList(); renderDashboard(expenses, totalExpense, ratio);
         }
 
+        function getOperationTheme(it, cleanName) {
+            if (it.type === 'income') {
+                return { card: 'bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-white border-emerald-200', avatar: 'bg-emerald-100 text-emerald-800 border-emerald-200', title: 'text-emerald-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">💰 Revenu</span>' };
+            }
+            const cat = (it.category || '').toLowerCase(), name = (cleanName || '').toLowerCase();
+            if (cat === 'eau' || name.includes('eau')) return { card: 'bg-gradient-to-r from-sky-50 via-cyan-50/70 to-white border-sky-200', avatar: 'bg-sky-100 text-sky-800 border-sky-200', title: 'text-sky-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[9px] font-extrabold">💧 Eau</span>' };
+            if (cat.includes('élec') || cat.includes('elec') || name.includes('edf')) return { card: 'bg-gradient-to-r from-amber-50 via-yellow-50/70 to-white border-amber-200', avatar: 'bg-amber-100 text-amber-800 border-amber-200', title: 'text-amber-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold">⚡ Électricité</span>' };
+            if (cat.includes('gaz') || name.includes('gaz')) return { card: 'bg-gradient-to-r from-orange-100/90 via-orange-50/80 to-white border-orange-300', avatar: 'bg-orange-200/80 text-orange-900 border-orange-300', title: 'text-orange-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-orange-200/80 text-orange-900 text-[9px] font-extrabold">🔥 Gaz</span>' };
+            if (cat.includes('loyer') || (cat.includes('logement') && !cat.includes('assurance'))) return { card: 'bg-gradient-to-r from-slate-100 via-slate-50 to-white border-slate-300', avatar: 'bg-slate-200 text-slate-800 border-slate-300', title: 'text-slate-900', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-800 text-[9px] font-extrabold">🏠 Loyer</span>' };
+            if (cat.includes('assurance logement')) return { card: 'bg-gradient-to-r from-indigo-50 via-indigo-50/60 to-white border-indigo-200', avatar: 'bg-indigo-100 text-indigo-800 border-indigo-200', title: 'text-indigo-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">🏠 Assur. log.</span>' };
+            if (cat.includes('assurance automobile') || name.includes('assurance')) return { card: 'bg-gradient-to-r from-blue-50 via-blue-50/60 to-white border-blue-200', avatar: 'bg-blue-100 text-blue-800 border-blue-200', title: 'text-blue-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[9px] font-extrabold">🚗 Assur. auto</span>' };
+            if (cat.includes('3x') || it._isSplit) return { card: 'bg-gradient-to-r from-purple-50 via-purple-50/60 to-white border-purple-200', avatar: 'bg-purple-100 text-purple-800 border-purple-200', title: 'text-purple-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[9px] font-extrabold">💳 3x / 4x</span>' };
+            if (cat.includes('école') || cat.includes('cantine')) return { card: 'bg-gradient-to-r from-teal-50 via-teal-50/60 to-white border-teal-200', avatar: 'bg-teal-100 text-teal-800 border-teal-200', title: 'text-teal-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[9px] font-extrabold">🏫 École / Cantine</span>' };
+            if (cat.includes('internet') || cat.includes('mobile')) return { card: 'bg-gradient-to-r from-cyan-50 via-cyan-50/60 to-white border-cyan-200', avatar: 'bg-cyan-100 text-cyan-800 border-cyan-200', title: 'text-cyan-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-cyan-100 text-cyan-800 text-[9px] font-extrabold">📱 Mobile/Net</span>' };
+            if (cat.includes('abonnement')) return { card: 'bg-gradient-to-r from-pink-50 via-pink-50/60 to-white border-pink-200', avatar: 'bg-pink-100 text-pink-800 border-pink-200', title: 'text-pink-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-pink-100 text-pink-800 text-[9px] font-extrabold">📺 Abonnement</span>' };
+            if (cat.includes('courses')) return { card: 'bg-gradient-to-r from-lime-50 via-lime-50/60 to-white border-lime-200', avatar: 'bg-lime-100 text-lime-800 border-lime-200', title: 'text-lime-950', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-lime-100 text-lime-800 text-[9px] font-extrabold">🛒 Courses</span>' };
+            return { card: 'bg-gradient-to-r from-stone-100/90 via-stone-50/70 to-white border-stone-300', avatar: 'bg-stone-200 text-stone-800 border-stone-300', title: 'text-stone-900', badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-stone-200 text-stone-800 text-[9px] font-extrabold">📌 Autre</span>' };
+        }
+
         function renderList() {
             const listEl = document.getElementById('operations-list'); if (!listEl) return;
             const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
@@ -1520,22 +1531,141 @@
             const mName = getCurrentMonthName();
             listEl.innerHTML = filtered.map(it => {
                 const isInc = it.type === 'income', safeId = String(it.id).replace(/'/g, "\\'");
-                return `<div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0 flex-1"><input type="checkbox" ${it._viewPaid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded"><div onclick="openEditModal('${safeId}')" class="min-w-0 flex-1 cursor-pointer"><p class="text-xs font-extrabold text-slate-800 truncate">${it.name}</p><p class="text-[10px] text-slate-500">${it.category || 'Autre'} • Le ${it.day || 1} ${mName}</p></div></div><div class="flex items-center gap-1"><span class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-rose-600'}">${isInc ? '+ ' : '- '}${formatMoney(it.amount)}</span><button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600 font-bold">×</button></div></div>`;
+                const cleanName = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
+                const letter = (cleanName || '?').charAt(0).toUpperCase();
+                const theme = getOperationTheme(it, cleanName);
+                const instBadge = it._installmentLabel ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">${it._installmentLabel}</span>` : (it.recurring ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-bold">↻</span>` : '');
+                return `
+                    <div class="${theme.card} rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-2 transition">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <input type="checkbox" ${it._viewPaid ? 'checked' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
+                            <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl border ${theme.avatar} text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold ${theme.title} truncate flex items-center flex-wrap gap-y-0.5 ${it._viewPaid ? 'line-through opacity-60' : ''}">
+                                        <span>${cleanName}</span>${theme.badge}${instBadge}
+                                    </p>
+                                    <p class="text-[10px] text-slate-500 truncate mt-0.5">${it.category || 'Autre'} • Le ${it.day || 1} ${mName}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <span class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${isInc ? '+ ' : '- '}${formatMoney(it.amount)}</span>
+                            <button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold">×</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderHistory6Months() {
+            const container = document.getElementById('history-6m-chart');
+            if (!container) return;
+            const months = [];
+            let maxVal = 0;
+            for (let i = -5; i <= 0; i++) {
+                const d = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+                const key = getMonthKey(d);
+                const label = d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+                const mItems = getMonthItemsForKey(key).filter(it => !it._movedOut);
+                const inc = mItems.filter(it => it.type === 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
+                const exp = mItems.filter(it => it.type !== 'income').reduce((s, it) => s + Number(it.amount || 0), 0);
+                if (inc > maxVal) maxVal = inc;
+                if (exp > maxVal) maxVal = exp;
+                months.push({ label: label.charAt(0).toUpperCase() + label.slice(1), inc, exp, isCurrent: i === 0 });
+            }
+            const safeMax = maxVal > 0 ? maxVal : 1;
+            container.innerHTML = months.map(m => {
+                const incH = m.inc > 0 ? Math.max(8, Math.round((m.inc / safeMax) * 100)) : 2;
+                const expH = m.exp > 0 ? Math.max(8, Math.round((m.exp / safeMax) * 100)) : 2;
+                return `
+                    <div class="flex flex-col items-center gap-1 h-full justify-end">
+                        <div class="flex items-end gap-1 w-full justify-center h-20">
+                            <div class="w-2.5 rounded-t bg-emerald-500 transition-all duration-500" style="height:${incH}%"></div>
+                            <div class="w-2.5 rounded-t bg-rose-400 transition-all duration-500" style="height:${expH}%"></div>
+                        </div>
+                        <span class="text-[9px] font-bold ${m.isCurrent ? 'text-indigo-900 font-black' : 'text-slate-400'}">${m.label}</span>
+                    </div>`;
             }).join('');
         }
 
         function renderDashboard(expenses, totalExpense, ratio) {
-            document.getElementById('dash-total-expense').textContent = `${formatMoney(totalExpense)} total`;
-            document.getElementById('donut-center-pct').textContent = `${ratio}%`;
-            const subs = expenses.filter(e => (e.category || '').toLowerCase().includes('abonnement') || (e.category || '').toLowerCase().includes('internet'));
+            const totalEl = document.getElementById('dash-total-expense');
+            const centerPctEl = document.getElementById('donut-center-pct');
+            const svg = document.getElementById('donut-chart');
+            const legend = document.getElementById('donut-legend');
+            const upcomingCountEl = document.getElementById('upcoming-count');
+            const upcomingListEl = document.getElementById('upcoming-list');
+
+            if (totalEl) totalEl.textContent = `${formatMoney(totalExpense)} total`;
+            if (centerPctEl) centerPctEl.textContent = `${ratio}%`;
+
+            const palette = ['#059669', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#6366f1', '#64748b'];
+            const byCat = {};
+            expenses.forEach(it => {
+                const cat = it.category || 'Autre';
+                byCat[cat] = (byCat[cat] || 0) + Number(it.amount || 0);
+            });
+            const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+            const r = 46, c = 2 * Math.PI * r;
+
+            if (svg && legend) {
+                if (totalExpense <= 0 || entries.length === 0) {
+                    svg.innerHTML = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>`;
+                    legend.innerHTML = `<p class="text-[11px] text-slate-400 font-medium">Ajoute une facture pour voir la répartition par catégorie.</p>`;
+                } else {
+                    let offset = 0;
+                    const circles = [`<circle cx="60" cy="60" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>`];
+                    const legendRows = [];
+                    entries.forEach(([cat, val], idx) => {
+                        const color = palette[idx % palette.length];
+                        const pct = Math.round((val / totalExpense) * 100);
+                        const segLen = (val / totalExpense) * c;
+                        circles.push(`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="14" stroke-dasharray="${segLen} ${c}" stroke-dashoffset="${-offset}" stroke-linecap="butt" class="transition-all duration-500"></circle>`);
+                        offset += segLen;
+                        if (idx < 5) {
+                            legendRows.push(`<div class="flex items-center justify-between gap-2 text-[11px]"><span class="flex items-center gap-1.5 min-w-0 font-bold text-slate-700 truncate"><span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${color}"></span><span class="truncate">${cat}</span></span><span class="font-extrabold text-slate-900 whitespace-nowrap">${pct}%</span></div>`);
+                        }
+                    });
+                    svg.innerHTML = circles.join('');
+                    legend.innerHTML = legendRows.join('');
+                }
+            }
+
+            renderHistory6Months();
+
+            const subs = expenses.filter(e => (e.category || '').toLowerCase().includes('abonnement') || (e.category || '').toLowerCase().includes('internet') || (e.category || '').toLowerCase().includes('mobile'));
             const mTot = subs.reduce((s, e) => s + Number(e.amount || 0), 0);
             document.getElementById('subs-count-badge').textContent = `${subs.length} actif${subs.length > 1 ? 's' : ''}`;
             document.getElementById('subs-monthly-total').textContent = formatMoney(mTot);
             document.getElementById('subs-yearly-total').textContent = formatMoney(mTot * 12);
+
+            const upcoming = expenses.filter(e => !e._viewPaid).sort((a, b) => Number(a.day || 1) - Number(b.day || 1));
+            if (upcomingCountEl) upcomingCountEl.textContent = `${upcoming.length} à venir`;
+            if (upcomingListEl) {
+                if (upcoming.length === 0) {
+                    upcomingListEl.innerHTML = `<div class="px-4 py-4 text-center text-[11px] font-semibold text-emerald-700">🎉 Tout est déjà payé pour ce mois-ci !</div>`;
+                } else {
+                    const mName = getCurrentMonthName();
+                    upcomingListEl.innerHTML = upcoming.slice(0, 5).map(u => {
+                        const safeId = String(u.id ?? '').replace(/'/g, "\\'");
+                        return `<button type="button" onclick="openEditModal('${safeId}')" class="w-full px-4 py-2.5 hover:bg-amber-50/70 flex items-center justify-between gap-2 text-left transition"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-800 truncate">${u.name}</p><p class="text-[10px] text-amber-800/80 font-medium">Le ${u.day || 1} ${mName} • ${u.category || 'Autre'}</p></div><span class="text-xs font-extrabold text-rose-600 whitespace-nowrap">- ${formatMoney(u.amount)}</span></button>`;
+                    }).join('');
+                }
+            }
         }
 
         function toggleOperationsList() { operationsExpanded = !operationsExpanded; document.getElementById('operations-list')?.classList.toggle('hidden', !operationsExpanded); }
-        function setUnifiedFilter(f) { activeFilter = f; renderList(); }
+        function setUnifiedFilter(f) {
+            activeFilter = f;
+            ['all', 'unpaid', 'paid', 'postponed', 'split', 'income'].forEach(s => {
+                const btn = document.getElementById(`filter-${s}`);
+                if (!btn) return;
+                btn.className = s === f
+                    ? 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition'
+                    : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition';
+            });
+            renderList();
+        }
         function togglePaid(id) { const it = items.find(i => String(i.id) === String(id)); if (!it) return; const k = getMonthKey(currentDate); it.paidMonths = it.paidMonths || {}; it.paidMonths[k] = !isItemPaidForMonth(it, k); saveItems(); renderAll(); }
         function deleteItem(id) { items = items.filter(i => String(i.id) !== String(id)); saveItems(); renderAll(); }
         function togglePrivacyMode() { privacyMode = !privacyMode; renderAll(); }
