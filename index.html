@@ -1172,12 +1172,60 @@
         let lastHistoryMonthsData = [];
 
         const GUIDE_STEPS = [
-            { icon: '➕', title: 'Ajoute & organise', desc: 'Tout commence avec le bouton + en bas à droite.', pills: [{ icon: '↻', title: 'Factures récurrentes', text: 'Revenues automatiquement chaque mois', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' }, { icon: '💳', title: 'Paiements en 2x / 3x / 4x', text: 'Suivi clair (1/3, 2/3, 3/3)', bg: 'bg-purple-50 border-purple-200/80 text-purple-900' }] },
-            { icon: '✅', title: 'Coche & reporte en 1 tap', desc: 'Garde un œil tranquille sur ce qui est déjà passé.', pills: [{ icon: '☑️', title: 'Valide tes paiements', text: 'Coche une facture pour suivre ton reste à vivre', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' }, { icon: '↻', title: 'Report facile', text: 'Décale une facture au mois suivant en un clic', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' }] },
-            { icon: '🛡️', title: 'Anticipe & sauvegarde', desc: 'Des outils simples pour éviter les surprises.', pills: [{ icon: '☁️', title: 'Code Cloud BF-XXXXXX', text: 'Retrouve tout sur un autre téléphone', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }] },
-            { icon: '🧰', title: 'Outils malins intégrés', desc: 'Notes, Promo et comparateur €/kg.', pills: [{ icon: '📝', title: 'Notes & Courses', text: 'Total automatique en €', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' }] },
-            { icon: '🐷', title: 'Tirelire & calendrier', desc: 'Garde la motivation au quotidien.', pills: [{ icon: '🐷', title: 'Ma Tirelire interactive', text: 'Glisse des pièces et débloque des encouragements', bg: 'bg-rose-50 border-rose-200/80 text-rose-900' }] },
-            { icon: '💚', title: 'Gratuit & sans pub', desc: 'Une application calme, rapide et sans interruption.', pills: [{ icon: '☕', title: 'Soutien libre', text: 'Disponible dans Paramètres → Soutenir', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }] }
+            {
+                icon: '➕',
+                title: 'Ajouter une facture ou un revenu',
+                desc: 'Pour commencer, appuie simplement sur le gros bouton rond vert « + » tout en bas à droite de ton écran.',
+                pills: [
+                    { icon: '👆', title: '1. Choisis le type', text: 'Appuie sur « Facture / Sortie » pour une dépense, ou « Revenu / Entrée » pour ton salaire ou une aide.', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '↻', title: '2. Reviens chaque mois ?', text: 'Choisis « ↻ Mois » pour les factures fixes (loyer, box…) ou « 2x / 3x / 4x » pour les paiements en plusieurs fois.', bg: 'bg-purple-50 border-purple-200/80 text-purple-900' }
+                ]
+            },
+            {
+                icon: '✅',
+                title: 'Cocher & modifier en 1 tap',
+                desc: 'Ton budget reste toujours à jour grâce à deux gestes très simples directement sur chaque ligne.',
+                pills: [
+                    { icon: '☑️', title: 'Cocher la case à gauche', text: 'Dès qu’une facture est payée, coche le petit carré : elle se range toute seule dans « Validées ✅ ».', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '✏️', title: 'Appuyer sur le nom', text: 'Pour changer un montant, corriger une date ou reporter une facture au mois suivant, appuie simplement sur la carte.', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' }
+                ]
+            },
+            {
+                icon: '🛡️',
+                title: 'Anticiper & éviter les surprises',
+                desc: 'Juste en haut de l’écran, trois outils simples t’aident à y voir clair avant de dépenser.',
+                pills: [
+                    { icon: '🏁', title: 'Solde de départ', text: 'Appuie sur « Ajuster » pour indiquer ce que tu as déjà sur ton compte en début de mois (même si c’est en négatif).', bg: 'bg-slate-50 border-slate-200/80 text-slate-800' },
+                    { icon: '🛒', title: 'Puis-je me le permettre ?', text: 'Appuie sur « Simuler » avant un achat pour voir exactement combien il te restera à vivre.', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }
+                ]
+            },
+            {
+                icon: '🧰',
+                title: 'Des outils pratiques au quotidien',
+                desc: 'Appuie sur le bouton « 🧰 Outils » à côté de la barre de recherche pour préparer tes courses sans stress.',
+                pills: [
+                    { icon: '📝', title: 'Notes & Liste de courses', text: 'Écris un article avec son prix (ex. Lait 2,50€) : le total se calcule tout seul en bas !', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
+                    { icon: '⚖️', title: 'Promo & comparateur €/kg', text: 'Calcule une remise en 2 secondes ou vérifie quel paquet est vraiment le moins cher en rayon.', bg: 'bg-sky-50 border-sky-200/80 text-sky-900' }
+                ]
+            },
+            {
+                icon: '🐷',
+                title: 'Tirelire, calendrier & discrétion',
+                desc: 'Retrouve ces petits raccourcis tout en haut de l’application.',
+                pills: [
+                    { icon: '🐷', title: 'Ma Tirelire', text: 'Appuie sur « Tirelire » en haut pour noter les petites pièces que tu mets de côté et suivre ton objectif.', bg: 'bg-rose-50 border-rose-200/80 text-rose-900' },
+                    { icon: '👁', title: 'L’œil (Mode discrétion)', text: 'Dans le bus ou au café, appuie sur l’œil en haut à droite pour cacher tous tes montants instantanément.', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' }
+                ]
+            },
+            {
+                icon: '☁️',
+                title: 'Ne jamais perdre ton budget',
+                desc: 'Appuie sur la roue dentée ⚙️ en haut à droite quand tu veux retrouver tes paramètres ou sauvegarder.',
+                pills: [
+                    { icon: '💾', title: 'Code de sauvegarde BF-XXXXXX', text: 'Dans « Paramètres → Sauvegarde », enregistre ton code pour tout retrouver si tu changes de téléphone.', bg: 'bg-indigo-50 border-indigo-200/80 text-indigo-900' },
+                    { icon: '💚', title: 'Besoin de revoir ce guide ?', text: 'Il reste toujours disponible dans « Paramètres → Guide rapide ». Bonne prise en main !', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }
+                ]
+            }
         ];
 
         function loadCalEvents() { try { return JSON.parse(localStorage.getItem(CAL_EVENTS_KEY) || '[]'); } catch (e) { return []; } }
@@ -2205,6 +2253,7 @@
         document.addEventListener('click', unlockAudioContext, { once: true });
         renderAll();
         restartSmartTipTimer();
+        maybeShowGuideOnFirstOpen();
     </script>
 </body>
 </html>
