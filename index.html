@@ -1598,7 +1598,7 @@
 
             const monthItems = getMonthItems(), activeItems = monthItems.filter(i => !i._movedOut);
             const incomes = activeItems.filter(i => i.type === 'income'), expenses = activeItems.filter(i => i.type !== 'income');
-            const upcoming = expenses.filter(e => !e._viewPaid), splits = expenses.filter(e => e._isSplit);
+            const upcoming = expenses.filter(e => !e._viewPaid), splits = expenses.filter(e => e._isSplit && !e._viewPaid);
             const totalIncome = incomes.reduce((s, i) => s + Number(i.amount || 0), 0), totalExpense = expenses.reduce((s, i) => s + Number(i.amount || 0), 0);
             const remaining = startingBalance + totalIncome - totalExpense;
             const daysLeft = getDaysLeft(), ratio = totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : (totalExpense > 0 ? 100 : 0);
@@ -1695,7 +1695,7 @@
             if (activeFilter === 'all' || activeFilter === 'unpaid') filtered = filtered.filter(i => !i._viewPaid && !i._movedOut);
             else if (activeFilter === 'paid') filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
             else if (activeFilter === 'postponed') filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
-            else if (activeFilter === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._movedOut);
+            else if (activeFilter === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._viewPaid && !i._movedOut);
             else if (activeFilter === 'income') filtered = filtered.filter(i => i.type === 'income' && !i._movedOut);
 
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
