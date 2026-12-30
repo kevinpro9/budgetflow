@@ -865,7 +865,7 @@
                     <button type="button" onclick="toggleNotifFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
-                            <p class="text-[10px] text-slate-500">Messages push FCM (même appli fermée)</p>
+                            <p class="text-[10px] text-slate-500">Rappels et alertes (même appli fermée)</p>
                         </div>
                     </button>
                     <button type="button" id="notif-toggle-btn" onclick="toggleNotifFieldsInSettings()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700 flex-shrink-0 transition">
@@ -891,7 +891,7 @@
                             <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
                         </label>
                         <button type="button" onclick="registerPushToken(true)" class="w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 transition">
-                            📲 Activer les notifications Push (FCM)
+                            📲 Activer les notifications
                         </button>
                         <p id="fcm-status-text" class="text-[9.5px] font-semibold text-slate-500 leading-snug"></p>
                         <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
@@ -1336,7 +1336,7 @@
     <script>
         const APP_VERSION = '1.9.9';
         const APP_RELEASE_NOTES = [
-            '📲 Notifications Push FCM (avec bannière BudgetFlow même application fermée)',
+            '📲 Notifications et rappels (avec bannière BudgetFlow même application fermée)',
             '🗑️ Nouveau : bouton pour supprimer toutes ses données (avec confirmation) dans Sauvegarde & Données',
             '🔄 Nouveau : récapitulatif automatique des abonnements (par mois et par an) dans le Dashboard',
             '🐷 Ma Tirelire interactive avec messages de motivation à chaque palier',
@@ -1721,8 +1721,8 @@
                 let savedToken = '';
                 try { savedToken = localStorage.getItem(FCM_TOKEN_KEY) || ''; } catch (e) {}
                 fcmStatus.textContent = savedToken
-                    ? '✅ Notifications Push actives sur cet appareil.'
-                    : 'Appuie sur le bouton ci-dessus pour activer la réception appli fermée.';
+                    ? '✅ Notifications actives sur cet appareil.'
+                    : 'Appuie sur le bouton ci-dessus pour les activer.';
             }
         }
 
@@ -2150,7 +2150,7 @@
                 return null;
             }
             if (!fcmMessaging) {
-                if (manual) showToast('Firebase Messaging indisponible ici');
+                if (manual) showToast('Notifications indisponibles ici');
                 return null;
             }
             try {
@@ -2161,6 +2161,7 @@
                     return null;
                 }
                 const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                await navigator.serviceWorker.ready;
                 const token = await fcmMessaging.getToken({
                     vapidKey: FCM_VAPID_KEY,
                     serviceWorkerRegistration: registration
@@ -2179,14 +2180,14 @@
                             updatedAt: Date.now()
                         }, { merge: true });
                     }
-                    if (statusEl) statusEl.textContent = '✅ Notifications Push actives sur cet appareil.';
-                    if (manual) showToast('✅ Notifications Push activées !');
+                    if (statusEl) statusEl.textContent = '✅ Notifications actives sur cet appareil.';
+                    if (manual) showToast('✅ Notifications activées !');
                     return token;
                 }
             } catch (err) {
-                console.warn('FCM register error:', err);
-                if (statusEl) statusEl.textContent = '❌ Impossible d’activer les notifications Push pour le moment.';
-                if (manual) showToast('❌ Erreur lors de l’activation Push');
+                console.warn('Push register error:', err);
+                if (statusEl) statusEl.textContent = '❌ Impossible d’activer les notifications pour le moment.';
+                if (manual) showToast('❌ Erreur lors de l’activation');
             }
             return null;
         }
