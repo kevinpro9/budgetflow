@@ -46,7 +46,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Bannière de notification interne (utilisée pour les aperçus, rappels & messages push au premier plan) -->
+    <!-- Bannière de notification interne -->
     <div id="inapp-notif-banner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-sm bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl shadow-2xl px-3.5 py-2.5 flex items-start gap-2.5 transition-all duration-300 -translate-y-32 opacity-0 pointer-events-none">
         <span id="inapp-notif-icon" class="text-xl leading-none mt-0.5 flex-shrink-0">🔔</span>
         <div class="min-w-0 flex-1">
@@ -78,7 +78,6 @@
 
                 <div id="guide-pills" class="space-y-2"></div>
 
-                <!-- Indicateurs de progression -->
                 <div class="flex items-center justify-center gap-1.5 pt-1">
                     <span id="guide-dot-0" class="h-1.5 w-6 rounded-full bg-emerald-600 transition-all duration-300"></span>
                     <span id="guide-dot-1" class="h-1.5 w-1.5 rounded-full bg-slate-200 transition-all duration-300"></span>
@@ -96,7 +95,7 @@
         </div>
     </div>
 
-    <!-- Modale de Bienvenue (première ouverture uniquement) -->
+    <!-- Modale de Bienvenue -->
     <div id="welcome-profile-modal" class="fixed inset-0 z-[70] bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="text-center space-y-1.5">
@@ -136,7 +135,6 @@
     <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
         <div class="w-full max-w-3xl mx-auto space-y-3.5">
 
-            <!-- Ligne 1 : Logo + Statut réseau + Boutons -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
@@ -158,10 +156,8 @@
                 </div>
             </div>
 
-            <!-- Ligne 2 : Barre des comptes -->
             <div id="accounts-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
-            <!-- Ligne 3 : Sélecteur de mois -->
             <div id="month-selector-row" class="flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1.5 border border-white/10">
                 <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition">‹</button>
                 <span id="current-month-label" class="px-4 py-1 rounded-full bg-white text-emerald-950 text-xs font-extrabold shadow-sm">25 décembre 2026</span>
@@ -293,7 +289,7 @@
             </div>
         </section>
 
-        <!-- Barre de filtres unique (fusionnée, sans doublons) -->
+        <!-- Barre de filtres -->
         <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button type="button" id="filter-all" onclick="setUnifiedFilter('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition">Tout</button>
             <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold flex-shrink-0 transition">À payer (0)</button>
@@ -437,7 +433,7 @@
     <!-- Input fichier caché pour l'import JSON -->
     <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
-    <!-- MODALE OUTILS (Notes, Promo & €/kg — sans calculatrice) -->
+    <!-- MODALE OUTILS -->
     <div id="tools-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
             <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-4 pt-3.5 pb-3 text-white flex-shrink-0 space-y-2.5">
@@ -452,7 +448,6 @@
                     <button type="button" onclick="closeModal('tools-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
                 </div>
 
-                <!-- Sélecteur d'onglets "pilule" -->
                 <div class="grid grid-cols-3 gap-1 bg-black/15 p-1 rounded-2xl border border-white/10">
                     <button type="button" id="tools-tab-notes" onclick="switchToolsTab('notes')" class="py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm transition">📝 Notes</button>
                     <button type="button" id="tools-tab-promo" onclick="switchToolsTab('promo')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition">🏷️ Promo</button>
@@ -460,9 +455,7 @@
                 </div>
             </div>
 
-            <!-- ONGLET 1 : NOTES INTELLIGENTES -->
             <div id="tools-pane-notes" class="flex-1 flex flex-col overflow-hidden">
-                <!-- Vue LISTE des notes -->
                 <div id="notes-list-view" class="p-4 space-y-3 overflow-y-auto no-scrollbar flex-1">
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1">
@@ -475,7 +468,6 @@
                     <div id="notes-cards-container" class="space-y-2"></div>
                 </div>
 
-                <!-- Vue ÉDITEUR d'une note -->
                 <div id="notes-editor-view" class="hidden flex-1 flex flex-col overflow-hidden">
                     <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70 flex-shrink-0">
                         <button type="button" onclick="backToNotesList()" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-extrabold hover:bg-slate-100 transition">‹ Notes</button>
@@ -515,7 +507,6 @@
                 </div>
             </div>
 
-            <!-- ONGLET 2 : CALCULATEUR DE PROMO / REMISE -->
             <div id="tools-pane-promo" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
                 <div class="space-y-2.5">
                     <label class="block space-y-1">
@@ -544,7 +535,6 @@
                 <button type="button" onclick="addPromoPurchaseToBudget()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ Ajouter cet achat au budget</button>
             </div>
 
-            <!-- ONGLET 3 : COMPARATEUR PRIX AU KILO / LITRE -->
             <div id="tools-pane-compare" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
                 <p class="text-[11px] text-slate-500 leading-snug">Compare deux paquets en 2 secondes pour savoir lequel est <strong>vraiment</strong> moins cher :</p>
                 <div class="grid grid-cols-2 gap-2.5">
@@ -860,12 +850,12 @@
                 </button>
             </div>
 
+            <!-- Notifications & Rappels (simple & épuré) -->
             <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="toggleNotifFieldsInSettings()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-slate-800">🔔 Notifications & Rappels</p>
-                            <p class="text-[10px] text-slate-500">Rappels et alertes (même appli fermée)</p>
                         </div>
                     </button>
                     <button type="button" id="notif-toggle-btn" onclick="toggleNotifFieldsInSettings()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700 flex-shrink-0 transition">
@@ -873,13 +863,21 @@
                     </button>
                 </div>
                 <div id="notif-fields-wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-200/70">
-                    <label class="flex items-center justify-between gap-2 cursor-pointer">
-                        <span class="text-[11px] font-bold text-slate-700">Activer les rappels</span>
+                    <!-- État + Bouton Activer -->
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="fcm-status-text" class="text-[11px] font-bold text-slate-600">Inactives</span>
+                        <button type="button" onclick="registerPushToken(true)" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition flex-shrink-0">
+                            Activer
+                        </button>
+                    </div>
+                    <!-- Préférences compactes -->
+                    <label class="flex items-center justify-between gap-2 cursor-pointer pt-1.5 border-t border-slate-200/70">
+                        <span class="text-[11px] font-bold text-slate-700">Rappels</span>
                         <input type="checkbox" id="notif-enabled-toggle" onchange="toggleNotificationsSetting()" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0">
                     </label>
-                    <div id="notif-options-wrap" class="space-y-2 pt-1.5 border-t border-slate-200/70">
+                    <div id="notif-options-wrap" class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold text-slate-600">Prévenir avant l’échéance :</span>
+                            <span class="text-[11px] font-semibold text-slate-600">Prévenir :</span>
                             <select id="notif-days-before" onchange="saveNotificationSettings()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-800">
                                 <option value="1">1 jour avant</option>
                                 <option value="2">2 jours avant</option>
@@ -887,17 +885,13 @@
                             </select>
                         </div>
                         <label class="flex items-center justify-between gap-2 cursor-pointer">
-                            <span class="text-[11px] font-semibold text-slate-600">Alerter si facture non validée</span>
+                            <span class="text-[11px] font-semibold text-slate-600">Alerte si non validée</span>
                             <input type="checkbox" id="notif-overdue-toggle" onchange="saveNotificationSettings()" class="w-4 h-4 accent-rose-600 rounded">
                         </label>
-                        <button type="button" onclick="registerPushToken(true)" class="w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 transition">
-                            📲 Activer les notifications
+                        <!-- Test bannière en 5 secondes -->
+                        <button type="button" id="notif-test-5s-btn" onclick="sendTestNotification()" class="w-full py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 transition">
+                            Test en 5 secondes
                         </button>
-                        <p id="fcm-status-text" class="text-[9.5px] font-semibold text-slate-500 leading-snug"></p>
-                        <button type="button" onclick="sendTestNotification()" class="w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition">
-                            🔊 Tester la notification (son téléphone)
-                        </button>
-                        <p class="text-[9.5px] text-slate-400 leading-snug">Astuce : pour changer la sonnerie, va dans les Paramètres Android → Notifications → Chrome / BudgetFlow → Son.</p>
                     </div>
                 </div>
             </div>
@@ -985,9 +979,7 @@
                     </div>
                     <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex-shrink-0">2 €</span>
                 </button>
-
                 <p id="support-status" class="hidden text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2"></p>
-
                 <p class="text-[10px] text-slate-400 text-center leading-snug pt-1">
                     Paiement unique et sécurisé via <strong>Google Play</strong>. Aucun abonnement.
                 </p>
@@ -1025,7 +1017,7 @@
         </div>
     </div>
 
-    <!-- Modale Confirmation Suppression Totale des données -->
+    <!-- Modale Confirmation Suppression Totale -->
     <div id="delete-all-modal" class="fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">⚠️</div>
@@ -1084,7 +1076,7 @@
         </div>
     </div>
 
-    <!-- Modale Solde de départ ce mois-ci -->
+    <!-- Modale Solde de départ -->
     <div id="starting-balance-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -1107,7 +1099,7 @@
         </div>
     </div>
 
-    <!-- Modale Mini-simulateur Puis-je me le permettre ? -->
+    <!-- Modale Simulateur Puis-je me le permettre ? -->
     <div id="afford-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -1189,7 +1181,7 @@
         </div>
     </div>
 
-    <!-- Petit toast de notification interne -->
+    <!-- Petit toast -->
     <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl hidden whitespace-nowrap"></div>
 
     <!-- Modale Première ouverture de la Tirelire -->
@@ -1237,7 +1229,7 @@
         </div>
     </div>
 
-    <!-- Modale Tirelire Interactive & Défi Cagnotte -->
+    <!-- Modale Tirelire Interactive -->
     <div id="piggy-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
             <div class="bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 px-5 pt-4 pb-3.5 text-white flex items-center justify-between flex-shrink-0">
@@ -1252,57 +1244,41 @@
             </div>
 
             <div class="p-5 space-y-4 overflow-y-auto no-scrollbar">
-                <!-- Dessin SVG Tirelire animée -->
                 <div class="relative flex flex-col items-center justify-center bg-gradient-to-b from-rose-50/70 to-amber-50/50 border border-rose-200/70 rounded-3xl py-4 px-3">
-                    <!-- Pièce animée -->
                     <div id="piggy-coin" class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-amber-200 shadow-md flex items-center justify-center text-[11px] font-black text-amber-950 opacity-0 pointer-events-none z-10">€</div>
-
                     <svg viewBox="0 0 200 150" class="w-44 h-32 drop-shadow-sm">
                         <defs>
                             <clipPath id="piggy-body-clip">
                                 <ellipse cx="100" cy="86" rx="58" ry="42" />
                             </clipPath>
                         </defs>
-                        <!-- Oreilles -->
                         <path d="M56 54 L66 32 L80 48 Z" fill="#f472b6" />
                         <path d="M124 46 L138 30 L146 56 Z" fill="#f472b6" />
-                        <!-- Queue en tire-bouchon -->
                         <path d="M38 82 Q22 76 26 64 Q30 56 38 64" fill="none" stroke="#ec4899" stroke-width="5" stroke-linecap="round" />
-                        <!-- Pattes -->
                         <rect x="64" y="114" width="16" height="22" rx="8" fill="#db2777" />
                         <rect x="120" y="114" width="16" height="22" rx="8" fill="#db2777" />
-                        <!-- Corps fond -->
                         <ellipse cx="100" cy="86" rx="58" ry="42" fill="#fce7f3" stroke="#ec4899" stroke-width="4" />
-                        <!-- Remplissage dynamique -->
                         <g clip-path="url(#piggy-body-clip)">
                             <rect id="piggy-fill-rect" x="35" y="128" width="130" height="0" fill="#fbbf24" class="transition-all duration-500 ease-out" />
                             <rect id="piggy-fill-shine" x="35" y="128" width="130" height="6" fill="#fde68a" opacity="0.7" class="transition-all duration-500 ease-out" />
                         </g>
-                        <!-- Contour par-dessus -->
                         <ellipse cx="100" cy="86" rx="58" ry="42" fill="none" stroke="#ec4899" stroke-width="4" />
-                        <!-- Fente à pièces -->
                         <rect x="86" y="45" width="28" height="5" rx="2.5" fill="#831843" />
-                        <!-- Groin -->
                         <ellipse cx="156" cy="88" rx="14" ry="12" fill="#f472b6" stroke="#db2777" stroke-width="3" />
                         <circle cx="152" cy="86" r="2.2" fill="#831843" />
                         <circle cx="160" cy="86" r="2.2" fill="#831843" />
-                        <!-- Œil -->
                         <circle cx="132" cy="72" r="4" fill="#831843" />
                         <circle cx="133.5" cy="70.5" r="1.4" fill="#ffffff" />
-                        <!-- Joue -->
                         <ellipse cx="122" cy="84" rx="7" ry="4" fill="#f9a8d4" opacity="0.8" />
                     </svg>
-
                     <p id="piggy-balance" class="text-3xl font-black text-slate-900 tracking-tight mt-1">0,00 €</p>
                     <p id="piggy-pct-badge" class="text-[11px] font-extrabold text-rose-700 bg-rose-100 px-3 py-0.5 rounded-full mt-1">0% de l'objectif</p>
                 </div>
 
-                <!-- Message de motivation dynamique selon le palier atteint -->
                 <div id="piggy-motivation-box" class="bg-gradient-to-r from-amber-50 via-rose-50/70 to-emerald-50/70 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-center">
                     <p id="piggy-motivation-text" class="text-[11px] font-bold text-slate-700 leading-snug">Glisse ta première pièce : chaque petit pas compte ! 🌱</p>
                 </div>
 
-                <!-- Boutons pièces rapides -->
                 <div class="space-y-1.5">
                     <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Glisser une pièce</p>
                     <div class="grid grid-cols-4 gap-2">
@@ -1313,13 +1289,11 @@
                     </div>
                 </div>
 
-                <!-- Montant libre -->
                 <form onsubmit="handleCustomPiggyAdd(event)" class="flex items-center gap-2">
                     <input type="number" step="0.5" min="0.5" id="piggy-custom-amount" placeholder="Autre montant (€)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400/40">
                     <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Ajouter</button>
                 </form>
 
-                <!-- Objectif & actions -->
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                     <button type="button" onclick="editPiggyGoal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">🎯 Changer l'objectif</button>
                     <button type="button" onclick="resetPiggy()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">Vider</button>
@@ -1336,7 +1310,7 @@
     <script>
         const APP_VERSION = '1.9.9';
         const APP_RELEASE_NOTES = [
-            '📲 Notifications et rappels (avec bannière BudgetFlow même application fermée)',
+            '📲 Notifications et rappels (avec test de bannière en 5 secondes)',
             '🗑️ Nouveau : bouton pour supprimer toutes ses données (avec confirmation) dans Sauvegarde & Données',
             '🔄 Nouveau : récapitulatif automatique des abonnements (par mois et par an) dans le Dashboard',
             '🐷 Ma Tirelire interactive avec messages de motivation à chaque palier',
@@ -1357,6 +1331,7 @@
         const CAL_EVENTS_KEY = 'budgetflow_cal_events_v1';
         const NOTES_KEY = 'budgetflow_notes_v1';
         let inAppBannerTimer = null;
+        let notifTestTimer = null;
         let currentGuideStep = 0;
 
         let calViewDate = new Date();
@@ -1720,9 +1695,13 @@
             if (fcmStatus) {
                 let savedToken = '';
                 try { savedToken = localStorage.getItem(FCM_TOKEN_KEY) || ''; } catch (e) {}
-                fcmStatus.textContent = savedToken
-                    ? '✅ Notifications actives sur cet appareil.'
-                    : 'Appuie sur le bouton ci-dessus pour les activer.';
+                if (savedToken) {
+                    fcmStatus.textContent = '✅ Actives';
+                    fcmStatus.className = 'text-[11px] font-extrabold text-emerald-700';
+                } else {
+                    fcmStatus.textContent = 'Inactives';
+                    fcmStatus.className = 'text-[11px] font-bold text-slate-500';
+                }
             }
         }
 
@@ -1957,52 +1936,67 @@
             }
         }
 
+        // Test bannière différé de 5 secondes (passe par le Service Worker si dispo)
         function sendTestNotification() {
-            playNotifChime();
-            const monthItems = getMonthItems().filter(i => !i._movedOut);
-            const unpaid = monthItems.filter(i => i.type !== 'income' && !i._viewPaid);
-            const count = unpaid.length;
-
-            let title = 'Tout est calme par ici 💚';
-            let body = 'Aucun prélèvement en attente pour le moment. Tu peux profiter de ta journée en toute sérénité !';
-            let icon = '🌿';
-
-            if (count >= 1) {
-                title = count === 1 ? 'Prélèvement en approche' : `${count} prélèvements en approche`;
-                body = pickRandomNotifBody('upcoming', count);
-                icon = '📅';
-            }
-
-            showInAppBanner(icon, title, body, 6500);
-
-            if (!('Notification' in window)) return;
-            if (Notification.permission !== 'granted') {
-                Notification.requestPermission().then(p => {
-                    if (p === 'granted') {
-                        new Notification(`🔔 BudgetFlow — ${title}`, { body, tag: 'budgetflow-test', renotify: true });
-                    }
-                });
+            if (!('Notification' in window)) {
+                showToast('Notifications non supportées');
                 return;
             }
-            new Notification(`🔔 BudgetFlow — ${title}`, { body, tag: 'budgetflow-test', renotify: true });
-        }
+            const btn = document.getElementById('notif-test-5s-btn');
+            const startCountdown = () => {
+                if (notifTestTimer) clearInterval(notifTestTimer);
+                let left = 5;
+                showToast('OK ! Verrouille ton écran…');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = `Envoi dans ${left} s…`;
+                }
+                notifTestTimer = setInterval(async () => {
+                    left--;
+                    if (left > 0) {
+                        if (btn) btn.textContent = `Envoi dans ${left} s…`;
+                        return;
+                    }
+                    clearInterval(notifTestTimer);
+                    notifTestTimer = null;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Test en 5 secondes';
+                    }
 
-        function pickRandomNotifBody(kind) {
-            const upcomingMessages = [
-                'Prends un instant pour jeter un œil à BudgetFlow et te préparer sereinement.',
-                'Un petit coup d’œil rapide sur ton budget t’évitera les surprises.',
-                'Pense à vérifier ton solde tranquillement quand tu as deux minutes.',
-                'Tout est prêt dans BudgetFlow si tu veux anticiper dès maintenant.',
-                'Rien d’urgent, juste un petit coucou pour garder l’esprit léger.'
-            ];
-            const overdueMessages = [
-                'Pense à vérifier si tout est bien passé quand tu as un moment.',
-                'Un petit tour dans BudgetFlow et tu seras vite à jour.',
-                'Rien de grave, juste une petite vérification rapide à faire.',
-                'Quand tu es dispo, coche ce qui a déjà été réglé pour y voir clair.'
-            ];
-            const list = kind === 'overdue' ? overdueMessages : upcomingMessages;
-            return list[Math.floor(Math.random() * list.length)];
+                    const title = 'BudgetFlow';
+                    const body = 'Test réussi ! Tes rappels s’afficheront ici.';
+                    playNotifChime();
+                    showInAppBanner('🔔', title, body, 5000);
+
+                    try {
+                        if ('serviceWorker' in navigator) {
+                            const reg = await navigator.serviceWorker.ready;
+                            await reg.showNotification(title, {
+                                body,
+                                icon: '/icons/192x192.png',
+                                badge: '/icons/192x192.png',
+                                tag: 'budgetflow-test',
+                                renotify: true
+                            });
+                            return;
+                        }
+                    } catch (e) {}
+
+                    try {
+                        new Notification(title, { body, tag: 'budgetflow-test', renotify: true });
+                    } catch (e) {}
+                }, 1000);
+            };
+
+            if (Notification.permission === 'granted') {
+                startCountdown();
+            } else {
+                Notification.requestPermission().then(p => {
+                    if (p === 'granted') startCountdown();
+                    else showToast('Autorise les notifications d’abord');
+                });
+            }
         }
 
         const ENERGY_PROVIDERS = {
@@ -2146,7 +2140,7 @@
         async function registerPushToken(manual = false) {
             const statusEl = document.getElementById('fcm-status-text');
             if (!('serviceWorker' in navigator) || !('Notification' in window)) {
-                if (manual) showToast('Notifications non supportées sur ce navigateur');
+                if (manual) showToast('Notifications non supportées');
                 return null;
             }
             if (!fcmMessaging) {
@@ -2156,8 +2150,11 @@
             try {
                 const perm = await Notification.requestPermission();
                 if (perm !== 'granted') {
-                    if (statusEl) statusEl.textContent = '⚠️ Autorisation refusée dans les paramètres du téléphone.';
-                    if (manual) showToast('Autorise les notifications pour les recevoir');
+                    if (statusEl) {
+                        statusEl.textContent = '⚠️ Refusées';
+                        statusEl.className = 'text-[11px] font-bold text-amber-700';
+                    }
+                    if (manual) showToast('Autorise les notifications');
                     return null;
                 }
                 const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
@@ -2180,14 +2177,19 @@
                             updatedAt: Date.now()
                         }, { merge: true });
                     }
-                    if (statusEl) statusEl.textContent = '✅ Notifications actives sur cet appareil.';
+                    if (statusEl) {
+                        statusEl.textContent = '✅ Actives';
+                        statusEl.className = 'text-[11px] font-extrabold text-emerald-700';
+                    }
                     if (manual) showToast('✅ Notifications activées !');
                     return token;
                 }
             } catch (err) {
                 console.warn('Push register error:', err);
-                const errDetail = (err && (err.code || err.message)) ? `${err.code || ''} ${err.message || ''}`.trim() : String(err);
-                if (statusEl) statusEl.textContent = `❌ Erreur : ${errDetail}`;
+                if (statusEl) {
+                    statusEl.textContent = '❌ Erreur';
+                    statusEl.className = 'text-[11px] font-bold text-rose-600';
+                }
                 if (manual) showToast('❌ Erreur lors de l’activation');
             }
             return null;
@@ -2547,7 +2549,6 @@
         function getSmartTips(remaining, totalIncome, expenses, upcoming, splits) {
             const tips = [];
 
-            // --- 1. Conseils liés à la situation en cours ---
             if (remaining < 0) {
                 tips.push({ icon: '🛡️', title: 'On respire', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Clique sur une facture à venir pour la reporter et souffler un peu.` });
                 tips.push({ icon: '⚠️', title: 'Petit point d’attention', text: 'Ton budget est dans le rouge ce mois-ci. Prends 5 minutes pour revoir tes priorités.' });
@@ -2568,22 +2569,17 @@
                 tips.push({ icon: '📅', title: 'Prochaine échéance', text: `Pense à « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` });
             }
 
-            // --- 2. Carte bleue & achat facile (doux et sans jugement) ---
             tips.push({ icon: '⏳', title: 'La règle des 24h', text: 'Une envie soudaine en ligne ? Laisse l’article dans le panier 24h. Si tu en as toujours envie demain, c’était utile.' });
             tips.push({ icon: '💳', title: 'Sans jugement', text: 'Payer en un clic, c’est fait pour être tentant. Retirer sa carte enregistrée sur 1 ou 2 applis redonne juste le temps de réfléchir.' });
             tips.push({ icon: '🛒', title: 'Avant de valider', text: 'Utilise « Puis-je me le permettre ? » avant un achat plaisir : voir l’impact sur le jour par jour aide vraiment.' });
             tips.push({ icon: '🎁', title: 'Droit au plaisir', text: 'Se faire plaisir, c’est normal et sain ! Le secret, c’est juste de le prévoir tranquillement dans le budget du mois.' });
             tips.push({ icon: '📱', title: 'Paiement sans contact', text: 'Les petits paiements de 5 ou 10 € s’accumulent vite sans qu’on les voie. Un coup d’œil le soir suffit pour garder le cap.' });
             tips.push({ icon: '🧘', title: 'Pause anti-stress', text: 'On achète parfois juste pour se changer les idées. Un petit tour dehors ou une pause café aide souvent tout autant.' });
-
-            // --- 3. Astuces courses & outils BudgetFlow ---
             tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Utilise 🧰 Outils à côté de la recherche pour tes listes de courses, calculer une promo ou comparer le prix au kilo !' });
             tips.push({ icon: '⚖️', title: 'Piège du grand format', text: 'Le plus gros paquet n’est pas toujours moins cher : vérifie en 2 secondes avec le comparateur €/kg dans 🧰 Outils.' });
             tips.push({ icon: '🏷️', title: 'Calcul de remise', text: 'En rayon, le bouton Promo de 🧰 Outils te donne tout de suite le vrai prix après -10%, -20%, -30% ou -50%.' });
             tips.push({ icon: '📝', title: 'Liste avant d’y aller', text: 'Noter ses courses dans 🧰 Outils (avec les prix) évite les surprises à la caisse et calcule le total tout seul.' });
             tips.push({ icon: '🥪', title: 'Astuce supermarché', text: 'Faire ses courses après avoir mangé réduit vraiment les achats d’envie au passage en caisse.' });
-
-            // --- 4. Factures, abonnements & sérénité ---
             tips.push({ icon: '📺', title: 'Tri des abonnements', text: 'Pense à regarder une fois par mois si tu utilises toujours tous tes abonnements (streaming, applis, sport).' });
             tips.push({ icon: '⚡', title: 'Énergie & contrats', text: 'Comparer son contrat électricité, mobile ou assurance une fois par an peut libérer 15 à 30 € par mois.' });
             tips.push({ icon: '✅', title: 'Listes propres', text: 'Coche la case verte à gauche d’une facture dès qu’elle est passée : elle se range toute seule dans Validées ✅.' });
@@ -2595,7 +2591,6 @@
             tips.push({ icon: '✨', title: 'Astuce budget', text: 'Regarder ton budget 2 minutes par semaine suffit pour éviter les mauvaises surprises en fin de mois.' });
             tips.push({ icon: '💚', title: 'Chaque mois est neuf', text: 'Un mois un peu compliqué ne définit rien. Tu as déjà le bon réflexe en gardant un œil sur tes comptes !' });
 
-            // --- 5. Nouveaux messages dynamiques & bienveillants ---
             if (expenses.length > 0) {
                 const biggest = [...expenses].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
                 if (biggest) {
@@ -3469,7 +3464,6 @@
                 btn.textContent = 'Suppression...';
             }
 
-            // Suppression Cloud éventuelle si un code BF-XXXXXX est enregistré
             let savedCode = '';
             try { savedCode = (document.getElementById('backup-short-code')?.value || localStorage.getItem(BACKUP_CODE_KEY) || '').trim().toUpperCase(); } catch (e) {}
             if (savedCode && db && navigator.onLine) {
@@ -3480,7 +3474,6 @@
                 }
             }
 
-            // Nettoyage de toutes les données locales BudgetFlow
             try {
                 const keysToRemove = [];
                 for (let i = 0; i < localStorage.length; i++) {
@@ -3490,7 +3483,6 @@
                 keysToRemove.forEach(k => localStorage.removeItem(k));
             } catch (e) {}
 
-            // Réinitialisation de l'état en mémoire
             accounts = [{ id: 'main', name: 'Compte Principal', icon: '💳', type: 'checking' }];
             activeAccountId = 'main';
             items = [];
@@ -3654,7 +3646,6 @@
                 st.classList.remove('hidden');
             };
 
-            // Vérifie si l'application tourne dans le Play Store (TWA / Digital Goods API)
             if ('getDigitalGoodsService' in window && 'PaymentRequest' in window) {
                 try {
                     setStatus('bg-slate-50 border border-slate-200 text-slate-700', '⏳ Ouverture de Google Play...');
@@ -3682,7 +3673,6 @@
                     const paymentResponse = await request.show();
                     const { purchaseToken } = paymentResponse.details;
 
-                    // Consomme l'achat unique pour permettre de soutenir à nouveau plus tard si l'utilisateur le souhaite
                     if (typeof service.consume === 'function' && purchaseToken) {
                         await service.consume(purchaseToken);
                     }
@@ -3702,7 +3692,6 @@
                 }
             }
 
-            // Fallback navigateur / hors Google Play
             setStatus('bg-amber-50 border border-amber-200 text-amber-800', `⏳ Le soutien « ${label} (${price}) » via Google Play sera bientôt disponible ! Merci déjà pour ton intention 💚`);
             showToast('⏳ Disponible via l’appli Google Play !');
         }
@@ -3876,7 +3865,7 @@
         }
         function resetUnitCompare() { ['cmp-price-a', 'cmp-qty-a', 'cmp-price-b', 'cmp-qty-b'].forEach(id => document.getElementById(id).value = ''); updateUnitCompare(); }
 
-        // --- TIRELIRE INTERACTIVE & DÉFI CAGNOTTE ---
+        // --- TIRELIRE INTERACTIVE ---
         const PIGGY_KEY = 'budgetflow_piggy_v1';
         const PIGGY_READY_KEY = 'budgetflow_piggy_ready_v1';
         const PIGGY_MILESTONES = [
