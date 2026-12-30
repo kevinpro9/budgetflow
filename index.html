@@ -3564,11 +3564,65 @@
 
         async function purchaseSupportTier(sku, label, price) {
             const st = document.getElementById('support-status');
-            if (st) {
-                st.className = 'text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800';
-                st.textContent = `⏳ Le soutien « ${label} (${price}) » via Google Play sera bientôt disponible ! Merci déjà pour ton intention 💚`;
+            const setStatus = (cls, text) => {
+                if (!st) return;
+                st.className = `text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2 ${cls}`;
+                st.textContent = text;
                 st.classList.remove('hidden');
+            };
+
+            // Vérifie si l'application tourne dans le Play Store (TWA / Digital Goods API)
+            if ('getDigitalGoodsService' in window && 'PaymentRequest' in window) {
+                try {
+                    setStatus('bg-slate-50 border border-slate-200 text-slate-700', '⏳ Ouverture de Google Play...');
+                    const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+                    const details = await service.getDetails([sku]);
+
+                    if (!details || details.length === 0) {
+                        setStatus('bg-amber-50 border border-amber-200 text-amber-800', `⏳ Le produit « ${label} (${price}) » n’est pas encore actif sur Google Play.`);
+                        showToast('Produit pas encore actif sur Google Play');
+                        return;
+                    }
+
+                    const paymentMethods = [{
+                        supportedMethods: 'https://play.google.com/billing',
+                        data: { sku }
+                    }];
+                    const paymentDetails = {
+                        total: {
+                            label: `Soutien BudgetFlow — ${label}`,
+                            amount: details[0].price
+                        }
+                    };
+
+                    const request = new PaymentRequest(paymentMethods, paymentDetails);
+                    const paymentResponse = await request.show();
+                    const { purchaseToken } = paymentResponse.details;
+
+                    // Consomme l'achat unique pour permettre de soutenir à nouveau plus tard si l'utilisateur le souhaite
+                    if (typeof service.consume === 'function' && purchaseToken) {
+                        await service.consume(purchaseToken);
+                    }
+
+                    await paymentResponse.complete('success');
+                    setStatus('bg-emerald-50 border border-emerald-200 text-emerald-800', `💚 Un énorme merci pour ton soutien (${label}) !`);
+                    showToast('💚 Merci infiniment pour ton soutien !');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        setStatus('bg-slate-50 border border-slate-200 text-slate-600', 'Paiement annulé. Aucun souci !');
+                    } else {
+                        console.warn('Google Play Billing error:', err);
+                        setStatus('bg-amber-50 border border-amber-200 text-amber-800', `⏳ Le soutien « ${label} (${price}) » via Google Play sera bientôt disponible !`);
+                    }
+                    return;
+                }
             }
+
+            // Fallback navigateur / hors Google Play
+            setStatus('bg-amber-50 border border-amber-200 text-amber-800', `⏳ Le soutien « ${label} (${price}) » via Google Play sera bientôt disponible ! Merci déjà pour ton intention 💚`);
+            showToast('⏳ Disponible via l’appli Google Play !');
+        }
             showToast('⏳ Bientôt disponible sur Google Play !');
         }
 
