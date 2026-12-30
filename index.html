@@ -841,36 +841,36 @@
 
     <!-- Modale Soutenir BudgetFlow -->
     <div id="support-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-emerald-100/80">
             <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 px-5 pt-5 pb-4 text-white">
                 <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold uppercase tracking-wide">Sans pub • Indépendant</span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold tracking-wide">Merci pour ton soutien 💚</span>
                     <button type="button" onclick="closeModal('support-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
                 </div>
-                <div class="mt-3 flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">☕</div>
+                <div class="mt-3.5 flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">☕</div>
                     <div>
                         <h3 class="text-base font-extrabold leading-tight">Soutenir BudgetFlow</h3>
-                        <p class="text-[11px] text-emerald-50/90 mt-0.5">Aide un projet fait maison à rester gratuit et sans pub.</p>
+                        <p class="text-[11px] text-emerald-50/95 leading-snug mt-0.5">Si l’appli t’aide au quotidien, tu peux offrir un café pour la faire évoluer.</p>
                     </div>
                 </div>
             </div>
-            <div class="p-5 space-y-3">
-                <button type="button" onclick="purchaseSupportTier('support_coffee_2', 'Un café', '2 €')" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200 transition text-left">
+            <div class="p-5 space-y-3 bg-gradient-to-b from-emerald-50/30 to-white">
+                <button type="button" onclick="purchaseSupportTier('support_coffee_2', 'Un café', '2 €')" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white hover:bg-emerald-50/60 border border-emerald-200/90 shadow-sm hover:shadow-md transition text-left">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="text-2xl">☕</span>
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/70 flex items-center justify-center text-2xl shadow-xs flex-shrink-0">☕</div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <p class="text-sm font-extrabold text-slate-900">Un café</p>
-                                <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Bientôt disponible</span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100/90 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Bientôt disponible</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Pour encourager le projet</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Un petit coup de pouce sympa</p>
                         </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex-shrink-0">2 €</span>
+                    <span class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-extrabold flex-shrink-0 shadow-sm">2 €</span>
                 </button>
                 <p id="support-status" class="hidden text-[11px] font-bold text-center leading-snug rounded-xl px-3 py-2"></p>
-                <p class="text-[10px] text-slate-400 text-center leading-snug pt-1">Paiement unique et sécurisé via <strong>Google Play</strong>. Aucun abonnement.</p>
+                <p class="text-[10px] text-slate-400 text-center leading-snug pt-0.5">Paiement unique et sécurisé via <strong>Google Play</strong> • Sans abonnement</p>
             </div>
         </div>
     </div>
