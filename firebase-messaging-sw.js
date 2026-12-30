@@ -29,6 +29,8 @@ messaging.onBackgroundMessage((payload) => {
         badge: '/icons/192x192.png',
         tag: 'budgetflow-push',
         renotify: true,
+        silent: false,
+        vibrate: [150, 80, 150],
         data: {
             url: (payload.data && payload.data.url) || '/'
         }
