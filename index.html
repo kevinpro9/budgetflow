@@ -2186,7 +2186,8 @@
                 }
             } catch (err) {
                 console.warn('Push register error:', err);
-                if (statusEl) statusEl.textContent = '❌ Impossible d’activer les notifications pour le moment.';
+                const errDetail = (err && (err.code || err.message)) ? `${err.code || ''} ${err.message || ''}`.trim() : String(err);
+                if (statusEl) statusEl.textContent = `❌ Erreur : ${errDetail}`;
                 if (manual) showToast('❌ Erreur lors de l’activation');
             }
             return null;
