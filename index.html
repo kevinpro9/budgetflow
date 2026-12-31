@@ -18,12 +18,12 @@
             margin: 0;
             padding-top: 0;
             padding-bottom: env(safe-area-inset-bottom);
-            background-color: #ecfdf5;
+            background-color: #f3f7f5;
             background-image:
-                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
-                radial-gradient(circle at 88% 35%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
-                radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.12) 0%, transparent 50%),
-                linear-gradient(180deg, #d1fae5 0%, #ecfdf5 35%, #e6f7f2 70%, #d9f3ea 100%);
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 88% 35%, rgba(20, 184, 166, 0.06) 0%, transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.04) 0%, transparent 50%),
+                linear-gradient(180deg, #e3f5ec 0%, #f1f7f4 35%, #f5f8f7 70%, #f2f6f5 100%);
             background-attachment: fixed;
             min-height: 100vh;
         }
@@ -1427,35 +1427,41 @@
 
             renderList();
             renderDashboard(expenses, totalExpense, ratio);
-            renderSmartTip(remaining, totalIncome, expenses, upcoming, splits);
+            renderSmartTip(remaining, totalIncome, expenses, upcoming, splits, startingBalance);
         }
 
-        function getSmartTips(remaining, totalIncome, expenses, upcoming, splits) {
+        function getSmartTips(remaining, totalIncome, expenses, upcoming, splits, startingBalance = 0) {
             const tips = [];
-            if (remaining < 0) tips.push({ icon: '🛡️', title: 'On garde le cap', text: `Un mois un peu tendu à ${formatMoney(remaining)}, et alors ? Tout se rattrape. Tape sur une facture à venir pour te redonner de l’air tout de suite.` });
-            else if (totalIncome > 0) tips.push({ icon: '🌱', title: 'Tu gères', text: `Joli ! Il te reste ${formatMoney(remaining)} devant toi ce mois-ci. De quoi respirer… ou offrir un petit bonus à ta Tirelire.` });
-            if (splits.length > 0) tips.push({ icon: '💳', title: 'Zéro surprise', text: `Tes ${splits.length} paiement(s) en 3x / 4x sont déjà comptés dans ton budget. Tu avances l’esprit léger !` });
+            if (startingBalance < 0) {
+                tips.push({ icon: '🏁', title: 'On repart doucement', text: `Tu démarres ce mois-ci à ${formatMoney(startingBalance)}. Rien d’alarmant : on y va étape par étape, en gardant l’essentiel sous les yeux.` });
+                tips.push({ icon: '🛡️', title: 'Protéger ton compte', text: 'Si le découvert risque de durer, un petit message à ta banque permet souvent d’éviter des frais inutiles.' });
+            }
+            if (remaining < 0) {
+                tips.push({ icon: '🤝', title: 'On garde le cap', text: `Il manque ${formatMoney(Math.abs(remaining))} pour équilibrer ce mois-ci. Pas de stress : commence par les factures vitales et respire.` });
+                tips.push({ icon: '🔄', title: 'Un peu d’air', text: 'Besoin de souffler ? Appuie sur une facture à venir pour la décaler tranquillement au mois prochain.' });
+            } else if (totalIncome > 0) {
+                tips.push({ icon: '🌱', title: 'Beau travail !', text: `Il te reste ${formatMoney(remaining)} de marge ce mois-ci. De quoi finir serein… ou glisser un petit billet de côté.` });
+            }
+            if (splits.length > 0) {
+                tips.push({ icon: '💳', title: 'Paiements en douceur', text: `Tes ${splits.length} paiement(s) en plusieurs fois sont déjà prévus dans ton budget. Plus qu’à les laisser filer tranquillement.` });
+            }
             if (upcoming.length > 0) {
                 const nextUp = [...upcoming].sort((a, b) => (a.day || 1) - (b.day || 1))[0];
-                tips.push({ icon: '📅', title: 'Tout est anticipé', text: `« ${nextUp.name} » (-${formatMoney(nextUp.amount)}) arrive le ${nextUp.day || 1} ${getCurrentMonthName()}. Tu l’as vu venir : rien ne peut te prendre par surprise.` });
+                tips.push({ icon: '📅', title: 'Rien ne te surprend', text: `« ${nextUp.name} » (-${formatMoney(nextUp.amount)}) arrive le ${nextUp.day || 1} ${getCurrentMonthName()}. C’est déjà anticipé !` });
             }
-            tips.push({ icon: '✨', title: 'Un pas après l’autre', text: 'Pas besoin d’être parfait avec son argent. Juste de regarder où ça va — et t’es déjà en train de le faire.' });
-            tips.push({ icon: '🌿', title: 'Chaque euro compte', text: '5 € économisés ici, 10 € évités là… C’est comme ça que les vrais projets prennent vie, doucement mais sûrement.' });
-            tips.push({ icon: '🧰', title: 'Astuce courses', text: 'Passe faire un tour dans Outils avant de passer en caisse : ta liste se calcule toute seule et ton budget te dit merci.' });
-            tips.push({ icon: '⏳', title: 'La pause de 24h', text: 'Une envie en ligne ? Laisse-la dormir 24h dans le panier. Si tu la veux encore demain, fonce sans regret !' });
-            tips.push({ icon: '✅', title: 'La satisfaction de cocher', text: 'Coche une facture dès qu’elle passe : rien de plus satisfaisant que de voir la liste « À payer » rétrécir.' });
-            tips.push({ icon: '⚖️', title: 'Le bon réflexe en rayon', text: 'Ne te fie pas toujours au gros paquet. En 2 secondes, le comparateur €/kg t’évite de payer plus cher pour rien.' });
-            tips.push({ icon: '📈', title: 'Regarder plus loin', text: 'Un petit check dans « Évolution » sur le Dashboard et tu vois tout le chemin parcouru depuis tes débuts.' });
-            tips.push({ icon: '👁️', title: 'Ton bouclier discrétion', text: 'Dehors ou au café ? Un tap sur l’œil en haut et tes chiffres restent juste pour toi.' });
-            tips.push({ icon: '🔄', title: 'Fais le tri sans stress', text: 'Un petit abo qu’on n’ouvre plus, c’est vite 100 € par an récupérés pour quelque chose qui te fait vraiment plaisir.' });
-            tips.push({ icon: '🏷️', title: 'La magie des promos', text: 'En rayon, l’onglet Promo te montre ce que tu gardes vraiment dans ta poche — pas juste ce qui est barré.' });
-            tips.push({ icon: '🐷', title: 'Ta bulle de sécurité', text: 'Même une petite pièce dans ta Tirelire aujourd’hui, c’est déjà une victoire pour ton toi du futur.' });
-            tips.push({ icon: '💚', title: 'Zéro pression', text: 'Un imprévu ? Ça arrive même aux meilleurs. Respire, ajuste ton mois sur BudgetFlow, et tu repars serein.' });
+            tips.push({ icon: '📊', title: 'L’esprit léger', text: 'Une fois tes factures fixes notées, tout ce qui reste est à toi pour profiter du mois sans te poser mille questions.' });
+            tips.push({ icon: '🛒', title: 'Courses sereines', text: 'Penser son budget courses à la semaine aide souvent à mieux gérer la fin du mois, sans avoir l’impression de se priver.' });
+            tips.push({ icon: '⏳', title: 'L’astuce des 24h', text: 'Un coup de cœur en ligne ? Laisse-le dormir une nuit dans le panier. Si tu le veux encore demain, fonce avec plaisir !' });
+            tips.push({ icon: '📺', title: 'Petit tri malin', text: 'Jette un œil à « Tes abonnements » de temps en temps : un service qu’on n’utilise plus, c’est vite de l’argent récupéré pour un vrai plaisir.' });
+            tips.push({ icon: '⚖️', title: 'Le bon réflexe', text: 'En rayon, un petit tour dans l’outil €/kg t’aide à repérer le meilleur prix en deux secondes, sans te tromper.' });
+            tips.push({ icon: '🐷', title: 'Ton petit filet', text: 'Même 5 € ou 10 € déposés dans ta Tirelire de temps en temps finissent par faire une vraie belle surprise.' });
+            tips.push({ icon: '📞', title: 'Alléger la note', text: 'Pense à comparer ta box ou ton forfait une fois par an : on économise parfois beaucoup sans rien changer à son confort.' });
+            tips.push({ icon: '✅', title: 'Un geste satisfaisant', text: 'Dès qu’une facture est payée, coche-la ! C’est tellement agréable de voir ce qui est réglé et ce qu’il te reste vraiment.' });
             return tips;
         }
 
-        function renderSmartTip(remaining, totalIncome, expenses, upcoming, splits) {
-            const tips = getSmartTips(remaining, totalIncome, expenses, upcoming, splits);
+        function renderSmartTip(remaining, totalIncome, expenses, upcoming, splits, startingBalance = 0) {
+            const tips = getSmartTips(remaining, totalIncome, expenses, upcoming, splits, startingBalance);
             const tip = tips[smartTipIndex % tips.length];
             const i = document.getElementById('smart-tip-icon'), t = document.getElementById('smart-tip-title'), x = document.getElementById('smart-tip-text');
             if (i) i.textContent = tip.icon;
