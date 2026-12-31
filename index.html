@@ -513,18 +513,44 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">À qui dois-tu cet argent ?</span>
                     <input type="text" id="debt-person" required placeholder="Ex : Thomas, Maman, Lucas..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
                 </label>
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
+                    <button type="button" id="debt-mode-amount" onclick="setDebtMode('amount')" class="py-1.5 rounded-xl bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm transition">Par mois (€)</button>
+                    <button type="button" id="debt-mode-count" onclick="setDebtMode('count')" class="py-1.5 rounded-xl text-slate-500 text-[11px] font-bold transition">En X fois</button>
+                </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block space-y-1">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant total (€)</span>
                         <input type="number" step="0.01" min="1" id="debt-total" required oninput="updateDebtDurationHint()" placeholder="300" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
                     </label>
                     <label class="block space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mensualité (€/mois)</span>
+                        <span id="debt-second-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mensualité (€/mois)</span>
                         <input type="number" step="0.01" min="1" id="debt-monthly" required oninput="updateDebtDurationHint()" placeholder="50" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
                     </label>
                 </div>
                 <p id="debt-duration-hint" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-2 text-center">Entre un montant et une mensualité pour voir la durée.</p>
                 <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ Enregistrer cette dette</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Noter un paiement flexible sur une dette -->
+    <div id="debt-pay-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="debt-pay-title" class="text-sm font-extrabold">Noter un paiement</h3>
+                    <p id="debt-pay-sub" class="text-[10px] text-emerald-100 font-semibold">Donné moins, plus, ou la mensualité exacte ?</p>
+                </div>
+                <button type="button" onclick="closeModal('debt-pay-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black">✕</button>
+            </div>
+            <form onsubmit="handleCustomDebtPayment(event)" class="p-5 space-y-3">
+                <input type="hidden" id="debt-pay-id">
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant donné aujourd’hui (€)</span>
+                    <input type="number" step="0.01" min="0.01" id="debt-pay-amount" required class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-black text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                </label>
+                <div id="debt-pay-quick-btns" class="grid grid-cols-3 gap-1.5"></div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">✅ Valider ce paiement</button>
             </form>
         </div>
     </div>
@@ -1658,31 +1684,57 @@
 
         function loadDebts() { try { return JSON.parse(localStorage.getItem(DEBTS_KEY) || '[]'); } catch (e) { return []; } }
         function saveDebts(list) { try { localStorage.setItem(DEBTS_KEY, JSON.stringify(list)); } catch (e) {} }
+        let debtInputMode = 'amount';
+        function setDebtMode(mode) {
+            debtInputMode = mode === 'count' ? 'count' : 'amount';
+            const btnAmt = document.getElementById('debt-mode-amount');
+            const btnCnt = document.getElementById('debt-mode-count');
+            const lbl = document.getElementById('debt-second-label');
+            const inp = document.getElementById('debt-monthly');
+            if (btnAmt && btnCnt) {
+                btnAmt.className = debtInputMode === 'amount' ? 'py-1.5 rounded-xl bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm transition' : 'py-1.5 rounded-xl text-slate-500 text-[11px] font-bold transition';
+                btnCnt.className = debtInputMode === 'count' ? 'py-1.5 rounded-xl bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm transition' : 'py-1.5 rounded-xl text-slate-500 text-[11px] font-bold transition';
+            }
+            if (lbl) lbl.textContent = debtInputMode === 'count' ? 'Nombre de mois' : 'Mensualité (€/mois)';
+            if (inp) { inp.placeholder = debtInputMode === 'count' ? '4' : '50'; inp.step = debtInputMode === 'count' ? '1' : '0.01'; }
+            updateDebtDurationHint();
+        }
         function openAddDebtModal() {
             document.getElementById('debt-person').value = '';
             document.getElementById('debt-total').value = '';
             document.getElementById('debt-monthly').value = '';
-            updateDebtDurationHint();
+            setDebtMode('amount');
             openModal('add-debt-modal');
         }
         function updateDebtDurationHint() {
             const total = parseFloat(document.getElementById('debt-total')?.value || '0');
-            const monthly = parseFloat(document.getElementById('debt-monthly')?.value || '0');
+            const second = parseFloat(document.getElementById('debt-monthly')?.value || '0');
             const hint = document.getElementById('debt-duration-hint');
             if (!hint) return;
-            if (total > 0 && monthly > 0) {
-                const months = Math.ceil(total / monthly);
-                hint.textContent = `Soit environ ${months} mensualité${months > 1 ? 's' : ''} pour tout solder.`;
+            if (total > 0 && second > 0) {
+                if (debtInputMode === 'count') {
+                    const months = Math.max(1, Math.round(second));
+                    const perMonth = total / months;
+                    hint.textContent = `Soit ${formatMoney(perMonth)}/mois pendant ${months} mois.`;
+                } else {
+                    const months = Math.ceil(total / second);
+                    hint.textContent = `Soit environ ${months} mensualité${months > 1 ? 's' : ''} pour tout solder.`;
+                }
             } else {
-                hint.textContent = 'Entre un montant et une mensualité pour voir la durée.';
+                hint.textContent = debtInputMode === 'count'
+                    ? 'Entre un montant et un nombre de mois pour voir la mensualité.'
+                    : 'Entre un montant et une mensualité pour voir la durée.';
             }
         }
         function handleAddDebt(e) {
             e.preventDefault();
             const person = (document.getElementById('debt-person')?.value || '').trim();
             const total = parseFloat(document.getElementById('debt-total')?.value || '0');
-            const monthly = parseFloat(document.getElementById('debt-monthly')?.value || '0');
-            if (!person || total <= 0 || monthly <= 0) return;
+            const second = parseFloat(document.getElementById('debt-monthly')?.value || '0');
+            if (!person || total <= 0 || second <= 0) return;
+            const monthly = debtInputMode === 'count'
+                ? Number((total / Math.max(1, Math.round(second))).toFixed(2))
+                : second;
             const list = loadDebts();
             list.unshift({ id: 'debt_' + Date.now(), person, total, monthly, paid: 0, createdAt: Date.now() });
             saveDebts(list);
@@ -1695,11 +1747,41 @@
             const d = list.find(x => x.id === id);
             if (!d) return;
             const remaining = Math.max(0, d.total - d.paid);
-            const step = Math.min(remaining, d.monthly);
+            const suggested = Math.min(remaining, d.monthly);
+            document.getElementById('debt-pay-id').value = d.id;
+            document.getElementById('debt-pay-title').textContent = `🤝 Paiement • ${d.person}`;
+            document.getElementById('debt-pay-sub').textContent = `Reste à rendre : ${formatMoney(remaining)}`;
+            document.getElementById('debt-pay-amount').value = suggested.toFixed(2);
+            const quick = document.getElementById('debt-pay-quick-btns');
+            if (quick) {
+                const half = Math.max(1, Number((suggested / 2).toFixed(2)));
+                quick.innerHTML = `
+                    <button type="button" onclick="setQuickDebtPay(${half})" class="py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold transition">Moitié (${formatMoney(half)})</button>
+                    <button type="button" onclick="setQuickDebtPay(${suggested})" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold transition">Mensu. (${formatMoney(suggested)})</button>
+                    <button type="button" onclick="setQuickDebtPay(${remaining})" class="py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[10px] font-extrabold transition">Tout solder</button>
+                `;
+            }
+            openModal('debt-pay-modal');
+        }
+        function setQuickDebtPay(val) {
+            const inp = document.getElementById('debt-pay-amount');
+            if (inp) inp.value = Number(val).toFixed(2);
+        }
+        function handleCustomDebtPayment(e) {
+            e.preventDefault();
+            const id = document.getElementById('debt-pay-id').value;
+            const amount = parseFloat(document.getElementById('debt-pay-amount').value || '0');
+            if (!id || isNaN(amount) || amount <= 0) return;
+            const list = loadDebts();
+            const d = list.find(x => x.id === id);
+            if (!d) return;
+            const remaining = Math.max(0, d.total - d.paid);
+            const step = Math.min(remaining, amount);
             d.paid = Number((d.paid + step).toFixed(2));
             saveDebts(list);
+            closeModal('debt-pay-modal');
             renderDebtsView();
-            showToast(d.paid >= d.total ? `🎉 Dette envers ${d.person} soldée !` : `✅ Mensualité de ${formatMoney(step)} notée pour ${d.person}`);
+            showToast(d.paid >= d.total ? `🎉 Dette envers ${d.person} soldée !` : `✅ Paiement de ${formatMoney(step)} noté pour ${d.person}`);
         }
         function deleteDebt(id) {
             saveDebts(loadDebts().filter(x => x.id !== id));
