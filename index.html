@@ -132,6 +132,9 @@
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                     <button type="button" onclick="openCalendarModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Calendrier du mois">📅</button>
+                    <button type="button" onclick="openAiAssistantModal()" class="px-2.5 py-1.5 rounded-full bg-gradient-to-r from-amber-300/95 to-emerald-200/95 hover:from-amber-300 hover:to-emerald-200 text-emerald-950 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition" title="Assistant IA">
+                        <span>✨</span><span>IA</span>
+                    </button>
                     <button type="button" onclick="scrollToDashboard()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold flex items-center gap-1 transition" title="Dashboard">
                         <span>📊</span><span class="hidden sm:inline">Dashboard</span>
                     </button>
@@ -272,6 +275,9 @@
             </div>
             <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0 transition">
                 <span>🧰</span><span>Outils</span>
+            </button>
+            <button type="button" onclick="openAiAssistantModal()" class="px-3 py-2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm flex-shrink-0 transition" title="Poser une question à l'IA">
+                <span>✨</span><span>IA</span>
             </button>
             <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-sm flex-shrink-0 transition">
                 <span>Masquer</span><span class="text-[9px]">▴</span>
@@ -875,6 +881,54 @@
                     <p class="text-[9.5px] font-medium tracking-tight whitespace-nowrap text-center leading-none">Paiement unique et sécurisé via <span class="font-semibold text-emerald-950">Google Play</span> • <span class="font-semibold text-emerald-950">Sans abonnement</span></p>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modale Assistant BudgetFlow IA -->
+    <div id="ai-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col border border-emerald-100">
+            <!-- En-tête IA -->
+            <div class="bg-gradient-to-br from-emerald-700 via-teal-600 to-emerald-800 px-4 pt-4 pb-3 text-white flex-shrink-0 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-lg shadow-inner flex-shrink-0">✨</div>
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-extrabold leading-tight truncate">Assistant BudgetFlow</h3>
+                            <p class="text-[10px] text-emerald-100 font-semibold">Aides, bons plans, essence &amp; forfaits</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeModal('ai-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-black/15 rounded-xl px-2.5 py-1.5 border border-white/10">
+                    <span id="ai-quota-label" class="text-[10px] font-extrabold text-emerald-50">5 / 5 questions gratuites aujourd’hui</span>
+                    <button type="button" onclick="openAiUpgradePrompt()" class="px-2 py-0.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-emerald-950 text-[9.5px] font-extrabold transition flex-shrink-0">+ Plus de questions</button>
+                </div>
+            </div>
+
+            <!-- Raccourcis rapides -->
+            <div class="px-3 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0">
+                <button type="button" onclick="askAiQuick('Quelles aides financières puis-je demander en ce moment ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🏛️ Aides &amp; droits</button>
+                <button type="button" onclick="askAiQuick('Où trouver la station-service la moins chère autour de moi ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">⛽ Essence - chère</button>
+                <button type="button" onclick="askAiQuick('Quels forfaits mobile et box sont les moins chers avec de bonnes performances ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">📱 Forfaits</button>
+                <button type="button" onclick="askAiQuick('Quels magasins ont de bonnes promos cette semaine ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🛒 Promos</button>
+                <button type="button" onclick="askAiQuick('Comment sortir d’un découvert sans paniquer ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🛡️ Découvert</button>
+            </div>
+
+            <!-- Zone de discussion -->
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-2.5 bg-slate-50/70"></div>
+
+            <!-- Bandeau de déblocage quand quota atteint -->
+            <div id="ai-paywall-banner" class="hidden mx-3 mb-2 p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200 text-center space-y-2 flex-shrink-0">
+                <p class="text-[11px] font-extrabold text-slate-900">Tu as utilisé tes 5 questions gratuites du jour</p>
+                <p class="text-[10px] text-slate-600 leading-snug">Passe sur un pack pour poser plus de questions quand tu veux (sans abonnement).</p>
+                <button type="button" onclick="purchaseAiPack()" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-[11px] font-extrabold shadow-sm transition">✨ Débloquer plus de questions (bientôt via Google Play)</button>
+            </div>
+
+            <!-- Champ de saisie -->
+            <form onsubmit="handleAiSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 flex-shrink-0">
+                <input type="text" id="ai-input" placeholder="Pose ta question budget ou bon plan..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <button type="submit" id="ai-send-btn" class="w-10 h-10 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold flex items-center justify-center shadow-sm flex-shrink-0 transition">➤</button>
+            </form>
         </div>
     </div>
 
@@ -1923,6 +1977,111 @@
         async function sendContactFeedback(e) { e.preventDefault(); const msg = document.getElementById('contact-message').value.trim(); if (!msg) return; if (db && navigator.onLine) { try { await db.collection('feedbacks').add({ message: msg, createdAt: Date.now() }); } catch (err) {} } e.target.reset(); showToast('📩 Message envoyé'); }
         function launchSupportAction() { closeModal('settings-modal'); openModal('support-modal'); }
         function purchaseSupportTier() { showToast('⏳ Bientôt disponible sur Google Play'); }
+
+        // --- Assistant BudgetFlow IA (maquette interactive avec quota 5/jour) ---
+        const AI_QUOTA_KEY = 'budgetflow_ai_quota_v1';
+        const AI_DAILY_LIMIT = 5;
+        let aiChatHistory = [
+            {
+                role: 'assistant',
+                text: 'Salut ! Je suis l’assistant BudgetFlow. Pose-moi une question sur les aides, l’essence la moins chère, les forfaits ou ton budget.'
+            }
+        ];
+
+        function getAiQuotaState() {
+            const today = new Date().toISOString().slice(0, 10);
+            try {
+                const raw = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || 'null');
+                if (raw && raw.date === today) return raw;
+            } catch (e) {}
+            return { date: today, used: 0 };
+        }
+        function saveAiQuotaState(state) {
+            try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+        function updateAiQuotaUI() {
+            const q = getAiQuotaState();
+            const left = Math.max(0, AI_DAILY_LIMIT - q.used);
+            const label = document.getElementById('ai-quota-label');
+            const paywall = document.getElementById('ai-paywall-banner');
+            const input = document.getElementById('ai-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            if (label) label.textContent = `${left} / ${AI_DAILY_LIMIT} question${left > 1 ? 's' : ''} gratuite${left > 1 ? 's' : ''} aujourd’hui`;
+            if (paywall) paywall.classList.toggle('hidden', left > 0);
+            if (input) input.disabled = left <= 0;
+            if (sendBtn) sendBtn.disabled = left <= 0;
+        }
+        function renderAiMessages() {
+            const box = document.getElementById('ai-chat-messages');
+            if (!box) return;
+            box.innerHTML = aiChatHistory.map(m => {
+                if (m.role === 'user') {
+                    return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-md bg-emerald-600 text-white text-xs font-semibold leading-snug shadow-xs">${m.text}</div></div>`;
+                }
+                return `<div class="flex items-start gap-2"><span class="w-6 h-6 rounded-full bg-emerald-100 border border-emerald-200 text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">✨</span><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-bl-md bg-white border border-emerald-100 text-slate-700 text-xs font-medium leading-snug shadow-xs">${m.text}</div></div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        function openAiAssistantModal() {
+            renderAiMessages();
+            updateAiQuotaUI();
+            openModal('ai-modal');
+        }
+        function openAiUpgradePrompt() {
+            const paywall = document.getElementById('ai-paywall-banner');
+            if (paywall) paywall.classList.remove('hidden');
+            showToast('✨ Packs IA bientôt disponibles sur Google Play');
+        }
+        function purchaseAiPack() {
+            showToast('⏳ Déblocage IA bientôt disponible sur Google Play');
+        }
+        function buildAiPreviewReply(question) {
+            const q = (question || '').toLowerCase();
+            if (q.includes('essence') || q.includes('station') || q.includes('carburant')) {
+                return 'Pour trouver la station la moins chère autour de toi dès maintenant, jette un œil à <strong>prix-carburants.gouv.fr</strong>. Bientôt, je te donnerai la réponse directement ici !';
+            }
+            if (q.includes('aide') || q.includes('droit') || q.includes('crédit')) {
+                return 'Pour faire le point rapidement sur tes droits, le simulateur officiel <strong>mesdroitssociaux.gouv.fr</strong> est super fiable. Bientôt, je pourrai t’orienter selon ta situation directement ici.';
+            }
+            if (q.includes('forfait') || q.includes('mobile') || q.includes('box') || q.includes('abonnement')) {
+                return 'Les offres sans engagement (Sosh, RED, B&YOU, Free) sont souvent les meilleures pour réduire la facture sans perdre en qualité. Regarde aussi « Tes abonnements » dans ton Dashboard BudgetFlow !';
+            }
+            if (q.includes('promo') || q.includes('magasin') || q.includes('course')) {
+                return 'Pense à utiliser l’onglet <strong>Outils → Promo &amp; €/kg</strong> pour vérifier les vraies bonnes affaires en rayon. Bientôt je pourrai aussi chercher les promos de la semaine en direct.';
+            }
+            if (q.includes('découvert')) {
+                return 'Commence par indiquer ton solde de départ exact, puis décale une facture non urgente grâce au bouton <strong>Voir le plan</strong>. Un petit pas à la fois, tu reprends la main.';
+            }
+            return 'Merci pour ta question ! Les recherches en direct arrivent très bientôt sur l’Assistant BudgetFlow. En attendant, utilise les raccourcis ci-dessus pour des astuces immédiates.';
+        }
+        function askAiQuick(text) {
+            const input = document.getElementById('ai-input');
+            if (input && !input.disabled) {
+                input.value = text;
+                handleAiSubmit(new Event('submit'));
+            } else {
+                openAiUpgradePrompt();
+            }
+        }
+        function handleAiSubmit(e) {
+            e.preventDefault();
+            const q = getAiQuotaState();
+            if (q.used >= AI_DAILY_LIMIT) {
+                updateAiQuotaUI();
+                return;
+            }
+            const input = document.getElementById('ai-input');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            input.value = '';
+            aiChatHistory.push({ role: 'user', text });
+            aiChatHistory.push({ role: 'assistant', text: buildAiPreviewReply(text) });
+            q.used += 1;
+            saveAiQuotaState(q);
+            renderAiMessages();
+            updateAiQuotaUI();
+        }
+
         function nextSmartTip() { smartTipIndex++; renderAll(); }
         function restartSmartTipTimer() { if (smartTipTimer) clearInterval(smartTipTimer); smartTipTimer = setInterval(nextSmartTip, 10000); }
 
