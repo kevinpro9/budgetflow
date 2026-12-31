@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="google-site-verification" content="eNyIQGE8XOLuOMtUiv3_kbs8Aed5KPQvu4jz2X1md9g" />
     <link rel="manifest" href="manifest.json">
-    <title>BudgetFlow - v1.9.9</title>
+    <title>BudgetFlow - v2.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         html { background-color: #047857; }
@@ -132,9 +132,6 @@
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                     <button type="button" onclick="openCalendarModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition" title="Calendrier du mois">📅</button>
-                    <button type="button" onclick="openAiAssistantModal()" class="px-2.5 py-1.5 rounded-full bg-gradient-to-r from-amber-300/95 to-emerald-200/95 hover:from-amber-300 hover:to-emerald-200 text-emerald-950 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition" title="Assistant IA">
-                        <span>✨</span><span>IA</span>
-                    </button>
                     <button type="button" onclick="scrollToDashboard()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold flex items-center gap-1 transition" title="Dashboard">
                         <span>📊</span><span class="hidden sm:inline">Dashboard</span>
                     </button>
@@ -244,7 +241,7 @@
                 </div>
             </div>
 
-            <!-- Bandeau Conseil du moment : fond blanc pur net avec accent vertical vert -->
+            <!-- Bandeau Conseil du moment -->
             <div id="smart-tip-card" class="bg-white rounded-2xl border border-emerald-300/90 border-l-4 border-l-emerald-500 px-3.5 py-2.5 shadow-md flex items-center justify-between gap-2.5 transition-colors">
                 <div class="flex items-start gap-2.5 min-w-0">
                     <span id="smart-tip-icon" class="text-base leading-none mt-0.5 flex-shrink-0">💡</span>
@@ -276,9 +273,6 @@
             <button type="button" onclick="openToolsModal('notes')" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0 transition">
                 <span>🧰</span><span>Outils</span>
             </button>
-            <button type="button" onclick="openAiAssistantModal()" class="px-3 py-2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm flex-shrink-0 transition" title="Poser une question à l'IA">
-                <span>✨</span><span>IA</span>
-            </button>
             <button type="button" id="toggle-list-btn" onclick="toggleOperationsList()" class="px-3 py-2 rounded-full bg-white/95 hover:bg-emerald-50 border border-emerald-200/80 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-sm flex-shrink-0 transition">
                 <span>Masquer</span><span class="text-[9px]">▴</span>
             </button>
@@ -293,14 +287,15 @@
         <!-- Liste des opérations -->
         <section id="operations-list" class="space-y-2.5"></section>
 
+        <!-- Pause 24h en attente -->
+        <section id="pause24-banner-section" class="hidden"></section>
+
         <section id="dashboard-section" class="rounded-3xl bg-white/75 backdrop-blur-sm border border-emerald-200/90 overflow-hidden shadow-md">
-            <!-- Bandeau titre vert émeraude foncé -->
             <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 px-4 py-2.5 flex items-center gap-2 text-white">
                 <span class="text-sm">📊</span>
                 <h2 class="text-xs font-extrabold tracking-tight">Dashboard & Statistiques</h2>
             </div>
 
-            <!-- Grille 2x2 de cartes blanches bien détachées -->
             <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
                     <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
@@ -395,11 +390,148 @@
         </section>
     </main>
 
+    <!-- CONTENU PRINCIPAL : ONGLET DÉDIÉ DETTES AMICALES / FAMILIALES -->
+    <main id="main-debts-view" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3.5">
+        <div class="bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white rounded-3xl p-4 shadow-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg">🤝</span>
+                    <div>
+                        <h2 class="text-sm font-extrabold leading-tight">Dettes amicales &amp; familiales</h2>
+                        <p class="text-[10px] text-emerald-100 font-semibold">Suivi séparé de tes factures mensuelles</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openAddDebtModal()" class="px-3 py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm hover:bg-emerald-50 transition">+ Ajouter</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-white/12 border border-white/15 rounded-2xl p-2.5">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100">Reste total à rendre</p>
+                    <p id="debts-total-remaining" class="text-lg font-black leading-tight mt-0.5">0,00 €</p>
+                </div>
+                <div class="bg-white/12 border border-white/15 rounded-2xl p-2.5">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100">Déjà remboursé</p>
+                    <p id="debts-total-paid" class="text-lg font-black leading-tight mt-0.5">0,00 €</p>
+                </div>
+            </div>
+        </div>
+        <!-- Graphique de progression global des dettes -->
+        <section id="debts-chart-card" class="hidden bg-white rounded-2xl border border-emerald-200/80 p-3.5 shadow-sm flex items-center gap-3.5">
+            <div class="relative w-20 h-20 flex-shrink-0">
+                <svg id="debts-donut-svg" viewBox="0 0 100 100" class="w-full h-full -rotate-90"></svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span id="debts-chart-pct" class="text-sm font-black text-emerald-950 leading-none">0%</span>
+                    <span class="text-[8px] font-bold text-slate-400 mt-0.5">remboursé</span>
+                </div>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Avancement global</p>
+                <div id="debts-chart-bars" class="space-y-1.5"></div>
+            </div>
+        </section>
+        <section id="debts-list" class="space-y-2.5"></section>
+    </main>
+
+    <!-- Modale Intro Tirelire -->
+    <div id="piggy-intro-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-3xl">🐷</div>
+            <div class="space-y-1">
+                <h3 class="text-base font-extrabold text-slate-900">Ma Tirelire BudgetFlow</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Mets de côté tes petites pièces ou petits billets à ton rythme et suis ton objectif sans toucher à ton compte principal.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="showPiggyIntroLater()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">Plus tard</button>
+                <button type="button" onclick="confirmPiggyAvailable()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">Ouvrir 🐷</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Tirelire -->
+    <div id="piggy-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-rose-500 via-pink-500 to-rose-600 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">🐷 Ma Tirelire</h3>
+                    <p id="piggy-goal-subtitle" class="text-[10px] text-rose-100 font-semibold">Objectif : 100,00 €</p>
+                </div>
+                <button type="button" onclick="closeModal('piggy-modal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-black">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="relative flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 120 140" class="w-28 h-32">
+                        <defs>
+                            <clipPath id="piggy-jar-clip">
+                                <rect x="24" y="42" width="72" height="86" rx="18" />
+                            </clipPath>
+                        </defs>
+                        <rect x="38" y="24" width="44" height="16" rx="6" fill="#fda4af" />
+                        <rect x="24" y="42" width="72" height="86" rx="18" fill="#fff1f2" stroke="#f43f5e" stroke-width="3" />
+                        <g clip-path="url(#piggy-jar-clip)">
+                            <rect id="piggy-fill-rect" x="24" y="128" width="72" height="0" fill="#fb7185" class="transition-all duration-500" />
+                            <rect id="piggy-fill-shine" x="24" y="128" width="72" height="0" fill="#ffe4e6" opacity="0.6" class="transition-all duration-500" />
+                        </g>
+                    </svg>
+                    <span id="piggy-coin" class="absolute top-0 text-2xl opacity-0 pointer-events-none">🪙</span>
+                    <p id="piggy-balance" class="text-3xl font-black text-slate-900 mt-1">0,00 €</p>
+                    <span id="piggy-pct-badge" class="mt-1 px-3 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">0% de l’objectif</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="addPiggyAmount(2)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold transition">+2 €</button>
+                    <button type="button" onclick="addPiggyAmount(5)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold transition">+5 €</button>
+                    <button type="button" onclick="addPiggyAmount(10)" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold transition">+10 €</button>
+                    <button type="button" onclick="addPiggyAmount(20)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold transition">+20 €</button>
+                </div>
+                <form onsubmit="handleCustomPiggyAdd(event)" class="flex items-center gap-2">
+                    <input type="number" step="0.01" min="0.01" id="piggy-custom-amount" placeholder="Autre montant (€)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Ajouter</button>
+                </form>
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                    <button type="button" onclick="editPiggyGoal()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">🎯 Objectif</button>
+                    <button type="button" onclick="resetPiggy()" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">Vider</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Ajouter une dette amicale / familiale -->
+    <div id="add-debt-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">🤝 Nouvelle dette</h3>
+                    <p class="text-[10px] text-emerald-100 font-semibold">Crée un plan de remboursement simple</p>
+                </div>
+                <button type="button" onclick="closeModal('add-debt-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black">✕</button>
+            </div>
+            <form onsubmit="handleAddDebt(event)" class="p-5 space-y-3">
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">À qui dois-tu cet argent ?</span>
+                    <input type="text" id="debt-person" required placeholder="Ex : Thomas, Maman, Lucas..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
+                </label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant total (€)</span>
+                        <input type="number" step="0.01" min="1" id="debt-total" required oninput="updateDebtDurationHint()" placeholder="300" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mensualité (€/mois)</span>
+                        <input type="number" step="0.01" min="1" id="debt-monthly" required oninput="updateDebtDurationHint()" placeholder="50" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
+                    </label>
+                </div>
+                <p id="debt-duration-hint" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-2 text-center">Entre un montant et une mensualité pour voir la durée.</p>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ Enregistrer cette dette</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Bouton flottant + Ajouter -->
     <button type="button" onclick="handleFabClick()" id="fab-btn" style="bottom: max(1.25rem, env(safe-area-inset-bottom)); right: max(1.25rem, env(safe-area-inset-right));" class="fixed w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition">+</button>
     <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
-    <!-- MODALE OUTILS -->
+    <!-- Toast discret -->
+    <div id="app-toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[95] px-4 py-2 rounded-full bg-slate-900/90 text-white text-[11px] font-bold shadow-xl whitespace-nowrap"></div>
+
+    <!-- MODALE OUTILS (+ Miroir des habitudes) -->
     <div id="tools-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col">
             <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-4 pt-3.5 pb-3 text-white flex-shrink-0 space-y-2.5">
@@ -408,15 +540,16 @@
                         <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base">🧰</span>
                         <div>
                             <h3 class="text-sm font-extrabold leading-tight">Outils</h3>
-                            <p class="text-[10px] text-emerald-100 font-semibold">Courses malines &amp; économies</p>
+                            <p class="text-[10px] text-emerald-100 font-semibold">Courses, économies &amp; lucidité</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeModal('tools-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
                 </div>
-                <div class="grid grid-cols-3 gap-1 bg-black/15 p-1 rounded-2xl border border-white/10">
-                    <button type="button" id="tools-tab-notes" onclick="switchToolsTab('notes')" class="py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm transition">📝 Notes</button>
-                    <button type="button" id="tools-tab-promo" onclick="switchToolsTab('promo')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition">🏷️ Promo</button>
-                    <button type="button" id="tools-tab-compare" onclick="switchToolsTab('compare')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition">⚖️ €/kg</button>
+                <div class="grid grid-cols-4 gap-1 bg-black/15 p-1 rounded-2xl border border-white/10">
+                    <button type="button" id="tools-tab-notes" onclick="switchToolsTab('notes')" class="py-1.5 rounded-xl bg-white text-emerald-950 text-[10px] font-extrabold shadow-sm transition">📝 Notes</button>
+                    <button type="button" id="tools-tab-promo" onclick="switchToolsTab('promo')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition">🏷️ Promo</button>
+                    <button type="button" id="tools-tab-compare" onclick="switchToolsTab('compare')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition">⚖️ €/kg</button>
+                    <button type="button" id="tools-tab-mirror" onclick="switchToolsTab('mirror')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition">🪞 Miroir</button>
                 </div>
             </div>
             <div id="tools-pane-notes" class="flex-1 flex flex-col overflow-hidden">
@@ -554,6 +687,104 @@
                 </div>
                 <button type="button" onclick="resetUnitCompare()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Effacer la comparaison</button>
             </div>
+            <!-- ONGLET : Miroir des habitudes -->
+            <div id="tools-pane-mirror" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+                <p class="text-[11px] text-slate-600 leading-snug">Sans rien noter au quotidien : glisse les curseurs pour voir ce que pèsent vraiment certaines habitudes sur l’année.</p>
+                <div class="space-y-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                    <label class="block space-y-1">
+                        <div class="flex justify-between text-[11px] font-extrabold text-slate-800"><span>🚬 Tabac / Vape</span><span id="mirror-tabac-val" class="text-emerald-700">0 €/mois</span></div>
+                        <input type="range" min="0" max="400" step="10" value="0" id="mirror-tabac" oninput="updateHabitsMirror()" class="w-full accent-emerald-600">
+                    </label>
+                    <label class="block space-y-1">
+                        <div class="flex justify-between text-[11px] font-extrabold text-slate-800"><span>🎲 Paris sportifs / Poker / Jeux</span><span id="mirror-jeux-val" class="text-emerald-700">0 €/mois</span></div>
+                        <input type="range" min="0" max="500" step="10" value="0" id="mirror-jeux" oninput="updateHabitsMirror()" class="w-full accent-rose-500">
+                    </label>
+                    <label class="block space-y-1">
+                        <div class="flex justify-between text-[11px] font-extrabold text-slate-800"><span>🍔 Livraisons / Restos rapides</span><span id="mirror-food-val" class="text-emerald-700">0 €/mois</span></div>
+                        <input type="range" min="0" max="400" step="10" value="0" id="mirror-food" oninput="updateHabitsMirror()" class="w-full accent-amber-500">
+                    </label>
+                    <label class="block space-y-1">
+                        <div class="flex justify-between text-[11px] font-extrabold text-slate-800"><span>🛍️ Petits achats impulsifs</span><span id="mirror-achats-val" class="text-emerald-700">0 €/mois</span></div>
+                        <input type="range" min="0" max="300" step="10" value="0" id="mirror-achats" oninput="updateHabitsMirror()" class="w-full accent-indigo-500">
+                    </label>
+                </div>
+                <div class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-2xl p-3.5 text-center space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Total annuel estimé</p>
+                    <p id="mirror-yearly-total" class="text-3xl font-black text-slate-900">0 €</p>
+                    <p id="mirror-insight" class="text-[11px] font-medium text-slate-600 leading-snug">Glisse un curseur pour voir le vrai impact sur ton budget.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Simuler un achat ("Puis-je me le permettre ?" + Pause 24h + Bouclier 3x/4x) -->
+    <div id="afford-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-emerald-100">
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">Puis-je me le permettre ?</h3>
+                    <p class="text-[10px] text-emerald-100 font-semibold">Vérifie l’impact avant de craquer</p>
+                </div>
+                <button type="button" onclick="closeModal('afford-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black">✕</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <input type="text" id="afford-name-input" placeholder="Nom de l'achat (ex : Chaussures, Télé...)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
+                <input type="number" step="0.01" min="0" id="afford-amount-input" oninput="updateAffordSimulation()" placeholder="Prix (€)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="1" checked onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white transition">1x</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="2" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">2x</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="3" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">3x</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="4" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">4x</div></label>
+                </div>
+                <div id="afford-provider-wrap" class="hidden rounded-2xl bg-purple-50 border border-purple-200 p-3 text-[11px] font-semibold text-purple-900 leading-snug">
+                    <p id="afford-snowball-text">Bouclier Anti-Découvert : vérifie l'effet boule de neige sur tes prochains mois.</p>
+                </div>
+                <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/90 p-3.5 text-center space-y-1">
+                    <p id="afford-result-title" class="text-xs font-extrabold text-emerald-950">Entre un prix pour voir l’impact en direct</p>
+                    <p id="afford-result-sub" class="text-[11px] text-emerald-800/80">Ton reste à vivre et ton budget par jour seront calculés instantanément.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="savePause24Purchase()" class="py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-[11px] font-extrabold transition">⏳ Pause 24h</button>
+                    <button type="button" onclick="addSimulatedPurchase()" class="py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">+ Ajouter quand même</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Plan de secours découvert (sans repousser le problème au mois suivant) -->
+    <div id="overdraft-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col">
+            <div class="bg-gradient-to-br from-amber-500 to-orange-500 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">🛡️ Plan de secours découvert</h3>
+                    <p class="text-[10px] text-amber-50 font-semibold">Réduire le trou sans le repousser à M+1</p>
+                </div>
+                <button type="button" onclick="closeModal('overdraft-modal')" class="w-8 h-8 rounded-full bg-white/20 text-white text-xs font-black">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto no-scrollbar">
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Montant du découvert actuel (€)</span>
+                    <input type="number" step="0.01" min="0" id="overdraft-amount-input" oninput="updateOverdraftPlan()" placeholder="Ex : 250" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900">
+                </label>
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center space-y-0.5">
+                    <p class="text-[10px] font-bold text-amber-800 uppercase">Projection fin <span id="overdraft-proj-month"></span></p>
+                    <p id="overdraft-proj-total" class="text-2xl font-black text-slate-900">0,00 €</p>
+                    <p id="overdraft-motivation-text" class="text-[11px] font-semibold text-amber-900"></p>
+                </div>
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">1. Abonnements à mettre en pause (gain immédiat)</p>
+                    <div id="overdraft-subs-list" class="space-y-1.5"></div>
+                </div>
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">2. Dernier recours : décaler une facture</p>
+                    <div id="overdraft-postpone-list" class="space-y-1.5"></div>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">3. Message prêt pour ta banque</p>
+                    <p class="text-[10.5px] text-slate-600 leading-snug italic">« Bonjour, je rencontre un décalage ponctuel de trésorerie ce mois-ci. Je mets tout en œuvre pour régulariser rapidement. Serait-il possible d’éviter ou de réduire les frais liés au découvert ? Merci d’avance. »</p>
+                    <button type="button" onclick="copyBankMessage()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold transition">📋 Copier le message</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -614,7 +845,7 @@
                 </div>
                 <label class="block space-y-1">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Nom de l’opération</span>
-                    <input type="text" id="op-name" required placeholder="Ex : Cantine, Netflix, Klarna, Salaire..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <input type="text" id="op-name" required oninput="renderCategorySuggestions('add', document.getElementById('op-category')?.value)" placeholder="Ex : Cantine, Netflix, Klarna, Salaire..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-colors">
                 </label>
                 <div class="grid grid-cols-5 gap-2.5">
                     <label class="col-span-3 block space-y-1">
@@ -838,6 +1069,7 @@
 
             <div class="space-y-2">
                 <button type="button" onclick="closeModal('settings-modal'); openGuideModal(0);" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition"><span>❓ Guide rapide (6 étapes)</span><span>›</span></button>
+                <button type="button" onclick="closeModal('settings-modal'); openToolsModal('mirror');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-xs font-bold text-amber-900 transition"><span>🪞 Miroir des habitudes</span><span>›</span></button>
                 <button type="button" onclick="closeModal('settings-modal'); openBackupCodeModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition"><span>☁️ Sauvegarde & Données</span><span>›</span></button>
                 <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-900 transition"><span>📩 Contacter le développeur</span><span>›</span></button>
             </div>
@@ -884,70 +1116,22 @@
         </div>
     </div>
 
-    <!-- Modale Assistant BudgetFlow IA -->
-    <div id="ai-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col border border-emerald-100">
-            <!-- En-tête IA -->
-            <div class="bg-gradient-to-br from-emerald-700 via-teal-600 to-emerald-800 px-4 pt-4 pb-3 text-white flex-shrink-0 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-lg shadow-inner flex-shrink-0">✨</div>
-                        <div class="min-w-0">
-                            <h3 class="text-sm font-extrabold leading-tight truncate">Assistant BudgetFlow</h3>
-                            <p class="text-[10px] text-emerald-100 font-semibold">Aides, bons plans, essence &amp; forfaits</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeModal('ai-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition">✕</button>
-                </div>
-                <div class="flex items-center justify-between gap-2 bg-black/15 rounded-xl px-2.5 py-1.5 border border-white/10">
-                    <span id="ai-quota-label" class="text-[10px] font-extrabold text-emerald-50">5 / 5 questions gratuites aujourd’hui</span>
-                    <button type="button" onclick="openAiUpgradePrompt()" class="px-2 py-0.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-emerald-950 text-[9.5px] font-extrabold transition flex-shrink-0">+ Plus de questions</button>
-                </div>
-            </div>
-
-            <!-- Raccourcis rapides -->
-            <div class="px-3 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0">
-                <button type="button" onclick="askAiQuick('Quelles aides financières puis-je demander en ce moment ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🏛️ Aides &amp; droits</button>
-                <button type="button" onclick="askAiQuick('Où trouver la station-service la moins chère autour de moi ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">⛽ Essence - chère</button>
-                <button type="button" onclick="askAiQuick('Quels forfaits mobile et box sont les moins chers avec de bonnes performances ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">📱 Forfaits</button>
-                <button type="button" onclick="askAiQuick('Quels magasins ont de bonnes promos cette semaine ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🛒 Promos</button>
-                <button type="button" onclick="askAiQuick('Comment sortir d’un découvert sans paniquer ?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold whitespace-nowrap transition">🛡️ Découvert</button>
-            </div>
-
-            <!-- Zone de discussion -->
-            <div id="ai-chat-messages" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-2.5 bg-slate-50/70"></div>
-
-            <!-- Bandeau de déblocage quand quota atteint -->
-            <div id="ai-paywall-banner" class="hidden mx-3 mb-2 p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200 text-center space-y-2 flex-shrink-0">
-                <p class="text-[11px] font-extrabold text-slate-900">Tu as utilisé tes 5 questions gratuites du jour</p>
-                <p class="text-[10px] text-slate-600 leading-snug">Passe sur un pack pour poser plus de questions quand tu veux (sans abonnement).</p>
-                <button type="button" onclick="purchaseAiPack()" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-[11px] font-extrabold shadow-sm transition">✨ Débloquer plus de questions (bientôt via Google Play)</button>
-            </div>
-
-            <!-- Champ de saisie -->
-            <form onsubmit="handleAiSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 flex-shrink-0">
-                <input type="text" id="ai-input" placeholder="Pose ta question budget ou bon plan..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                <button type="submit" id="ai-send-btn" class="w-10 h-10 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold flex items-center justify-center shadow-sm flex-shrink-0 transition">➤</button>
-            </form>
-        </div>
-    </div>
-
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
     <script>
-        const APP_VERSION = '1.9.9';
+        const APP_VERSION = '2.0';
         const APP_START_MONTH_KEY = 'budgetflow_start_month_v1';
+        const PAUSE24_KEY = 'budgetflow_pause24_v1';
+        const DEBTS_KEY = 'budgetflow_debts_v1';
         const APP_RELEASE_NOTES = [
-            '🎨 Cartes modernisées : icône dans un carré arrondi, titre net & date courte (ex. 5 déc.)',
-            '🔄 Vrais abonnements uniquement (Netflix, Prime, Box/Mobile) — assurances exclues',
-            '📈 Évolution sur 6 mois interactive : touche un mois pour voir Revenus, Factures & Solde',
-            '➕ Modale Nouvelle opération (fréquences 1x / Mois / 2x / 3x / 4x + suggestions rapides)',
-            '✏️ Modale Modifier (report au jour précis, report au mois suivant & annulation)',
-            '📲 Notifications avec vrai logo vert moderne BudgetFlow (€) et cloche 🔔',
-            '🗑️ Bouton pour supprimer toutes ses données (avec confirmation)',
-            '🐷 Ma Tirelire interactive avec messages de motivation'
+            '⏳ Nouveau : mode « Pause 24h » dans la simulation d’achat',
+            '🪞 Nouveau : « Miroir des habitudes » (tabac, paris/jeux, livraisons, achats impulsifs)',
+            '🛡️ Bouclier Anti-Découvert renforcé : effet boule de neige sur les 3 prochains mois',
+            '🤝 Plan de secours découvert revisité : message prêt pour ta banque & abonnements à pauser',
+            '🎨 Bulle verte émeraude sur les suggestions rapides (ex. Loyer)',
+            '📲 Notifications avec vrai logo vert moderne BudgetFlow (€) et cloche 🔔'
         ];
 
         const BF_ICON_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -1001,16 +1185,16 @@
                 desc: 'Juste en haut de l’écran, trois outils simples t’aident à y voir clair avant de dépenser.',
                 pills: [
                     { icon: '🏁', title: 'Solde de départ', text: 'Appuie sur « Ajuster » pour indiquer ce que tu as déjà sur ton compte en début de mois (même si c’est en négatif).', bg: 'bg-slate-50 border-slate-200/80 text-slate-800' },
-                    { icon: '🛒', title: 'Puis-je me le permettre ?', text: 'Appuie sur « Simuler » avant un achat pour voir exactement combien il te restera à vivre.', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }
+                    { icon: '⏳', title: 'Puis-je me le permettre ? & Pause 24h', text: 'Simule un achat ou mets-le en Pause 24h pour ne pas craquer sur un coup de tête.', bg: 'bg-teal-50 border-teal-200/80 text-teal-900' }
                 ]
             },
             {
                 icon: '🧰',
-                title: 'Des outils pratiques au quotidien',
-                desc: 'Appuie sur le bouton « 🧰 Outils » à côté de la barre de recherche pour préparer tes courses sans stress.',
+                title: 'Outils & Miroir des habitudes',
+                desc: 'Appuie sur « 🧰 Outils » pour tes courses, tes promos, ton comparateur €/kg et ton Miroir des habitudes.',
                 pills: [
                     { icon: '📝', title: 'Notes & Liste de courses', text: 'Écris un article avec son prix (ex. Lait 2,50€) : le total se calcule tout seul en bas !', bg: 'bg-emerald-50 border-emerald-200/80 text-emerald-900' },
-                    { icon: '⚖️', title: 'Promo & comparateur €/kg', text: 'Calcule une remise en 2 secondes ou vérifie quel paquet est vraiment le moins cher en rayon.', bg: 'bg-sky-50 border-sky-200/80 text-sky-900' }
+                    { icon: '🪞', title: 'Miroir des habitudes', text: 'Glisse les curseurs (tabac, paris/jeux, livraisons) pour voir leur vrai poids sur l’année.', bg: 'bg-amber-50 border-amber-200/80 text-amber-900' }
                 ]
             },
             {
@@ -1032,6 +1216,70 @@
                 ]
             }
         ];
+
+        function loadPause24() { try { return JSON.parse(localStorage.getItem(PAUSE24_KEY) || '[]'); } catch (e) { return []; } }
+        function savePause24(list) { try { localStorage.setItem(PAUSE24_KEY, JSON.stringify(list)); } catch (e) {} }
+        function savePause24Purchase() {
+            const name = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat en réflexion';
+            const total = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
+            if (isNaN(total) || total <= 0) { showToast('Entre un montant d’abord'); return; }
+            const list = loadPause24();
+            list.unshift({ id: 'p24_' + Date.now(), name, amount: total, createdAt: Date.now() });
+            savePause24(list);
+            closeModal('afford-modal');
+            renderPause24Banner();
+            showToast(`⏳ « ${name} » mis en Pause 24h`);
+        }
+        function dismissPause24(id, avoided) {
+            const list = loadPause24();
+            const item = list.find(x => x.id === id);
+            savePause24(list.filter(x => x.id !== id));
+            renderPause24Banner();
+            if (avoided && item) {
+                showToast(`Tu as évité ${formatMoney(item.amount)} de dépenses ce mois-ci. Ton reste à vivre te dit merci !`);
+            }
+        }
+        function renderPause24Banner() {
+            const sec = document.getElementById('pause24-banner-section');
+            if (!sec) return;
+            const list = loadPause24();
+            if (!list.length) { sec.classList.add('hidden'); sec.innerHTML = ''; return; }
+            sec.classList.remove('hidden');
+            sec.innerHTML = list.map(p => `
+                <div class="bg-amber-50/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">⏳ En Pause 24h</p>
+                        <p class="text-xs font-extrabold text-slate-900 truncate">${p.name} • ${formatMoney(p.amount)}</p>
+                    </div>
+                    <button type="button" onclick="dismissPause24('${p.id}', true)" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold whitespace-nowrap transition">J'y renonce</button>
+                </div>`).join('');
+        }
+
+        function updateHabitsMirror() {
+            const tabac = Number(document.getElementById('mirror-tabac')?.value || 0);
+            const jeux = Number(document.getElementById('mirror-jeux')?.value || 0);
+            const food = Number(document.getElementById('mirror-food')?.value || 0);
+            const achats = Number(document.getElementById('mirror-achats')?.value || 0);
+            document.getElementById('mirror-tabac-val').textContent = `${tabac} €/mois`;
+            document.getElementById('mirror-jeux-val').textContent = `${jeux} €/mois`;
+            document.getElementById('mirror-food-val').textContent = `${food} €/mois`;
+            document.getElementById('mirror-achats-val').textContent = `${achats} €/mois`;
+            const monthly = tabac + jeux + food + achats;
+            const yearly = monthly * 12;
+            document.getElementById('mirror-yearly-total').textContent = formatMoney(yearly);
+            const insight = document.getElementById('mirror-insight');
+            if (monthly === 0) {
+                insight.textContent = 'Glisse un curseur pour voir le vrai impact sur ton budget.';
+            } else {
+                const halfYearly = Math.round(yearly / 2);
+                insight.innerHTML = `C'est souvent là que naît le découvert, pas à cause du loyer. Juste couper de moitié te redonne <strong>${formatMoney(monthly / 2)}/mois</strong> (<strong>${formatMoney(halfYearly)}/an</strong>).`;
+            }
+        }
+
+        function copyBankMessage() {
+            const msg = 'Bonjour, je rencontre un décalage ponctuel de trésorerie ce mois-ci. Je mets tout en œuvre pour régulariser rapidement. Serait-il possible d’éviter ou de réduire les frais liés au découvert ? Merci d’avance.';
+            try { navigator.clipboard.writeText(msg); showToast('📋 Message copié !'); } catch (e) { showToast('Sélectionne et copie le texte'); }
+        }
 
         function loadCalEvents() { try { return JSON.parse(localStorage.getItem(CAL_EVENTS_KEY) || '[]'); } catch (e) { return []; } }
         function saveCalEvents(list) { try { localStorage.setItem(CAL_EVENTS_KEY, JSON.stringify(list)); } catch (e) {} }
@@ -1249,11 +1497,24 @@
         }
         function renderCategorySuggestions(mode, cat) {
             const wrap = document.getElementById(mode + '-cat-suggestions-wrap'), container = document.getElementById(mode + '-cat-suggestions');
-            if (!wrap || !container) return;
+            const nameInput = document.getElementById(mode === 'add' ? 'op-name' : 'edit-op-name');
             const list = CATEGORY_SUGGESTIONS[cat];
+            const nameVal = (nameInput?.value || '').trim().toLowerCase();
+            const isMatched = Boolean(list && list.some(item => item !== 'Autre' && item.toLowerCase() === nameVal));
+
+            if (nameInput) {
+                if (isMatched) {
+                    nameInput.classList.remove('text-slate-800');
+                    nameInput.classList.add('text-emerald-700');
+                } else {
+                    nameInput.classList.remove('text-emerald-700');
+                    nameInput.classList.add('text-slate-800');
+                }
+            }
+
+            if (!wrap || !container) return;
             if (!list || !list.length) { wrap.classList.add('hidden'); container.innerHTML = ''; return; }
             wrap.classList.remove('hidden');
-            const nameVal = (document.getElementById(mode === 'add' ? 'op-name' : 'edit-op-name')?.value || '').trim().toLowerCase();
             container.innerHTML = list.map(item => {
                 const active = nameVal === item.toLowerCase();
                 return `<button type="button" onclick="pickCategorySuggestion('${mode}','${item.replace(/'/g,"\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'}">${item}</button>`;
@@ -1357,13 +1618,11 @@
                     localStorage.setItem(APP_START_MONTH_KEY, stored);
                 }
                 return stored;
-            } catch (e) {
-                return nowKey;
-            }
+            } catch (e) { return nowKey; }
         }
         getOrInitAppStartMonth();
 
-        function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2800); }
+        function showToast(msg) { const el = document.getElementById('app-toast'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3200); }
         function updateNetworkStatus() { const b = document.getElementById('network-badge'); if (!b) return; b.innerHTML = navigator.onLine ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>En ligne` : `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>Hors ligne`; }
         window.addEventListener('online', updateNetworkStatus); window.addEventListener('offline', updateNetworkStatus);
         function loadAccounts() { const d = [{ id: 'main', name: 'Compte Principal', icon: '💳', type: 'checking' }]; try { const r = localStorage.getItem(ACCOUNTS_KEY); if (!r) return d; const p = JSON.parse(r); return Array.isArray(p) && p.length ? p : d; } catch (e) { return d; } }
@@ -1371,11 +1630,138 @@
         function loadItems() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return []; const p = JSON.parse(r); return Array.isArray(p) ? p : (p?.items || []); } catch (e) { return []; } }
         function saveItems() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {} }
         function getActiveAccount() { return accounts.find(a => a.id === activeAccountId) || accounts[0]; }
-        function switchAccount(id) { activeAccountId = id; renderAll(); }
+        function switchAccount(id) {
+            activeAccountId = id;
+            const isDebts = id === 'debts';
+            document.getElementById('main-checking-view')?.classList.toggle('hidden', isDebts);
+            document.getElementById('main-debts-view')?.classList.toggle('hidden', !isDebts);
+            document.getElementById('header-checking-view')?.classList.toggle('hidden', isDebts);
+            document.getElementById('month-selector-row')?.classList.toggle('hidden', isDebts);
+            if (isDebts) { renderAccountsBar(); renderDebtsView(); }
+            else renderAll();
+        }
         function renderAccountsBar() {
             const bar = document.getElementById('accounts-bar'); if (!bar) return;
             const buttons = accounts.map(acc => `<button type="button" onclick="switchAccount('${acc.id}')" class="${acc.id === activeAccountId ? 'px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0' : 'px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 flex-shrink-0'}"><span>${acc.icon || '💳'}</span><span>${acc.name}</span></button>`).join('');
-            bar.innerHTML = buttons + `<button type="button" onclick="openPiggyModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 flex-shrink-0"><span>🐷</span><span>Tirelire</span></button>`;
+            const debtsBtnCls = activeAccountId === 'debts'
+                ? 'px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0'
+                : 'px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 flex-shrink-0';
+            bar.innerHTML = buttons
+                + `<button type="button" onclick="switchAccount('debts')" class="${debtsBtnCls}"><span>🤝</span><span>Dettes</span></button>`
+                + `<button type="button" onclick="openPiggyModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 flex-shrink-0"><span>🐷</span><span>Tirelire</span></button>`;
+        }
+
+        function loadDebts() { try { return JSON.parse(localStorage.getItem(DEBTS_KEY) || '[]'); } catch (e) { return []; } }
+        function saveDebts(list) { try { localStorage.setItem(DEBTS_KEY, JSON.stringify(list)); } catch (e) {} }
+        function openAddDebtModal() {
+            document.getElementById('debt-person').value = '';
+            document.getElementById('debt-total').value = '';
+            document.getElementById('debt-monthly').value = '';
+            updateDebtDurationHint();
+            openModal('add-debt-modal');
+        }
+        function updateDebtDurationHint() {
+            const total = parseFloat(document.getElementById('debt-total')?.value || '0');
+            const monthly = parseFloat(document.getElementById('debt-monthly')?.value || '0');
+            const hint = document.getElementById('debt-duration-hint');
+            if (!hint) return;
+            if (total > 0 && monthly > 0) {
+                const months = Math.ceil(total / monthly);
+                hint.textContent = `Soit environ ${months} mensualité${months > 1 ? 's' : ''} pour tout solder.`;
+            } else {
+                hint.textContent = 'Entre un montant et une mensualité pour voir la durée.';
+            }
+        }
+        function handleAddDebt(e) {
+            e.preventDefault();
+            const person = (document.getElementById('debt-person')?.value || '').trim();
+            const total = parseFloat(document.getElementById('debt-total')?.value || '0');
+            const monthly = parseFloat(document.getElementById('debt-monthly')?.value || '0');
+            if (!person || total <= 0 || monthly <= 0) return;
+            const list = loadDebts();
+            list.unshift({ id: 'debt_' + Date.now(), person, total, monthly, paid: 0, createdAt: Date.now() });
+            saveDebts(list);
+            closeModal('add-debt-modal');
+            renderDebtsView();
+            showToast(`🤝 Dette envers ${person} ajoutée`);
+        }
+        function payDebtInstallment(id) {
+            const list = loadDebts();
+            const d = list.find(x => x.id === id);
+            if (!d) return;
+            const remaining = Math.max(0, d.total - d.paid);
+            const step = Math.min(remaining, d.monthly);
+            d.paid = Number((d.paid + step).toFixed(2));
+            saveDebts(list);
+            renderDebtsView();
+            showToast(d.paid >= d.total ? `🎉 Dette envers ${d.person} soldée !` : `✅ Mensualité de ${formatMoney(step)} notée pour ${d.person}`);
+        }
+        function deleteDebt(id) {
+            saveDebts(loadDebts().filter(x => x.id !== id));
+            renderDebtsView();
+            showToast('🗑️ Dette supprimée');
+        }
+        function renderDebtsView() {
+            const list = loadDebts();
+            const totalRem = list.reduce((s, d) => s + Math.max(0, d.total - d.paid), 0);
+            const totalPaid = list.reduce((s, d) => s + Math.min(d.total, d.paid), 0);
+            const totalAll = list.reduce((s, d) => s + Math.max(0, d.total), 0);
+            const remEl = document.getElementById('debts-total-remaining');
+            const paidEl = document.getElementById('debts-total-paid');
+            if (remEl) remEl.textContent = formatMoney(totalRem);
+            if (paidEl) paidEl.textContent = formatMoney(totalPaid);
+
+            const chartCard = document.getElementById('debts-chart-card');
+            if (chartCard) {
+                if (!list.length || totalAll <= 0) {
+                    chartCard.classList.add('hidden');
+                } else {
+                    chartCard.classList.remove('hidden');
+                    const globalPct = Math.min(100, Math.round((totalPaid / totalAll) * 100));
+                    const r = 38, c = 2 * Math.PI * r, seg = (globalPct / 100) * c;
+                    document.getElementById('debts-donut-svg').innerHTML =
+                        `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11"></circle>` +
+                        `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#0d9488" stroke-width="11" stroke-dasharray="${seg} ${c}" stroke-linecap="round" class="transition-all duration-500"></circle>`;
+                    document.getElementById('debts-chart-pct').textContent = `${globalPct}%`;
+                    document.getElementById('debts-chart-bars').innerHTML = list.slice(0, 3).map(d => {
+                        const p = d.total > 0 ? Math.min(100, Math.round((d.paid / d.total) * 100)) : 0;
+                        return `<div class="space-y-0.5"><div class="flex justify-between text-[10px] font-bold text-slate-700"><span class="truncate">${d.person}</span><span>${p}%</span></div><div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width:${p}%"></div></div></div>`;
+                    }).join('');
+                }
+            }
+
+            const container = document.getElementById('debts-list');
+            if (!container) return;
+            if (!list.length) {
+                container.innerHTML = `<div class="bg-white/90 rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">Aucune dette amicale ou familiale enregistrée.<br>Appuie sur <strong>+ Ajouter</strong> pour suivre un remboursement en douceur.</div>`;
+                return;
+            }
+            container.innerHTML = list.map(d => {
+                const remaining = Math.max(0, d.total - d.paid);
+                const pct = d.total > 0 ? Math.min(100, Math.round((d.paid / d.total) * 100)) : 0;
+                const monthsLeft = remaining > 0 ? Math.ceil(remaining / d.monthly) : 0;
+                const isDone = remaining <= 0;
+                return `
+                    <div class="bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/40' : 'border-emerald-200/80'} p-3.5 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-black text-slate-900 truncate">🤝 ${d.person}</p>
+                                <p class="text-[11px] font-semibold text-slate-500">${isDone ? '🎉 Totalement remboursée !' : `${formatMoney(d.monthly)}/mois • reste ${monthsLeft} mois`}</p>
+                            </div>
+                            <button type="button" onclick="deleteDebt('${d.id}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold">×</button>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] font-bold text-slate-600">
+                                <span>${formatMoney(d.paid)} / ${formatMoney(d.total)}</span>
+                                <span>${pct}%</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-teal-500'} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                        ${isDone ? '' : `<button type="button" onclick="payDebtInstallment('${d.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">+ Noter une mensualité (${formatMoney(Math.min(remaining, d.monthly))})</button>`}
+                    </div>`;
+            }).join('');
         }
         function formatMoney(val) { return privacyMode ? '•••• €' : Number(val || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
         function getMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
@@ -1480,6 +1866,7 @@
             if (filterIncomeBtn) filterIncomeBtn.textContent = `Revenus (${incomes.length})`;
 
             renderList();
+            renderPause24Banner();
             renderDashboard(expenses, totalExpense, ratio);
             renderSmartTip(remaining, totalIncome, expenses, upcoming, splits, startingBalance);
         }
@@ -1492,7 +1879,7 @@
             }
             if (remaining < 0) {
                 tips.push({ icon: '🤝', title: 'On garde le cap', text: `Il manque ${formatMoney(Math.abs(remaining))} pour équilibrer ce mois-ci. Pas de stress : commence par les factures vitales et respire.` });
-                tips.push({ icon: '🔄', title: 'Un peu d’air', text: 'Besoin de souffler ? Appuie sur une facture à venir pour la décaler tranquillement au mois prochain.' });
+                tips.push({ icon: '🔄', title: 'Un peu d’air', text: 'Besoin de souffler ? Regarde tes abonnements à mettre en pause dans le plan découvert.' });
             } else if (totalIncome > 0) {
                 tips.push({ icon: '🌱', title: 'Beau travail !', text: `Il te reste ${formatMoney(remaining)} de marge ce mois-ci. De quoi finir serein… ou glisser un petit billet de côté.` });
             }
@@ -1505,11 +1892,11 @@
             }
             tips.push({ icon: '📊', title: 'L’esprit léger', text: 'Une fois tes factures fixes notées, tout ce qui reste est à toi pour profiter du mois sans te poser mille questions.' });
             tips.push({ icon: '🛒', title: 'Courses sereines', text: 'Penser son budget courses à la semaine aide souvent à mieux gérer la fin du mois, sans avoir l’impression de se priver.' });
-            tips.push({ icon: '⏳', title: 'L’astuce des 24h', text: 'Un coup de cœur en ligne ? Laisse-le dormir une nuit dans le panier. Si tu le veux encore demain, fonce avec plaisir !' });
+            tips.push({ icon: '⏳', title: 'L’astuce des 24h', text: 'Un coup de cœur en ligne ? Mets-le en Pause 24h dans le simulateur : si tu le veux encore demain, fonce !' });
+            tips.push({ icon: '🪞', title: 'Le Miroir des habitudes', text: 'Curieux de savoir combien te coûtent le tabac, les livraisons ou les jeux sur l’année ? Ouvre Outils → Miroir.' });
             tips.push({ icon: '📺', title: 'Petit tri malin', text: 'Jette un œil à « Tes abonnements » de temps en temps : un service qu’on n’utilise plus, c’est vite de l’argent récupéré pour un vrai plaisir.' });
             tips.push({ icon: '⚖️', title: 'Le bon réflexe', text: 'En rayon, un petit tour dans l’outil €/kg t’aide à repérer le meilleur prix en deux secondes, sans te tromper.' });
             tips.push({ icon: '🐷', title: 'Ton petit filet', text: 'Même 5 € ou 10 € déposés dans ta Tirelire de temps en temps finissent par faire une vraie belle surprise.' });
-            tips.push({ icon: '📞', title: 'Alléger la note', text: 'Pense à comparer ta box ou ton forfait une fois par an : on économise parfois beaucoup sans rien changer à son confort.' });
             tips.push({ icon: '✅', title: 'Un geste satisfaisant', text: 'Dès qu’une facture est payée, coche-la ! C’est tellement agréable de voir ce qui est réglé et ce qu’il te reste vraiment.' });
             return tips;
         }
@@ -1527,9 +1914,7 @@
             const mkBadge = (cls, emoji, label) => {
                 const n = (cleanName || '').trim().toLowerCase();
                 const l = (label || '').trim().toLowerCase();
-                if (n === l || (l && n.includes(l) && l.length >= 4)) {
-                    return '';
-                }
+                if (n === l || (l && n.includes(l) && l.length >= 4)) return '';
                 return `<span class="ml-1.5 px-1.5 py-0.5 rounded-md ${cls} text-[9px] font-extrabold">${emoji} ${label}</span>`;
             };
 
@@ -1594,6 +1979,12 @@
                     ? 'bg-slate-100 text-slate-400'
                     : (isInc ? 'bg-emerald-100/80 text-emerald-800' : 'bg-rose-50/90 text-rose-700 border border-rose-200/60');
 
+                const suggs = CATEGORY_SUGGESTIONS[it.category] || [];
+                const isQuickName = suggs.some(s => s !== 'Autre' && s.toLowerCase() === cleanName.toLowerCase());
+                const nameHtml = isQuickName
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm truncate">${cleanName}</span>`
+                    : `<span class="truncate">${cleanName}</span>`;
+
                 return `
                     <div class="${theme.card} rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-2 transition ${isMovedOut ? 'opacity-65' : ''}">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1602,7 +1993,7 @@
                                 <span class="w-9 h-9 rounded-2xl border ${theme.avatar} text-base flex items-center justify-center flex-shrink-0 shadow-xs">${theme.icon}</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[13.5px] font-black tracking-tight ${theme.title} truncate flex items-center ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
-                                        <span class="truncate">${cleanName}</span>${instBadge}
+                                        ${nameHtml}${instBadge}
                                     </p>
                                     <p class="text-[10px] text-slate-500 truncate mt-0.5 font-semibold">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${it.category || 'Autre'} • Le ${it.day || 1} ${mShort}${recText}${postText}`}</p>
                                 </div>
@@ -1807,20 +2198,27 @@
         }
         function openSettingsModal() { syncNotificationSettingsUI(); syncUserProfileUI(); openModal('settings-modal'); }
         function openContactModal() { openModal('contact-modal'); }
-        function openStartingBalanceModal() { const a = getActiveAccount(); document.getElementById('starting-balance-input').value = getStartingBalance(a, getMonthKey(currentDate)) || ''; openModal('starting-balance-modal'); }
-        function setQuickStartingBalance(v) { document.getElementById('starting-balance-input').value = v; }
+        function openStartingBalanceModal() { const a = getActiveAccount(); const el = document.getElementById('starting-balance-input'); if (el) el.value = getStartingBalance(a, getMonthKey(currentDate)) || ''; openModal('starting-balance-modal'); }
+        function setQuickStartingBalance(v) { const el = document.getElementById('starting-balance-input'); if (el) el.value = v; }
         function saveStartingBalance(e) { e.preventDefault(); const a = getActiveAccount(); a.startingBalances = a.startingBalances || {}; a.startingBalances[getMonthKey(currentDate)] = parseFloat(document.getElementById('starting-balance-input').value || '0') || 0; saveAccounts(); closeModal('starting-balance-modal'); showToast('🏁 Solde de départ enregistré'); renderAll(); }
         function openAffordModal() { document.getElementById('afford-name-input').value = ''; document.getElementById('afford-amount-input').value = ''; updateAffordSimulation(); openModal('afford-modal'); }
         function updateAffordSimulation() {
             const total = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
             const split = Number(document.querySelector('input[name="afford-split"]:checked')?.value || '1');
-            document.getElementById('afford-provider-wrap')?.classList.toggle('hidden', split <= 1);
+            const provWrap = document.getElementById('afford-provider-wrap');
+            provWrap?.classList.toggle('hidden', split <= 1);
             const title = document.getElementById('afford-result-title'), sub = document.getElementById('afford-result-sub');
             if (isNaN(total) || total <= 0) { title.textContent = 'Entre un prix pour voir l’impact en direct'; sub.textContent = 'Ton reste à vivre et ton budget par jour seront calculés instantanément.'; return; }
             const acc = getActiveAccount(), mItems = getMonthItems().filter(i => !i._movedOut);
-            const rem = getStartingBalance(acc, getMonthKey(currentDate)) + mItems.filter(i => i.type === 'income').reduce((s,i)=>s+Number(i.amount||0),0) - mItems.filter(i => i.type !== 'income').reduce((s,i)=>s+Number(i.amount||0),0) - (total / split);
+            const existingSplits = mItems.filter(e => e._isSplit && !e._viewPaid).reduce((s, e) => s + Number(e.amount || 0), 0);
+            const mens = total / split;
+            const rem = getStartingBalance(acc, getMonthKey(currentDate)) + mItems.filter(i => i.type === 'income').reduce((s,i)=>s+Number(i.amount||0),0) - mItems.filter(i => i.type !== 'income').reduce((s,i)=>s+Number(i.amount||0),0) - mens;
             title.textContent = rem >= 0 ? `✅ Oui, tu peux ! Il te restera ${formatMoney(rem)}` : `⚠️ Attention, tu passerais à ${formatMoney(rem)}`;
             sub.textContent = `Soit environ ${formatMoney(rem / getDaysLeft())} par jour.`;
+            if (split > 1) {
+                const nextLoad = existingSplits + mens;
+                document.getElementById('afford-snowball-text').innerHTML = `🛡️ <strong>Bouclier Anti-Découvert :</strong> avec ce ${split}x, tes prochains mois démarrent déjà avec <strong>-${formatMoney(nextLoad)}</strong> de mensualités engagées.`;
+            }
         }
         function addSimulatedPurchase() {
             const name = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat simulé';
@@ -1836,10 +2234,17 @@
             const val = parseFloat(document.getElementById('overdraft-amount-input')?.value || '0') || 0;
             const mItems = getMonthItems().filter(i => !i._movedOut);
             const unpaidExp = mItems.filter(i => i.type !== 'income' && !i._viewPaid).sort((a,b)=>Number(b.amount||0)-Number(a.amount||0));
+            const subs = mItems.filter(i => i.type !== 'income' && isRealSubscription(i));
             const proj = -val + mItems.filter(i => i.type === 'income' && !i._viewPaid).reduce((s,i)=>s+Number(i.amount||0),0) - unpaidExp.reduce((s,i)=>s+Number(i.amount||0),0);
             document.getElementById('overdraft-proj-month').textContent = getCurrentMonthName();
             document.getElementById('overdraft-proj-total').textContent = formatMoney(proj);
-            document.getElementById('overdraft-motivation-text').textContent = val === 0 ? 'Tout reste sous contrôle !' : `Découvert saisi : -${formatMoney(val)}.`;
+            document.getElementById('overdraft-motivation-text').textContent = val === 0 ? 'Tout reste sous contrôle !' : `À combler sans repousser à M+1 : -${formatMoney(val)}.`;
+            const subsList = document.getElementById('overdraft-subs-list');
+            if (subsList) {
+                subsList.innerHTML = subs.length
+                    ? subs.map(s => `<div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-emerald-950 truncate">${s.name} (-${formatMoney(s.amount)}/mois)</span><span class="text-[10px] font-extrabold text-emerald-700 whitespace-nowrap">+${formatMoney(s.amount * 12)}/an</span></div>`).join('')
+                    : `<p class="text-[11px] text-slate-400 text-center">Aucun abonnement non essentiel détecté.</p>`;
+            }
             document.getElementById('overdraft-postpone-list').innerHTML = unpaidExp.slice(0,3).map(u => `<div class="bg-slate-50 border rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-bold truncate">${u.name} (-${formatMoney(u.amount)})</span><button type="button" onclick="postponeItem('${u.id}'); updateOverdraftPlan();" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-extrabold">↻ Décaler</button></div>`).join('') || `<p class="text-[11px] text-slate-400 text-center">Aucune facture à décaler.</p>`;
         }
         function postponeItem(id) {
@@ -1868,9 +2273,9 @@
             it.postponed = false;
             saveItems(); showToast(`↩️ Report annulé pour « ${it.name} »`); renderAll();
         }
-        function openReleaseModal() { document.getElementById('release-notes-list').innerHTML = APP_RELEASE_NOTES.map(n => `<li class="text-xs bg-slate-50 border rounded-xl px-3 py-2">${n}</li>`).join(''); openModal('release-modal'); }
+        function openReleaseModal() { const list = document.getElementById('release-notes-list'); if (list) list.innerHTML = APP_RELEASE_NOTES.map(n => `<li class="text-xs bg-slate-50 border rounded-xl px-3 py-2">${n}</li>`).join(''); openModal('release-modal'); }
         function dismissReleaseModal() { closeModal('release-modal'); }
-        function handleFabClick() { openAddModal(); }
+        function handleFabClick() { if (activeAccountId === 'debts') openAddDebtModal(); else openAddModal(); }
         function handleAddOperation(e) {
             e.preventDefault();
             const type = document.querySelector('input[name="op-type"]:checked').value;
@@ -1935,151 +2340,19 @@
         function postponeFromEditModal() { postponeItem(document.getElementById('edit-op-id').value); closeModal('edit-modal'); }
         function postponeToSpecificDayFromEditModal() {
             const it = items.find(i => String(i.id) === String(document.getElementById('edit-op-id').value));
-            const d = parseInt(document.getElementById('edit-postpone-day-input').value, 10);
-            if (it && d >= 1 && d <= 31) {
-                if (it.originalDay === undefined) it.originalDay = Number(it.day || 1);
-                it.day = d; it.postponed = true; saveItems();
-                showToast(`↻ « ${it.name} » reportée au ${d} ${getCurrentMonthName()}`);
-                renderAll();
-            }
+            if (!it) return;
+            const newDay = Math.min(31, Math.max(1, parseInt(document.getElementById('edit-postpone-day-input').value, 10) || 15));
+            if (it.originalDay === undefined) it.originalDay = it.day;
+            it.day = newDay;
+            it.postponed = true;
+            saveItems();
             closeModal('edit-modal');
+            showToast(`↻ « ${it.name} » décalée au ${newDay}`);
+            renderAll();
         }
-        function undoPostponeFromEditModal() { undoPostponeItem(document.getElementById('edit-op-id').value); closeModal('edit-modal'); }
-
-        function openBackupCodeModal() {
-            const inp = document.getElementById('backup-short-code');
-            let code = ''; try { code = localStorage.getItem(BACKUP_CODE_KEY) || ''; } catch (e) {}
-            if (!code) { code = 'BF-' + Math.random().toString(36).substring(2,8).toUpperCase(); try { localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {} }
-            if (inp) inp.value = code;
-            openModal('backup-modal');
-        }
-        function copyShortCode() { const i = document.getElementById('backup-short-code'); if (i) { navigator.clipboard?.writeText(i.value).catch(()=>{}); showToast('📋 Code copié'); } }
-        function generateNewShortCodeOnly() { const c = 'BF-' + Math.random().toString(36).substring(2,8).toUpperCase(); document.getElementById('backup-short-code').value = c; try { localStorage.setItem(BACKUP_CODE_KEY, c); } catch (e) {} showToast('✨ Nouveau code : ' + c); }
-        async function saveToCloudByCode() {
-            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase(); if (!code) return;
-            const payload = { accounts, items, updatedAt: Date.now() };
-            try { localStorage.setItem(`budgetflow_backup_${code}`, JSON.stringify(payload)); localStorage.setItem(BACKUP_CODE_KEY, code); } catch (e) {}
-            if (db && navigator.onLine) { try { await db.collection('backups').doc(code).set(payload); } catch (e) {} }
-            document.getElementById('backup-status').textContent = `✅ Sauvegardé sous ${code}`; document.getElementById('backup-status').classList.remove('hidden');
-        }
-        async function restoreByShortCode() {
-            const code = (document.getElementById('backup-short-code').value || '').trim().toUpperCase(); if (!code) return;
-            if (db && navigator.onLine) { try { const doc = await db.collection('backups').doc(code).get(); if (doc.exists && doc.data().items) { accounts = doc.data().accounts || accounts; items = doc.data().items; saveAccounts(); saveItems(); renderAll(); showToast('✅ Restauré'); return; } } catch (e) {} }
-            try { const r = JSON.parse(localStorage.getItem(`budgetflow_backup_${code}`) || 'null'); if (r?.items) { accounts = r.accounts || accounts; items = r.items; saveAccounts(); saveItems(); renderAll(); showToast('✅ Restauré'); return; } } catch (e) {}
-            showToast('❌ Aucune sauvegarde trouvée');
-        }
-        function openDeleteAllConfirmModal() { openModal('delete-all-modal'); }
-        function confirmDeleteAllData() { localStorage.clear(); accounts = [{ id: 'main', name: 'Compte Principal', icon: '💳', type: 'checking' }]; activeAccountId = 'main'; items = []; renderAll(); closeModal('delete-all-modal'); closeModal('backup-modal'); showToast('🗑️ Toutes vos données ont été supprimées'); }
-        function exportDataJson() { const b = new Blob([JSON.stringify({ accounts, items }, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = `budgetflow-v${APP_VERSION}.json`; a.click(); URL.revokeObjectURL(u); }
-        function triggerImportJson() { const i = document.getElementById('import-json-input'); if (i) { i.value = ''; i.click(); } }
-        function handleImportJson(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (Array.isArray(d.items)) { items = d.items; if (Array.isArray(d.accounts)) accounts = d.accounts; saveAccounts(); saveItems(); renderAll(); showToast('✅ Importé'); } } catch (err) { showToast('❌ Fichier invalide'); } }; r.readAsText(f); }
-        function copyContactEmail() { navigator.clipboard?.writeText(CONTACT_EMAIL).catch(()=>{}); showToast('📧 E-mail copié'); }
-        async function sendContactFeedback(e) { e.preventDefault(); const msg = document.getElementById('contact-message').value.trim(); if (!msg) return; if (db && navigator.onLine) { try { await db.collection('feedbacks').add({ message: msg, createdAt: Date.now() }); } catch (err) {} } e.target.reset(); showToast('📩 Message envoyé'); }
-        function launchSupportAction() { closeModal('settings-modal'); openModal('support-modal'); }
-        function purchaseSupportTier() { showToast('⏳ Bientôt disponible sur Google Play'); }
-
-        // --- Assistant BudgetFlow IA (maquette interactive avec quota 5/jour) ---
-        const AI_QUOTA_KEY = 'budgetflow_ai_quota_v1';
-        const AI_DAILY_LIMIT = 5;
-        let aiChatHistory = [
-            {
-                role: 'assistant',
-                text: 'Salut ! Je suis l’assistant BudgetFlow. Pose-moi une question sur les aides, l’essence la moins chère, les forfaits ou ton budget.'
-            }
-        ];
-
-        function getAiQuotaState() {
-            const today = new Date().toISOString().slice(0, 10);
-            try {
-                const raw = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || 'null');
-                if (raw && raw.date === today) return raw;
-            } catch (e) {}
-            return { date: today, used: 0 };
-        }
-        function saveAiQuotaState(state) {
-            try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-        function updateAiQuotaUI() {
-            const q = getAiQuotaState();
-            const left = Math.max(0, AI_DAILY_LIMIT - q.used);
-            const label = document.getElementById('ai-quota-label');
-            const paywall = document.getElementById('ai-paywall-banner');
-            const input = document.getElementById('ai-input');
-            const sendBtn = document.getElementById('ai-send-btn');
-            if (label) label.textContent = `${left} / ${AI_DAILY_LIMIT} question${left > 1 ? 's' : ''} gratuite${left > 1 ? 's' : ''} aujourd’hui`;
-            if (paywall) paywall.classList.toggle('hidden', left > 0);
-            if (input) input.disabled = left <= 0;
-            if (sendBtn) sendBtn.disabled = left <= 0;
-        }
-        function renderAiMessages() {
-            const box = document.getElementById('ai-chat-messages');
-            if (!box) return;
-            box.innerHTML = aiChatHistory.map(m => {
-                if (m.role === 'user') {
-                    return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-md bg-emerald-600 text-white text-xs font-semibold leading-snug shadow-xs">${m.text}</div></div>`;
-                }
-                return `<div class="flex items-start gap-2"><span class="w-6 h-6 rounded-full bg-emerald-100 border border-emerald-200 text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">✨</span><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-bl-md bg-white border border-emerald-100 text-slate-700 text-xs font-medium leading-snug shadow-xs">${m.text}</div></div>`;
-            }).join('');
-            box.scrollTop = box.scrollHeight;
-        }
-        function openAiAssistantModal() {
-            renderAiMessages();
-            updateAiQuotaUI();
-            openModal('ai-modal');
-        }
-        function openAiUpgradePrompt() {
-            const paywall = document.getElementById('ai-paywall-banner');
-            if (paywall) paywall.classList.remove('hidden');
-            showToast('✨ Packs IA bientôt disponibles sur Google Play');
-        }
-        function purchaseAiPack() {
-            showToast('⏳ Déblocage IA bientôt disponible sur Google Play');
-        }
-        function buildAiPreviewReply(question) {
-            const q = (question || '').toLowerCase();
-            if (q.includes('essence') || q.includes('station') || q.includes('carburant')) {
-                return 'Pour trouver la station la moins chère autour de toi dès maintenant, jette un œil à <strong>prix-carburants.gouv.fr</strong>. Bientôt, je te donnerai la réponse directement ici !';
-            }
-            if (q.includes('aide') || q.includes('droit') || q.includes('crédit')) {
-                return 'Pour faire le point rapidement sur tes droits, le simulateur officiel <strong>mesdroitssociaux.gouv.fr</strong> est super fiable. Bientôt, je pourrai t’orienter selon ta situation directement ici.';
-            }
-            if (q.includes('forfait') || q.includes('mobile') || q.includes('box') || q.includes('abonnement')) {
-                return 'Les offres sans engagement (Sosh, RED, B&YOU, Free) sont souvent les meilleures pour réduire la facture sans perdre en qualité. Regarde aussi « Tes abonnements » dans ton Dashboard BudgetFlow !';
-            }
-            if (q.includes('promo') || q.includes('magasin') || q.includes('course')) {
-                return 'Pense à utiliser l’onglet <strong>Outils → Promo &amp; €/kg</strong> pour vérifier les vraies bonnes affaires en rayon. Bientôt je pourrai aussi chercher les promos de la semaine en direct.';
-            }
-            if (q.includes('découvert')) {
-                return 'Commence par indiquer ton solde de départ exact, puis décale une facture non urgente grâce au bouton <strong>Voir le plan</strong>. Un petit pas à la fois, tu reprends la main.';
-            }
-            return 'Merci pour ta question ! Les recherches en direct arrivent très bientôt sur l’Assistant BudgetFlow. En attendant, utilise les raccourcis ci-dessus pour des astuces immédiates.';
-        }
-        function askAiQuick(text) {
-            const input = document.getElementById('ai-input');
-            if (input && !input.disabled) {
-                input.value = text;
-                handleAiSubmit(new Event('submit'));
-            } else {
-                openAiUpgradePrompt();
-            }
-        }
-        function handleAiSubmit(e) {
-            e.preventDefault();
-            const q = getAiQuotaState();
-            if (q.used >= AI_DAILY_LIMIT) {
-                updateAiQuotaUI();
-                return;
-            }
-            const input = document.getElementById('ai-input');
-            const text = (input?.value || '').trim();
-            if (!text) return;
-            input.value = '';
-            aiChatHistory.push({ role: 'user', text });
-            aiChatHistory.push({ role: 'assistant', text: buildAiPreviewReply(text) });
-            q.used += 1;
-            saveAiQuotaState(q);
-            renderAiMessages();
-            updateAiQuotaUI();
+        function undoPostponeFromEditModal() {
+            undoPostponeItem(document.getElementById('edit-op-id').value);
+            closeModal('edit-modal');
         }
 
         function nextSmartTip() { smartTipIndex++; renderAll(); }
@@ -2090,11 +2363,12 @@
         function saveNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesList)); } catch (e) {} }
         function openToolsModal(tab) { backToNotesList(); switchToolsTab(tab || 'notes'); openModal('tools-modal'); }
         function switchToolsTab(tab) {
-            ['notes','promo','compare'].forEach(t => {
+            ['notes','promo','compare','mirror'].forEach(t => {
                 document.getElementById(`tools-pane-${t}`)?.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tools-tab-${t}`);
-                if (btn) btn.className = t === tab ? 'py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm transition' : 'py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[11px] font-bold transition';
+                if (btn) btn.className = t === tab ? 'py-1.5 rounded-xl bg-white text-emerald-950 text-[10px] font-extrabold shadow-sm transition' : 'py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition';
             });
+            if (tab === 'mirror') updateHabitsMirror();
         }
         function extractEuroTotal(str) { if (!str) return 0; const rx = /(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)/gi; let m, sum = 0; while ((m = rx.exec(str)) !== null) { const v = parseFloat(m[1].replace(',', '.')); if (!isNaN(v)) sum += v; } return sum; }
         function getNoteTotal(n) { if (!n) return 0; return n.mode === 'checklist' ? (n.items || []).reduce((s, i) => s + extractEuroTotal(i.text), 0) : extractEuroTotal(n.text); }
@@ -2151,9 +2425,9 @@
             const fillRect = document.getElementById('piggy-fill-rect'), fillShine = document.getElementById('piggy-fill-shine');
             if (fillRect) { fillRect.setAttribute('y', yTop); fillRect.setAttribute('height', fillH); }
             if (fillShine) { fillShine.setAttribute('y', yTop); fillShine.setAttribute('height', fillH > 4 ? 6 : 0); }
-            document.getElementById('piggy-balance').textContent = formatMoney(p.balance);
-            document.getElementById('piggy-goal-subtitle').textContent = `Objectif : ${formatMoney(goal)}`;
-            document.getElementById('piggy-pct-badge').textContent = pct >= 100 ? '🎉 Objectif atteint !' : `${pct}% de l’objectif`;
+            const balEl = document.getElementById('piggy-balance'); if (balEl) balEl.textContent = formatMoney(p.balance);
+            const subEl = document.getElementById('piggy-goal-subtitle'); if (subEl) subEl.textContent = `Objectif : ${formatMoney(goal)}`;
+            const pctEl = document.getElementById('piggy-pct-badge'); if (pctEl) pctEl.textContent = pct >= 100 ? '🎉 Objectif atteint !' : `${pct}% de l’objectif`;
         }
         function addPiggyAmount(a) {
             const p = loadPiggy(); p.balance = Number((p.balance+a).toFixed(2)); localStorage.setItem(PIGGY_KEY, JSON.stringify(p));
