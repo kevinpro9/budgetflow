@@ -93,7 +93,6 @@
                     </button>
                     <button type="button" onclick="togglePrivacyMode()" id="btn-privacy" aria-pressed="false" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition cursor-pointer" title="Mode discrétion">👁</button>
                     <button type="button" onclick="openSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition cursor-pointer" title="Paramètres">⚙️</button>
-                    <button type="button" onclick="openReleaseModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-sm transition cursor-pointer" title="Nouveautés">ℹ️</button>
                 </div>
             </div>
 
@@ -617,6 +616,17 @@
                             <label class="flex items-center justify-between gap-2 cursor-pointer">
                                 <span class="text-[11px] font-bold text-slate-700">Activer les rappels</span>
                                 <input type="checkbox" id="settings-notif-toggle" onchange="toggleSettingsNotif()" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-slate-700">M’avertir</span>
+                                <select id="settings-notif-days" onchange="saveSettingsNotifDays()" class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-[11px] font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer">
+                                    <option value="0">Le jour même</option>
+                                    <option value="1">1 jour avant</option>
+                                    <option value="2">2 jours avant</option>
+                                    <option value="3">3 jours avant</option>
+                                    <option value="5">5 jours avant</option>
+                                    <option value="7">1 semaine avant</option>
+                                </select>
                             </label>
                             <button type="button" onclick="showInAppBanner('🔔', 'BudgetFlow', 'Test réussi ! Vos rappels s’afficheront ici.', 4500)" class="w-full py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-extrabold transition cursor-pointer">Tester la bannière</button>
                         </div>
@@ -1142,13 +1152,10 @@
         const NOTE_COLOR_MAP = { white: 'bg-white', emerald: 'bg-emerald-50', amber: 'bg-amber-50', sky: 'bg-sky-50', rose: 'bg-rose-50' };
 
         const APP_RELEASE_NOTES = [
-            '✏️ Toutes les factures (y compris Prochains prélèvements) sont modifiables (correction ID nombre/texte)',
-            '🎨 Sélecteur de catégories blanc & vert arrondi assorti à BudgetFlow',
-            '🎯 Objectif de Ma Tirelire modifiable librement avec raccourcis rapides',
-            '🏠 Icône corrigée pour Assurance logement',
-            '🗑️ Bouton Tout supprimer sécurisé en 2 étapes dans Paramètres',
-            '✅ Onglet Validées avec date et heure exactes de validation',
-            '💜 Badge violet sur les paiements fractionnés (2x, 3x, 4x)'
+            '🔔 Rappels intelligents : choisissez d’être averti 1, 2, 3 jours ou 1 semaine avant vos échéances (avec son)',
+            '🎯 Ma Tirelire améliorée : définissez librement votre objectif d’épargne avec des raccourcis rapides',
+            '📱 Affichage optimisé : interface fluide sur tous les écrans, des petits smartphones aux tablettes',
+            '☁️ Sauvegarde sécurisée : retrouvez vos données à tout moment grâce à votre code BF-'
         ];
 
         const ONBOARDING_STEPS = [
@@ -1216,6 +1223,32 @@
         function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
         function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
 
+        // Son doux de notification (Web Audio API, sans fichier externe)
+        let bfAudioCtx = null;
+        function playNotifSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!bfAudioCtx) bfAudioCtx = new AudioCtx();
+                if (bfAudioCtx.state === 'suspended') bfAudioCtx.resume();
+                const now = bfAudioCtx.currentTime;
+                const notes = [880, 1174.66]; // La5 -> Ré6 (carillon doux)
+                notes.forEach((freq, idx) => {
+                    const osc = bfAudioCtx.createOscillator();
+                    const gain = bfAudioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(bfAudioCtx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.38);
+                });
+            } catch (e) {}
+        }
+
         function showInAppBanner(icon, title, body, duration = 6000) {
             const banner = document.getElementById('inapp-notif-banner'); if (!banner) return;
             document.getElementById('inapp-notif-icon').textContent = icon || '🔔';
@@ -1223,6 +1256,7 @@
             document.getElementById('inapp-notif-body').textContent = body || '';
             banner.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
             banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+            playNotifSound();
             if (inAppBannerTimer) clearTimeout(inAppBannerTimer);
             if (duration > 0) inAppBannerTimer = setTimeout(hideInAppBanner, duration);
         }
@@ -1659,13 +1693,22 @@
             document.getElementById('cal-day-details').innerHTML = rows.length ? rows.join('') : `<p class="text-[11px] text-slate-400 text-center py-1">Rien de prévu ce jour-là.</p>`;
         }
         function checkTodayAppointmentsAndRemind() {
-            const now = new Date(), d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear(), flagKey = `bf_rdv_reminded_${y}-${m}-${d}`;
+            const nSettings = loadJSON(NOTIF_SETTINGS_KEY, { enabled: true, daysBefore: 0 });
+            if (nSettings.enabled === false) return;
+            const daysBefore = Math.max(0, parseInt(nSettings.daysBefore ?? 0, 10) || 0);
+            const now = new Date();
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysBefore);
+            const d = target.getDate(), m = target.getMonth() + 1, y = target.getFullYear();
+            const flagKey = `bf_rdv_reminded_${y}-${m}-${d}_b${daysBefore}`;
             try { if (sessionStorage.getItem(flagKey)) return; } catch (e) {}
-            const todays = loadJSON(CAL_EVENTS_KEY, []).filter(ev => ev.day === d && ev.month === m && (!ev.year || ev.year === y) && ev.remind !== 'none');
-            if (!todays.length) return;
+            const upcoming = loadJSON(CAL_EVENTS_KEY, []).filter(ev => ev.day === d && ev.month === m && (!ev.year || ev.year === y) && ev.remind !== 'none');
+            if (!upcoming.length) return;
             try { sessionStorage.setItem(flagKey, '1'); } catch (e) {}
-            const bannerEvs = todays.filter(ev => ev.remind === 'banner' || ev.remind === 'both');
-            if (bannerEvs.length) showInAppBanner('📅', `Rendez-vous aujourd'hui`, `${bannerEvs[0].time ? bannerEvs[0].time + ' • ' : ''}${bannerEvs[0].title}`, 7000);
+            const bannerEvs = upcoming.filter(ev => ev.remind === 'banner' || ev.remind === 'both');
+            if (bannerEvs.length) {
+                const whenLabel = daysBefore === 0 ? "aujourd'hui" : (daysBefore === 1 ? "demain" : `dans ${daysBefore} jours`);
+                showInAppBanner('📅', `Rendez-vous ${whenLabel}`, `${bannerEvs[0].time ? bannerEvs[0].time + ' • ' : ''}${bannerEvs[0].title}`, 7000);
+            }
         }
 
         // ==================== ACTIONS OPÉRATIONS ====================
@@ -1919,17 +1962,18 @@
 
         // ==================== PARAMÈTRES ====================
         function toggleSettingsAccordion(which) { const body = document.getElementById(`settings-${which}-body`), chev = document.getElementById(`settings-${which}-chev`); if (!body) return; const hidden = body.classList.toggle('hidden'); if (chev) chev.textContent = hidden ? '▾' : '▴'; }
-        function toggleSettingsNotif() { const on = Boolean(document.getElementById('settings-notif-toggle')?.checked), cur = loadJSON(NOTIF_SETTINGS_KEY, { enabled: true }); cur.enabled = on; saveJSON(NOTIF_SETTINGS_KEY, cur); syncSettingsBadges(); showToast(on ? '🔔 Rappels activés' : '🔕 Rappels désactivés'); }
+        function toggleSettingsNotif() { const on = Boolean(document.getElementById('settings-notif-toggle')?.checked), cur = loadJSON(NOTIF_SETTINGS_KEY, { enabled: true, daysBefore: 0 }); cur.enabled = on; saveJSON(NOTIF_SETTINGS_KEY, cur); syncSettingsBadges(); showToast(on ? '🔔 Rappels activés' : '🔕 Rappels désactivés'); }
+        function saveSettingsNotifDays() { const days = Math.max(0, parseInt(document.getElementById('settings-notif-days')?.value || '0', 10) || 0), cur = loadJSON(NOTIF_SETTINGS_KEY, { enabled: true, daysBefore: 0 }); cur.daysBefore = days; saveJSON(NOTIF_SETTINGS_KEY, cur); showToast(days === 0 ? '🔔 Rappel le jour même' : `🔔 Rappel ${days} jour${days > 1 ? 's' : ''} avant`); }
         function saveSettingsProfile() {
             const name = (document.getElementById('settings-profile-name')?.value || '').trim(), bdayDayRaw = document.getElementById('settings-profile-bday-day')?.value || '';
             const bdayDay = bdayDayRaw ? String(Math.min(31, Math.max(1, parseInt(bdayDayRaw, 10) || 1))) : '', bdayMonth = document.getElementById('settings-profile-bday-month')?.value || '';
             const cur = loadJSON(USER_PROFILE_KEY, { firstName: '', bdayDay: '', bdayMonth: '' }); cur.firstName = name; cur.bdayDay = bdayDay; cur.bdayMonth = bdayMonth; saveJSON(USER_PROFILE_KEY, cur); syncSettingsBadges();
         }
         function syncSettingsBadges() {
-            const nSettings = loadJSON(NOTIF_SETTINGS_KEY, { enabled: false }), pSettings = loadJSON(USER_PROFILE_KEY, { firstName: '', bdayDay: '', bdayMonth: '' });
+            const nSettings = loadJSON(NOTIF_SETTINGS_KEY, { enabled: false, daysBefore: 0 }), pSettings = loadJSON(USER_PROFILE_KEY, { firstName: '', bdayDay: '', bdayMonth: '' });
             const notifOn = Boolean(nSettings.enabled), pName = pSettings.firstName || '', pDay = pSettings.bdayDay || '', pMonth = pSettings.bdayMonth || '';
-            const nToggle = document.getElementById('settings-notif-toggle'), nBadge = document.getElementById('settings-notif-badge');
-            if (nToggle) nToggle.checked = notifOn; if (nBadge) { nBadge.textContent = notifOn ? 'Actives' : 'Inactives'; nBadge.className = notifOn ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold' : 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-extrabold'; }
+            const nToggle = document.getElementById('settings-notif-toggle'), nBadge = document.getElementById('settings-notif-badge'), nDays = document.getElementById('settings-notif-days');
+            if (nToggle) nToggle.checked = notifOn; if (nDays) nDays.value = String(nSettings.daysBefore ?? 0); if (nBadge) { nBadge.textContent = notifOn ? 'Actives' : 'Inactives'; nBadge.className = notifOn ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold' : 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-extrabold'; }
             const pInput = document.getElementById('settings-profile-name'), pDayInput = document.getElementById('settings-profile-bday-day'), pMonthSelect = document.getElementById('settings-profile-bday-month'), pBadge = document.getElementById('settings-profile-badge');
             if (pInput && pInput.value !== pName) pInput.value = pName; if (pDayInput && pDayInput.value !== pDay) pDayInput.value = pDay; if (pMonthSelect && pMonthSelect.value !== pMonth) pMonthSelect.value = pMonth;
             const isConfigured = Boolean(pName || (pDay && pMonth));
