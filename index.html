@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>BudgetFlow - v2.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,13 +28,13 @@
                 radial-gradient(circle at 50% 85%, rgba(5, 150, 105, 0.04) 0%, transparent 50%),
                 linear-gradient(180deg, #e3f5ec 0%, #f1f7f4 35%, #f5f8f7 70%, #f2f6f5 100%);
             background-attachment: fixed;
-            min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
         }
         #app-header {
             padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.5rem));
-            padding-left: max(1rem, env(safe-area-inset-left));
-            padding-right: max(1rem, env(safe-area-inset-right));
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -59,9 +61,9 @@
         }
     </style>
 </head>
-<body class="text-slate-900 min-h-screen flex flex-col">
+<body class="text-slate-900 min-h-[100dvh] flex flex-col">
 
-    <!-- Bannière de notification interne (fermeture instantanée au clic sur ✕) -->
+    <!-- Bannière de notification interne -->
     <div id="inapp-notif-banner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-sm bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl shadow-2xl px-3.5 py-2.5 flex items-start gap-2.5 transition-all duration-300 -translate-y-32 opacity-0 pointer-events-none">
         <span id="inapp-notif-icon" class="text-xl leading-none mt-0.5 flex-shrink-0">🔔</span>
         <div class="min-w-0 flex-1">
@@ -72,7 +74,7 @@
     </div>
 
     <!-- ==================== EN-TÊTE BUDGETFLOW ==================== -->
-    <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
+    <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-3.5 sm:px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
         <div class="w-full max-w-3xl mx-auto space-y-3.5">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -95,7 +97,8 @@
                 </div>
             </div>
 
-            <div id="accounts-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+            <!-- Barre d'onglets optimisée mobile (S25, iPhone, petits écrans) -->
+            <div id="accounts-bar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pr-2 pb-0.5 -mx-1 px-1"></div>
 
             <div id="month-selector-row" class="flex items-center justify-between bg-black/15 rounded-2xl px-2 py-1.5 border border-white/10">
                 <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center text-sm font-bold transition cursor-pointer" aria-label="Mois précédent">‹</button>
@@ -170,21 +173,21 @@
                 </div>
             </div>
 
-            <!-- Bandeau Messages Dynamiques (positifs & lucides) -->
+            <!-- Bandeau Messages Dynamiques (ton professionnel & bienveillant) -->
             <div id="smart-tip-card" class="bg-gradient-to-r from-emerald-50 via-teal-50/80 to-cyan-50/70 rounded-2xl border border-teal-200/90 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2.5 transition-all">
                 <div class="flex items-start gap-2.5 min-w-0 flex-1">
                     <span id="smart-tip-icon" class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-sm flex items-center justify-center flex-shrink-0 shadow-sm">💡</span>
                     <div class="min-w-0 flex-1">
-                        <p id="smart-tip-title" class="text-[9.5px] font-extrabold uppercase tracking-wider text-teal-800 leading-none">TON CAP DU MOIS</p>
-                        <p id="smart-tip-text" class="text-[11px] font-semibold text-slate-700 leading-snug mt-1">Ajoute tes factures et revenus pour avancer l’esprit clair et progresser à ton rythme.</p>
+                        <p id="smart-tip-title" class="text-[9.5px] font-extrabold uppercase tracking-wider text-teal-800 leading-none">VOTRE CAP DU MOIS</p>
+                        <p id="smart-tip-text" class="text-[11px] font-semibold text-slate-700 leading-snug mt-1">Ajoutez vos factures et revenus pour garder une vision claire de votre budget au quotidien.</p>
                     </div>
                 </div>
                 <button type="button" onclick="nextSmartTip()" class="w-7 h-7 rounded-xl bg-white/85 hover:bg-white border border-teal-200/90 text-teal-700 text-xs font-extrabold flex items-center justify-center flex-shrink-0 shadow-sm transition active:scale-95 cursor-pointer" title="Message suivant">↻</button>
             </div>
         </section>
 
-        <!-- Filtres rapides (logique 1:1 stricte) -->
-        <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Filtres rapides -->
+        <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 pr-2">
             <button type="button" id="filter-all" onclick="setUnifiedFilter('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition cursor-pointer">Tout (0)</button>
             <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">À payer (0)</button>
             <button type="button" id="filter-paid" onclick="setUnifiedFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">Validées ✅ (0)</button>
@@ -219,7 +222,6 @@
 
         <section id="operations-list" class="space-y-2.5"></section>
 
-        <!-- Pause 24h en attente -->
         <section id="pause24-banner-section" class="hidden space-y-2"></section>
 
         <!-- ==================== DASHBOARD & STATISTIQUES ==================== -->
@@ -270,7 +272,7 @@
                         <div class="min-w-0">
                             <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Par mois</p>
                             <p id="subs-monthly-total" class="text-base font-black text-emerald-950 leading-tight tabular-nums">0,00 €</p>
-                            <p id="subs-names-preview" class="text-[10px] text-slate-500 truncate mt-0.5">Ajoute une opération en « Abonnements » ou « Internet / Mobile »</p>
+                            <p id="subs-names-preview" class="text-[10px] text-slate-500 truncate mt-0.5">Ajoutez une opération en « Abonnements » ou « Internet / Mobile »</p>
                         </div>
                         <div class="text-right flex-shrink-0 bg-emerald-50/60 border border-emerald-200/80 rounded-xl px-2.5 py-1.5">
                             <p class="text-[8px] font-extrabold uppercase tracking-wider text-emerald-700">Soit par an</p>
@@ -298,7 +300,7 @@
                     <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg">🤝</span>
                     <div>
                         <h2 class="text-sm font-extrabold leading-tight">Dettes amicales &amp; familiales</h2>
-                        <p class="text-[10px] text-emerald-100 font-semibold">Suivi séparé de tes factures mensuelles</p>
+                        <p class="text-[10px] text-emerald-100 font-semibold">Suivi séparé de vos factures mensuelles</p>
                     </div>
                 </div>
                 <button type="button" onclick="openAddDebtModal()" class="px-3 py-1.5 rounded-xl bg-white text-emerald-950 text-[11px] font-extrabold shadow-sm hover:bg-emerald-50 transition cursor-pointer">+ Ajouter</button>
@@ -335,7 +337,33 @@
 
     <div id="app-toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[95] px-4 py-2 rounded-full bg-slate-900/90 text-white text-[11px] font-bold shadow-xl whitespace-nowrap"></div>
 
-    <!-- ==================== MODALE : MA TIRELIRE (avec Retrait & Historique) ==================== -->
+    <!-- ==================== MODALE : GUIDE RAPIDE (PREMIÈRE UTILISATION) ==================== -->
+    <div id="onboarding-modal" class="fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animate-sheet">
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-5 pt-4 pb-5 text-white relative">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wider">Guide rapide</span>
+                    <button type="button" onclick="skipOnboarding()" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold text-emerald-50 transition cursor-pointer">Passer</button>
+                </div>
+                <div class="text-center space-y-1.5">
+                    <div id="ob-step-icon" class="w-14 h-14 mx-auto rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-3xl shadow-inner">💶</div>
+                    <h3 id="ob-step-title" class="text-base font-extrabold leading-tight">Bienvenue sur BudgetFlow</h3>
+                </div>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="ob-step-desc" class="text-xs text-slate-600 font-medium leading-relaxed text-center min-h-[54px]">
+                    Gardez une vision claire de votre budget au quotidien, sans pub ni compte obligatoire. Ajoutez vos revenus et factures avec le bouton <strong>+</strong> en bas à droite.
+                </p>
+                <div id="ob-dots" class="flex items-center justify-center gap-1.5"></div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="ob-prev-btn" onclick="prevOnboardingStep()" class="hidden px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">‹</button>
+                    <button type="button" id="ob-next-btn" onclick="nextOnboardingStep()" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">Suivant ›</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE : MA TIRELIRE ==================== -->
     <div id="piggy-modal" onclick="if(event.target===this) closeModal('piggy-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
             <div class="bg-gradient-to-br from-rose-500 via-pink-500 to-rose-600 px-5 py-4 text-white flex items-center justify-between flex-shrink-0">
@@ -365,13 +393,11 @@
                     <span id="piggy-pct-badge" class="mt-1 px-3 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">0% de l'objectif</span>
                 </div>
 
-                <!-- Onglets Ajouter / Retirer -->
                 <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
                     <button type="button" id="piggy-mode-add-btn" onclick="switchPiggyMode('add')" class="py-1.5 rounded-xl bg-white text-emerald-700 text-xs font-extrabold shadow-sm transition cursor-pointer">+ Ajouter</button>
                     <button type="button" id="piggy-mode-take-btn" onclick="switchPiggyMode('take')" class="py-1.5 rounded-xl text-slate-500 text-xs font-bold transition cursor-pointer">− Retirer</button>
                 </div>
 
-                <!-- Panneau Ajouter -->
                 <div id="piggy-add-pane" class="space-y-3">
                     <div class="grid grid-cols-4 gap-1.5">
                         <button type="button" onclick="addPiggyAmount(2)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold transition cursor-pointer">+2 €</button>
@@ -385,7 +411,6 @@
                     </form>
                 </div>
 
-                <!-- Panneau Retirer (avec motif & utilité) -->
                 <form id="piggy-take-pane" onsubmit="handlePiggyWithdraw(event)" class="hidden space-y-2.5 bg-rose-50/50 border border-rose-200/80 rounded-2xl p-3">
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" onclick="setPiggyTakeQuick(1)" class="py-1.5 rounded-xl bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition cursor-pointer">−1 €</button>
@@ -394,7 +419,7 @@
                     </div>
                     <input type="number" step="0.01" min="0.01" id="piggy-take-amount" required placeholder="Montant à retirer (€)" class="w-full px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs font-bold text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-400/30">
                     <div class="space-y-1">
-                        <p class="text-[10px] font-extrabold text-slate-500">Pourquoi tu prends cette somme ? (optionnel)</p>
+                        <p class="text-[10px] font-extrabold text-slate-500">Motif du retrait (optionnel)</p>
                         <div id="piggy-reason-chips" class="flex flex-wrap gap-1"></div>
                         <input type="text" id="piggy-take-reason" placeholder="Autre raison (ex : timbre, pharmacie...)" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400/30">
                     </div>
@@ -405,7 +430,6 @@
                     <button type="submit" class="w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">− Retirer de la tirelire</button>
                 </form>
 
-                <!-- Mini-historique dépliant -->
                 <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden">
                     <button type="button" onclick="togglePiggyHistory()" class="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-slate-100/70 transition cursor-pointer">
                         <span id="piggy-history-label" class="text-[10.5px] font-extrabold text-slate-700">📜 Derniers mouvements (0)</span>
@@ -475,282 +499,9 @@
                 </div>
 
                 <div class="rounded-2xl bg-gradient-to-br from-emerald-50/70 to-teal-50/60 border border-teal-200/80 p-3 space-y-2">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-900">3. Message prêt pour ta banque</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-900">3. Message prêt pour votre banque</p>
                     <p id="bank-msg-text" class="text-[10.5px] text-slate-700 leading-snug italic">« Bonjour, je rencontre un décalage ponctuel de trésorerie ce mois-ci. Je mets tout en œuvre pour régulariser rapidement. Serait-il possible d’éviter ou de réduire les frais liés au découvert ? Merci d’avance. »</p>
                     <button type="button" id="copy-bank-msg-btn" onclick="copyBankMessage()" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer">📋 Copier le message</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE : SOLDE DE DÉPART ==================== -->
-    <div id="starting-balance-modal" onclick="if(event.target===this) closeModal('starting-balance-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animate-sheet">
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-extrabold">🏁 Solde de départ</h3>
-                    <p class="text-[10px] text-emerald-100 font-semibold">Positif ou négatif (ex : -500)</p>
-                </div>
-                <button type="button" onclick="closeModal('starting-balance-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black cursor-pointer">✕</button>
-            </div>
-            <form onsubmit="saveStartingBalance(event)" class="p-5 space-y-3">
-                <input type="number" step="0.01" id="starting-balance-input" placeholder="Ex : -500" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-black text-slate-900 text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                <div class="grid grid-cols-4 gap-1.5">
-                    <button type="button" onclick="setQuickStartingBalance(-500)" class="py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">-500 €</button>
-                    <button type="button" onclick="setQuickStartingBalance(-200)" class="py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">-200 €</button>
-                    <button type="button" onclick="setQuickStartingBalance(0)" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold cursor-pointer">0 €</button>
-                    <button type="button" onclick="setQuickStartingBalance(500)" class="py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">+500 €</button>
-                </div>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">Enregistrer</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE : AJOUTER UNE DETTE ==================== -->
-    <div id="add-debt-modal" onclick="if(event.target===this) closeModal('add-debt-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animate-sheet">
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-extrabold">🤝 Nouvelle dette</h3>
-                    <p class="text-[10px] text-emerald-100 font-semibold">Crée un plan de remboursement simple</p>
-                </div>
-                <button type="button" onclick="closeModal('add-debt-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black cursor-pointer">✕</button>
-            </div>
-            <form onsubmit="handleAddDebt(event)" class="p-5 space-y-3">
-                <label class="block space-y-1">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">À qui dois-tu cet argent ?</span>
-                    <input type="text" id="debt-person" required placeholder="Ex : Thomas, Maman, Lucas..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
-                </label>
-                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
-                    <button type="button" id="debt-mode-amount" onclick="setDebtMode('amount')" class="py-1.5 rounded-xl bg-white text-emerald-800 text-[11px] font-extrabold shadow-sm transition cursor-pointer">Par mois (€)</button>
-                    <button type="button" id="debt-mode-count" onclick="setDebtMode('count')" class="py-1.5 rounded-xl text-slate-500 text-[11px] font-bold transition cursor-pointer">En X fois</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <label class="block space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant total (€)</span>
-                        <input type="number" step="0.01" min="1" id="debt-total" required oninput="updateDebtDurationHint()" placeholder="300" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 tabular-nums">
-                    </label>
-                    <label class="block space-y-1">
-                        <span id="debt-second-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mensualité (€/mois)</span>
-                        <input type="number" step="0.01" min="1" id="debt-monthly" required oninput="updateDebtDurationHint()" placeholder="50" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 tabular-nums">
-                    </label>
-                </div>
-                <p id="debt-duration-hint" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-2 text-center">Entre un montant et une mensualité pour voir la durée.</p>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">+ Enregistrer cette dette</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE : PAIEMENT DETTE ==================== -->
-    <div id="debt-pay-modal" onclick="if(event.target===this) closeModal('debt-pay-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animate-sheet">
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
-                <div>
-                    <h3 id="debt-pay-title" class="text-sm font-extrabold">Noter un paiement</h3>
-                    <p id="debt-pay-sub" class="text-[10px] text-emerald-100 font-semibold">Donné moins, plus, ou la mensualité exacte ?</p>
-                </div>
-                <button type="button" onclick="closeModal('debt-pay-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black cursor-pointer">✕</button>
-            </div>
-            <form onsubmit="handleCustomDebtPayment(event)" class="p-5 space-y-3">
-                <input type="hidden" id="debt-pay-id">
-                <label class="block space-y-1">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Montant donné aujourd’hui (€)</span>
-                    <input type="number" step="0.01" min="0.01" id="debt-pay-amount" required class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-black text-slate-900 text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                </label>
-                <div id="debt-pay-quick-btns" class="grid grid-cols-3 gap-1.5"></div>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">✅ Valider ce paiement</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE : OUTILS (Notes, Promo, €/kg) ==================== -->
-    <div id="tools-modal" onclick="if(event.target===this) closeModal('tools-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
-            <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 px-4 pt-3.5 pb-3 text-white flex-shrink-0 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base">🧰</span>
-                        <div>
-                            <h3 class="text-sm font-extrabold leading-tight">Outils</h3>
-                            <p class="text-[10px] text-emerald-100 font-semibold">Courses, promos &amp; comparateur</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeModal('tools-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center transition cursor-pointer">✕</button>
-                </div>
-                <div class="grid grid-cols-3 gap-1 bg-black/15 p-1 rounded-2xl border border-white/10">
-                    <button type="button" id="tools-tab-notes" onclick="switchToolsTab('notes')" class="py-1.5 rounded-xl bg-white text-emerald-950 text-[10px] font-extrabold shadow-sm transition cursor-pointer">📝 Notes</button>
-                    <button type="button" id="tools-tab-promo" onclick="switchToolsTab('promo')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition cursor-pointer">🏷️ Promo</button>
-                    <button type="button" id="tools-tab-compare" onclick="switchToolsTab('compare')" class="py-1.5 rounded-xl text-white/90 hover:bg-white/10 text-[10px] font-bold transition cursor-pointer">⚖️ €/kg</button>
-                </div>
-            </div>
-            <div id="tools-pane-notes" class="flex-1 flex flex-col overflow-hidden">
-                <div id="notes-list-view" class="p-4 space-y-3 overflow-y-auto no-scrollbar flex-1">
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]">🔎</span>
-                            <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Rechercher une note..." class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200/70 text-[11px] font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                        </div>
-                        <button type="button" onclick="createNewNote('checklist')" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm transition cursor-pointer">+ Liste</button>
-                        <button type="button" onclick="createNewNote('text')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm transition cursor-pointer">+ Note</button>
-                    </div>
-                    <div id="notes-cards-container" class="space-y-2"></div>
-                </div>
-                <div id="notes-editor-view" class="hidden flex-1 flex flex-col overflow-hidden">
-                    <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70 flex-shrink-0">
-                        <button type="button" onclick="backToNotesList()" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-extrabold hover:bg-slate-100 transition cursor-pointer">‹ Notes</button>
-                        <div class="flex items-center gap-1">
-                            <button type="button" id="note-pin-btn" onclick="toggleCurrentNotePin()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-center transition cursor-pointer" title="Épingler">📌</button>
-                            <button type="button" id="note-mode-btn" onclick="toggleCurrentNoteMode()" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700 transition cursor-pointer">☑️ Liste</button>
-                            <button type="button" onclick="deleteCurrentNote()" class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs flex items-center justify-center transition cursor-pointer" title="Supprimer">🗑️</button>
-                        </div>
-                    </div>
-                    <div id="note-editor-body" class="p-4 space-y-3 overflow-y-auto no-scrollbar flex-1 bg-white transition-colors">
-                        <input type="text" id="note-title-input" oninput="updateCurrentNoteTitle()" placeholder="Titre (ex : Courses Lidl...)" class="w-full text-sm font-extrabold text-slate-900 bg-transparent border-b border-slate-200/80 pb-1.5 focus:outline-none focus:border-emerald-500">
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="setNoteColor('white')" class="w-5 h-5 rounded-full bg-white border-2 border-slate-300 cursor-pointer" title="Blanc"></button>
-                            <button type="button" onclick="setNoteColor('emerald')" class="w-5 h-5 rounded-full bg-emerald-100 border-2 border-emerald-300 cursor-pointer" title="Vert"></button>
-                            <button type="button" onclick="setNoteColor('amber')" class="w-5 h-5 rounded-full bg-amber-100 border-2 border-amber-300 cursor-pointer" title="Ambre"></button>
-                            <button type="button" onclick="setNoteColor('sky')" class="w-5 h-5 rounded-full bg-sky-100 border-2 border-sky-300 cursor-pointer" title="Bleu"></button>
-                            <button type="button" onclick="setNoteColor('rose')" class="w-5 h-5 rounded-full bg-rose-100 border-2 border-rose-300 cursor-pointer" title="Rose"></button>
-                        </div>
-                        <textarea id="note-text-input" oninput="updateCurrentNoteText()" rows="7" placeholder="Écris librement… Dès que tu mets un prix (ex: Café 3,50€), le total se calcule tout seul !" class="hidden w-full bg-transparent text-xs font-medium text-slate-800 leading-relaxed focus:outline-none resize-none"></textarea>
-                        <div id="note-checklist-wrap" class="space-y-2">
-                            <form onsubmit="addChecklistItem(event)" class="flex items-center gap-1.5">
-                                <input type="text" id="note-new-item-input" placeholder="Ex : Pâtes 2,40€ ou Lait" class="flex-1 px-3 py-2 rounded-xl bg-white/90 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                                <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">+</button>
-                            </form>
-                            <div id="note-checklist-items" class="space-y-1.5"></div>
-                        </div>
-                    </div>
-                    <div id="note-total-bar" class="px-3.5 py-2.5 bg-emerald-50/95 border-t border-emerald-200/80 flex items-center justify-between gap-2 flex-shrink-0">
-                        <div>
-                            <p class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700">Total détecté</p>
-                            <p id="note-detected-total" class="text-sm font-black text-emerald-950 tabular-nums">0,00 €</p>
-                        </div>
-                        <button type="button" onclick="sendNoteTotalToBudgetFlow()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition whitespace-nowrap cursor-pointer">+ Ajouter au budget</button>
-                    </div>
-                </div>
-            </div>
-            <div id="tools-pane-promo" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
-                <div class="space-y-2.5">
-                    <label class="block space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Prix de départ (€)</span>
-                        <input type="number" step="0.01" min="0" id="promo-price-input" oninput="updatePromoCalc()" placeholder="Ex : 89,90" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-base font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                    </label>
-                    <div class="space-y-1.5">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Remise (%)</span>
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button type="button" onclick="setQuickPromo(10)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">-10%</button>
-                            <button type="button" onclick="setQuickPromo(20)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">-20%</button>
-                            <button type="button" onclick="setQuickPromo(30)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">-30%</button>
-                            <button type="button" onclick="setQuickPromo(50)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">-50%</button>
-                        </div>
-                        <div class="flex items-center gap-2 pt-0.5">
-                            <input type="number" step="1" min="0" max="100" id="promo-percent-input" oninput="updatePromoCalc()" placeholder="Autre remise (ex : 15)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-                            <span class="text-xs font-extrabold text-slate-500">%</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white border border-emerald-200/90 rounded-3xl p-4 text-center space-y-1.5 shadow-sm">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Prix final à payer</p>
-                    <p id="promo-final-price" class="text-3xl font-black text-emerald-950 tracking-tight tabular-nums">0,00 €</p>
-                    <span id="promo-saved-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold tabular-nums">💰 Tu économises 0,00 €</span>
-                </div>
-                <button type="button" onclick="addPromoPurchaseToBudget()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">+ Ajouter cet achat au budget</button>
-            </div>
-            <div id="tools-pane-compare" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-                <p class="text-[11px] text-slate-500 leading-snug">Compare deux paquets en 2 secondes pour savoir lequel est <strong>vraiment</strong> moins cher :</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div id="cmp-card-a" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition-all">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-extrabold text-slate-800">Produit A</span>
-                            <span id="cmp-badge-a" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-extrabold">🏆 Top</span>
-                        </div>
-                        <label class="block space-y-0.5">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Prix (€)</span>
-                            <input type="number" step="0.01" min="0" id="cmp-price-a" oninput="updateUnitCompare()" placeholder="0,00" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-900 tabular-nums">
-                        </label>
-                        <label class="block space-y-0.5">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Quantité</span>
-                            <div class="flex items-center gap-1">
-                                <input type="number" step="0.01" min="0" id="cmp-qty-a" oninput="updateUnitCompare()" placeholder="1" class="w-full min-w-0 px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-900">
-                                <select id="cmp-unit-a" onchange="updateUnitCompare()" class="px-1 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
-                                    <option value="g">g</option><option value="kg">kg</option><option value="ml">mL</option><option value="l">L</option>
-                                </select>
-                            </div>
-                        </label>
-                        <div class="pt-1.5 border-t border-slate-200/70 text-center">
-                            <p id="cmp-res-a" class="text-xs font-black text-slate-700 tabular-nums">—</p>
-                        </div>
-                    </div>
-                    <div id="cmp-card-b" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 transition-all">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-extrabold text-slate-800">Produit B</span>
-                            <span id="cmp-badge-b" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-extrabold">🏆 Top</span>
-                        </div>
-                        <label class="block space-y-0.5">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Prix (€)</span>
-                            <input type="number" step="0.01" min="0" id="cmp-price-b" oninput="updateUnitCompare()" placeholder="0,00" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-900 tabular-nums">
-                        </label>
-                        <label class="block space-y-0.5">
-                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Quantité</span>
-                            <div class="flex items-center gap-1">
-                                <input type="number" step="0.01" min="0" id="cmp-qty-b" oninput="updateUnitCompare()" placeholder="1" class="w-full min-w-0 px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-900">
-                                <select id="cmp-unit-b" onchange="updateUnitCompare()" class="px-1 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
-                                    <option value="g">g</option><option value="kg" selected>kg</option><option value="ml">mL</option><option value="l">L</option>
-                                </select>
-                            </div>
-                        </label>
-                        <div class="pt-1.5 border-t border-slate-200/70 text-center">
-                            <p id="cmp-res-b" class="text-xs font-black text-slate-700 tabular-nums">—</p>
-                        </div>
-                    </div>
-                </div>
-                <button type="button" onclick="resetUnitCompare()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">Effacer la comparaison</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE : SIMULATEUR D'ACHAT (avec question d'utilité) ==================== -->
-    <div id="afford-modal" onclick="if(event.target===this) closeModal('afford-modal')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-emerald-100 animate-sheet">
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-extrabold">Puis-je me le permettre ?</h3>
-                    <p class="text-[10px] text-emerald-100 font-semibold">Vérifie l’impact avant de craquer</p>
-                </div>
-                <button type="button" onclick="closeModal('afford-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black cursor-pointer">✕</button>
-            </div>
-            <div class="p-5 space-y-3">
-                <input type="text" id="afford-name-input" placeholder="Nom de l'achat (ex : Chaussures, Télé...)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
-                <input type="number" step="0.01" min="0" id="afford-amount-input" oninput="updateAffordSimulation()" placeholder="Prix (€)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 tabular-nums">
-                <div class="grid grid-cols-4 gap-1.5">
-                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="1" checked onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white transition">1x</div></label>
-                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="2" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">2x</div></label>
-                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="3" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">3x</div></label>
-                    <label class="cursor-pointer"><input type="radio" name="afford-split" value="4" onchange="updateAffordSimulation()" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white transition">4x</div></label>
-                </div>
-
-                <!-- Question d'utilité pour Pause 24h -->
-                <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-2.5 space-y-1.5">
-                    <p class="text-[10px] font-extrabold text-slate-600 text-center">Est-ce que cet achat est réellement utile ?</p>
-                    <div class="grid grid-cols-3 gap-1">
-                        <label class="cursor-pointer"><input type="radio" name="afford-utility" value="essential" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 bg-white text-center text-[10px] font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">✅ Utile</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="afford-utility" value="think" checked class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 bg-white text-center text-[10px] font-bold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">🤔 À voir</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="afford-utility" value="impulse" class="peer sr-only"><div class="py-1.5 rounded-xl border border-slate-200 bg-white text-center text-[10px] font-bold text-slate-600 peer-checked:bg-rose-500 peer-checked:text-white peer-checked:border-rose-500 transition">🔥 Envie</div></label>
-                    </div>
-                </div>
-
-                <div id="afford-provider-wrap" class="hidden rounded-2xl bg-purple-50 border border-purple-200 p-3 text-[11px] font-semibold text-purple-900 leading-snug">
-                    <p id="afford-snowball-text">Bouclier Anti-Découvert : vérifie l'effet boule de neige sur tes prochains mois.</p>
-                </div>
-                <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/90 p-3.5 text-center space-y-1">
-                    <p id="afford-result-title" class="text-xs font-extrabold text-emerald-950">Entre un prix pour voir l’impact en direct</p>
-                    <p id="afford-result-sub" class="text-[11px] text-emerald-800/80">Ton reste à vivre et ton budget par jour seront calculés instantanément.</p>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="savePause24Purchase()" class="py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-[11px] font-extrabold transition cursor-pointer">⏳ Pause 24h</button>
-                    <button type="button" onclick="addSimulatedPurchase()" class="py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition cursor-pointer">+ Ajouter quand même</button>
                 </div>
             </div>
         </div>
@@ -853,7 +604,7 @@
                                 <span class="text-[11px] font-bold text-slate-700">Activer les rappels</span>
                                 <input type="checkbox" id="settings-notif-toggle" onchange="toggleSettingsNotif()" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
                             </label>
-                            <button type="button" onclick="showInAppBanner('🔔', 'BudgetFlow', 'Test réussi ! Tes rappels s’afficheront ici.', 4500)" class="w-full py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-extrabold transition cursor-pointer">Tester la bannière</button>
+                            <button type="button" onclick="showInAppBanner('🔔', 'BudgetFlow', 'Test réussi ! Vos rappels s’afficheront ici.', 4500)" class="w-full py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-extrabold transition cursor-pointer">Tester la bannière</button>
                         </div>
                     </div>
 
@@ -872,7 +623,7 @@
                             </div>
                         </button>
                         <div id="settings-profile-body" class="hidden px-3.5 pb-3 pt-2 border-t border-slate-200/70 space-y-2.5">
-                            <input type="text" id="settings-profile-name" oninput="saveSettingsProfile()" placeholder="Ton prénom (ex : Kévin)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                            <input type="text" id="settings-profile-name" oninput="saveSettingsProfile()" placeholder="Votre prénom (ex : Kévin)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                             <div class="space-y-1">
                                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">🎂 Date de naissance (jour &amp; mois)</p>
                                 <div class="grid grid-cols-2 gap-1.5">
@@ -891,18 +642,56 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Outils &amp; Aide</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Sauvegarde &amp; Transfert</p>
+                    <div class="rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-md overflow-hidden">
+                        <button type="button" onclick="toggleBfBackupPanel()" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-white/5 transition cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm flex-shrink-0">🔐</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold leading-tight truncate">Code de sauvegarde BF</p>
+                                    <p id="bf-code-mini" class="text-[11px] font-black tracking-widest text-emerald-100 tabular-nums mt-0.5">BF-000000</p>
+                                </div>
+                            </div>
+                            <span id="bf-panel-toggle-label" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0">Gérer ▾</span>
+                        </button>
+
+                        <div id="bf-backup-panel" class="hidden px-4 pb-4 pt-1 space-y-3 border-t border-white/15">
+                            <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                <span id="bf-code-display" class="text-lg font-black tracking-[0.14em] tabular-nums">BF-000000</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="regenerateBfCode()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-black flex items-center justify-center transition cursor-pointer" title="Nouveau code">↻</button>
+                                    <button type="button" onclick="copyBfCode()" class="px-3 py-1.5 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 text-[11px] font-extrabold shadow-sm transition cursor-pointer">Copier</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="bf-restore-input" placeholder="ENTRER UN CODE BF-123456" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-[11px] font-extrabold uppercase tracking-wider focus:outline-none">
+                                <button type="button" onclick="restoreFromBfCode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer flex-shrink-0">Restaurer</button>
+                            </div>
+
+                            <div class="pt-1 border-t border-white/15">
+                                <button type="button" onclick="toggleBfJsonOptions()" class="w-full py-1.5 flex items-center justify-between text-[10.5px] font-bold text-emerald-50/90 hover:text-white transition cursor-pointer">
+                                    <span>Option fichier (.json)</span>
+                                    <span id="bf-json-chev">▾</span>
+                                </button>
+                                <div id="bf-json-options" class="hidden grid grid-cols-2 gap-2 pt-2">
+                                    <button type="button" onclick="exportBackupJson()" class="py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-extrabold transition cursor-pointer">💾 Exporter .json</button>
+                                    <button type="button" onclick="document.getElementById('import-json-input').click()" class="py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-extrabold transition cursor-pointer">📂 Importer .json</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Aide</p>
                     <div class="rounded-2xl border border-slate-200/90 bg-white divide-y divide-slate-100 overflow-hidden shadow-xs">
+                        <button type="button" onclick="closeModal('settings-modal'); openOnboarding(true);" class="w-full px-3.5 py-2.5 hover:bg-emerald-50/60 flex items-center justify-between gap-2 text-left transition cursor-pointer">
+                            <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 text-sm flex items-center justify-center">🧭</span><span class="text-xs font-bold text-slate-800">Revoir le guide rapide</span></div>
+                            <span class="text-slate-400 text-sm font-bold">›</span>
+                        </button>
                         <button type="button" onclick="closeModal('settings-modal'); openReleaseModal();" class="w-full px-3.5 py-2.5 hover:bg-emerald-50/60 flex items-center justify-between gap-2 text-left transition cursor-pointer">
-                            <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 text-sm flex items-center justify-center">❓</span><span class="text-xs font-bold text-slate-800">Guide rapide &amp; Nouveautés</span></div>
-                            <span class="text-slate-400 text-sm font-bold">›</span>
-                        </button>
-                        <button type="button" onclick="exportBackupJson()" class="w-full px-3.5 py-2.5 hover:bg-indigo-50/60 flex items-center justify-between gap-2 text-left transition cursor-pointer">
-                            <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 text-sm flex items-center justify-center">💾</span><span class="text-xs font-bold text-slate-800">Sauvegarde &amp; Export (.json)</span></div>
-                            <span class="text-slate-400 text-sm font-bold">›</span>
-                        </button>
-                        <button type="button" onclick="document.getElementById('import-json-input').click()" class="w-full px-3.5 py-2.5 hover:bg-sky-50/60 flex items-center justify-between gap-2 text-left transition cursor-pointer">
-                            <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 text-sm flex items-center justify-center">📂</span><span class="text-xs font-bold text-slate-800">Importer une sauvegarde</span></div>
+                            <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 text-sm flex items-center justify-center">❓</span><span class="text-xs font-bold text-slate-800">Nouveautés &amp; Version</span></div>
                             <span class="text-slate-400 text-sm font-bold">›</span>
                         </button>
                         <button type="button" onclick="closeModal('settings-modal'); openContactModal();" class="w-full px-3.5 py-2.5 hover:bg-teal-50/60 flex items-center justify-between gap-2 text-left transition cursor-pointer">
@@ -911,8 +700,6 @@
                         </button>
                     </div>
                 </div>
-
-                <button type="button" onclick="resetDemoData()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-[11px] font-bold transition cursor-pointer">🔄 Charger les données d'exemple</button>
             </div>
         </div>
     </div>
@@ -1049,7 +836,7 @@
                 <h3 class="text-base font-extrabold text-slate-900">📩 Contacter le développeur</h3>
                 <button type="button" onclick="closeModal('contact-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1 cursor-pointer">✕</button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">Une question, une idée ou un bug repéré ? Écris-nous directement :</p>
+            <p class="text-xs text-slate-600 leading-relaxed">Une question, une idée ou une anomalie repérée ? Écrivez-nous directement :</p>
             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span id="contact-email-text" class="text-xs font-extrabold text-emerald-950 truncate">contact.budgetflow3@gmail.com</span>
                 <button type="button" onclick="copyContactEmail()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Copier</button>
@@ -1076,7 +863,24 @@
     </div>
 
     <script>
-        // ✅ CLÉS HISTORIQUES CONSERVÉES POUR PRÉSERVER 100% DES SAUVEGARDES UTILISATEURS
+        // ==================== FIREBASE CLOUD FIRESTORE (budgetflow-ad622) ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAx5iB_ni1js-KPPmsWIEuHZQCUId1GXAA",
+            authDomain: "budgetflow-ad622.firebaseapp.com",
+            projectId: "budgetflow-ad622",
+            storageBucket: "budgetflow-ad622.firebasestorage.app",
+            messagingSenderId: "792313440267",
+            appId: "1:792313440267:web:ae79a88fd0d5d38ddd3f0e",
+            measurementId: "G-8NNZCC11BE"
+        };
+        let bfDb = null;
+        try {
+            if (window.firebase && firebase.initializeApp) {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                bfDb = firebase.firestore();
+            }
+        } catch (e) { bfDb = null; }
+
         const STORAGE_KEY        = 'budgetflow_data_v1';
         const ACCOUNTS_KEY       = 'budgetflow_accounts_v1';
         const DEBTS_KEY          = 'budgetflow_debts_v1';
@@ -1086,7 +890,185 @@
         const NOTES_KEY          = 'budgetflow_notes_v1';
         const NOTIF_SETTINGS_KEY = 'budgetflow_notif_settings_v1';
         const USER_PROFILE_KEY   = 'budgetflow_user_profile_v1';
+        const BF_CODE_KEY        = 'budgetflow_bf_code_v1';
+        const BF_SNAPSHOTS_KEY   = 'budgetflow_bf_snapshots_v1';
+        const ONBOARDING_KEY     = 'budgetflow_onboarding_done_v1';
 
+        const ONBOARDING_STEPS = [
+            {
+                icon: '💶',
+                title: 'Bienvenue sur BudgetFlow',
+                desc: 'Gardez une vision claire de votre budget au quotidien, sans pub ni compte obligatoire. Ajoutez vos revenus et factures avec le bouton <strong>+</strong> en bas à droite.'
+            },
+            {
+                icon: '🐷',
+                title: 'Tirelire, Dettes & Pause 24h',
+                desc: 'Pilotez votre épargne dans <strong>Ma Tirelire</strong>, suivez vos remboursements dans <strong>Dettes</strong>, et simulez vos achats avant de vous décider.'
+            },
+            {
+                icon: '🔐',
+                title: 'Vos données restent confidentielles',
+                desc: 'Toutes vos informations sont enregistrées sur votre appareil. Générez votre <strong>code BF à 6 chiffres</strong> ou exportez une sauvegarde depuis les <strong>Paramètres</strong>.'
+            }
+        ];
+        let onboardingStep = 0;
+
+        function openOnboarding(force = false) {
+            if (!force) {
+                try { if (localStorage.getItem(ONBOARDING_KEY) === '1') return; } catch (e) {}
+            }
+            onboardingStep = 0;
+            renderOnboardingStep();
+            openModal('onboarding-modal');
+        }
+        function renderOnboardingStep() {
+            const s = ONBOARDING_STEPS[onboardingStep];
+            document.getElementById('ob-step-icon').textContent = s.icon;
+            document.getElementById('ob-step-title').textContent = s.title;
+            document.getElementById('ob-step-desc').innerHTML = s.desc;
+            const dots = document.getElementById('ob-dots');
+            if (dots) {
+                dots.innerHTML = ONBOARDING_STEPS.map((_, idx) => `<span class="h-1.5 rounded-full transition-all ${idx === onboardingStep ? 'w-5 bg-emerald-600' : 'w-1.5 bg-slate-200'}"></span>`).join('');
+            }
+            document.getElementById('ob-prev-btn').classList.toggle('hidden', onboardingStep === 0);
+            document.getElementById('ob-next-btn').textContent = onboardingStep === ONBOARDING_STEPS.length - 1 ? 'Commencer' : 'Suivant ›';
+        }
+        function nextOnboardingStep() {
+            if (onboardingStep < ONBOARDING_STEPS.length - 1) {
+                onboardingStep++;
+                renderOnboardingStep();
+            } else {
+                skipOnboarding();
+            }
+        }
+        function prevOnboardingStep() {
+            if (onboardingStep > 0) {
+                onboardingStep--;
+                renderOnboardingStep();
+            }
+        }
+        function skipOnboarding() {
+            try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (e) {}
+            closeModal('onboarding-modal');
+        }
+
+        function openSettingsModal() { syncSettingsBadges(); syncBfBackupUI(); openModal('settings-modal'); }
+        function getOrCreateBfCode() {
+            let code = '';
+            try { code = localStorage.getItem(BF_CODE_KEY) || ''; } catch (e) {}
+            if (!/^BF-\d{6}$/.test(code)) {
+                code = 'BF-' + String(Math.floor(100000 + Math.random() * 900000));
+                try { localStorage.setItem(BF_CODE_KEY, code); } catch (e) {}
+            }
+            return code;
+        }
+        function buildBfSnapshot() {
+            return {
+                items,
+                accounts,
+                startingBalances: mainAccount.startingBalances,
+                debts,
+                piggy,
+                notesList,
+                calEvents: loadJSON(CAL_EVENTS_KEY, []),
+                pause24: loadPause24(),
+                profile: loadJSON(USER_PROFILE_KEY, { firstName: '', bdayDay: '', bdayMonth: '' }),
+                updatedAt: Date.now()
+            };
+        }
+        function applyBfSnapshot(d) {
+            if (Array.isArray(d.items)) { items = d.items; saveJSON(STORAGE_KEY, items); }
+            if (Array.isArray(d.accounts) && d.accounts.length) {
+                accounts = d.accounts;
+                mainAccount = accounts.find(a => a.id === 'main') || accounts[0];
+                if (!mainAccount.startingBalances) mainAccount.startingBalances = {};
+                saveJSON(ACCOUNTS_KEY, accounts);
+            }
+            if (d.startingBalances && typeof d.startingBalances === 'object') {
+                mainAccount.startingBalances = { ...mainAccount.startingBalances, ...d.startingBalances };
+                saveJSON(ACCOUNTS_KEY, accounts);
+            }
+            if (Array.isArray(d.debts)) { debts = d.debts; saveJSON(DEBTS_KEY, debts); }
+            if (d.piggy && typeof d.piggy === 'object') {
+                piggy = d.piggy;
+                if (!Array.isArray(piggy.history)) piggy.history = [];
+                saveJSON(PIGGY_KEY, piggy);
+            }
+            if (Array.isArray(d.notesList)) { notesList = d.notesList; saveJSON(NOTES_KEY, notesList); }
+            if (Array.isArray(d.calEvents)) saveJSON(CAL_EVENTS_KEY, d.calEvents);
+            if (Array.isArray(d.pause24)) saveJSON(PAUSE24_KEY, d.pause24);
+            if (d.profile && typeof d.profile === 'object') saveJSON(USER_PROFILE_KEY, d.profile);
+        }
+        function saveBfSnapshotForCode(code) {
+            const snap = buildBfSnapshot();
+            const snaps = loadJSON(BF_SNAPSHOTS_KEY, {});
+            snaps[code] = snap;
+            saveJSON(BF_SNAPSHOTS_KEY, snaps);
+            if (bfDb && code) {
+                bfDb.collection('backups').doc(code).set(snap).catch(() => {});
+            }
+        }
+        function syncBfBackupUI() {
+            const code = getOrCreateBfCode();
+            saveBfSnapshotForCode(code);
+            const mini = document.getElementById('bf-code-mini');
+            const disp = document.getElementById('bf-code-display');
+            if (mini) mini.textContent = code;
+            if (disp) disp.textContent = code;
+        }
+        function toggleBfBackupPanel() {
+            const panel = document.getElementById('bf-backup-panel');
+            const lbl = document.getElementById('bf-panel-toggle-label');
+            if (!panel) return;
+            const hidden = panel.classList.toggle('hidden');
+            if (lbl) lbl.textContent = hidden ? 'Gérer ▾' : 'Masquer ▴';
+            if (!hidden) syncBfBackupUI();
+        }
+        function toggleBfJsonOptions() {
+            const box = document.getElementById('bf-json-options');
+            const chev = document.getElementById('bf-json-chev');
+            if (!box) return;
+            const hidden = box.classList.toggle('hidden');
+            if (chev) chev.textContent = hidden ? '▾' : '▴';
+        }
+        function regenerateBfCode() {
+            const code = 'BF-' + String(Math.floor(100000 + Math.random() * 900000));
+            try { localStorage.setItem(BF_CODE_KEY, code); } catch (e) {}
+            saveBfSnapshotForCode(code);
+            syncBfBackupUI();
+            showToast(`🔄 Nouveau code : ${code}`);
+        }
+        function copyBfCode() {
+            const code = getOrCreateBfCode();
+            saveBfSnapshotForCode(code);
+            const ta = document.createElement('textarea'); ta.value = code;
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast(`📋 Code ${code} copié !`); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+        async function restoreFromBfCode() {
+            const raw = (document.getElementById('bf-restore-input')?.value || '').trim().toUpperCase();
+            if (!raw) { showToast('Veuillez saisir un code BF-123456'); return; }
+            const code = raw.startsWith('BF-') ? raw : `BF-${raw.replace(/\D/g, '')}`;
+            let d = null;
+
+            if (bfDb) {
+                showToast(`☁️ Recherche de ${code}...`);
+                try {
+                    const docSnap = await bfDb.collection('backups').doc(code).get();
+                    if (docSnap.exists) d = docSnap.data();
+                } catch (e) {}
+            }
+            if (!d) {
+                const snaps = loadJSON(BF_SNAPSHOTS_KEY, {});
+                d = snaps[code] || null;
+            }
+            if (!d) { showToast(`⚠️ Code ${code} introuvable`); return; }
+
+            applyBfSnapshot(d);
+            try { localStorage.setItem(BF_CODE_KEY, code); } catch (e) {}
+            renderAll(); closeModal('settings-modal'); showToast(`✅ Données restaurées depuis ${code}`);
+        }
         function migrateLegacyPreviewKey(oldKey, newKey) {
             try {
                 if (localStorage.getItem(newKey) === null && localStorage.getItem(oldKey) !== null) {
@@ -1102,14 +1084,14 @@
         migrateLegacyPreviewKey('bf_v2_notes_cap', NOTES_KEY);
 
         const APP_RELEASE_NOTES = [
+            '☁️ Code de sauvegarde BF-123456 connecté à Firebase Cloud Firestore (backups)',
+            '🧭 Guide rapide à la première ouverture (avec bouton Passer)',
+            '📱 Compatibilité mobile améliorée (2020 à aujourd’hui, dont Galaxy S25)',
             '🐷 Ma Tirelire enrichie : retrait avec motif (Baguette, Timbre, Papiers…) + historique',
             '💾 Sauvegarde historique préservée à 100% (budgetflow_*_v1)',
             '🔔 Bannière de notification corrigée (fermeture instantanée au clic sur ✕)',
             '⏳ Pause 24h enrichie : question « Est-ce que cet achat est réellement utile ? »',
-            '✨ Nouveaux messages dynamiques positifs, lucides et motivants',
-            '✅ Logique 1:1 stricte sur tous les compteurs (Tout, À payer, Validées ✅, Reportées, 3x/4x, Revenus)',
-            '🏷️ Suggestions rapides en 1 tap sur chaque catégorie',
-            '📅 Fêtes françaises complètes & rappels avec heure en vert émeraude',
+            '✨ Messages dynamiques harmonisés sur un ton clair et professionnel',
             '🎂 Profil enrichi : prénom + jour et mois de naissance'
         ];
 
@@ -1191,41 +1173,6 @@
         if (!Array.isArray(notesList)) notesList = [];
         let currentNoteId = null;
 
-        function getSeedItems() {
-            const mk = getMonthKey(currentDate);
-            return [
-                { id: 'op_1',  accountId: 'main', type: 'expense', name: 'Bouygues Telecom TV',     amount: 65.98,  day: 4,  category: 'Internet / Mobile',   paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_2',  accountId: 'main', type: 'expense', name: 'Younited',                amount: 26.66,  day: 4,  category: 'Paiement en 3x / 4x', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 3 },
-                { id: 'op_3',  accountId: 'main', type: 'expense', name: 'Bouygues Telecom enfant', amount: 17.98,  day: 4,  category: 'Internet / Mobile',   paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_4',  accountId: 'main', type: 'income',  name: 'France travail',          amount: 603.88, day: 4,  category: 'Revenu',              paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: true,  installmentTotal: 0 },
-                { id: 'op_5',  accountId: 'main', type: 'expense', name: 'Tenu compte',             amount: 10.00,  day: 5,  category: 'Autre',               paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_6',  accountId: 'main', type: 'expense', name: 'Appartement',             amount: 120.00, day: 5,  category: 'Logement / Loyer',    paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: true,  installmentTotal: 0 },
-                { id: 'op_7',  accountId: 'main', type: 'expense', name: 'Assurance Peugeot',       amount: 81.13,  day: 5,  category: 'Assurance automobile',paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_8',  accountId: 'main', type: 'expense', name: 'Bouygues',                amount: 46.99,  day: 5,  category: 'Internet / Mobile',   paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: true,  installmentTotal: 0 },
-                { id: 'op_9',  accountId: 'main', type: 'expense', name: 'KLARNA',                  amount: 190.32, day: 8,  category: 'Paiement en 3x / 4x', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 3 },
-                { id: 'op_10', accountId: 'main', type: 'expense', name: 'Bouygues Telecom kevin',  amount: 46.99,  day: 9,  category: 'Internet / Mobile',   paidMonths: {}, skippedMonths: [], postponed: true,  month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_11', accountId: 'main', type: 'expense', name: 'Assurance laguna',        amount: 110.96, day: 10, category: 'Assurance automobile',paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 },
-                { id: 'op_12', accountId: 'main', type: 'expense', name: 'SCALAPAY',                amount: 70.66,  day: 15, category: 'Paiement en 3x / 4x', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 3 }
-            ];
-        }
-
-        function resetDemoData() {
-            items = getSeedItems(); saveJSON(STORAGE_KEY, items);
-            mainAccount.startingBalances[getMonthKey(currentDate)] = -500;
-            saveJSON(ACCOUNTS_KEY, accounts);
-            debts = [
-                { id: 'd_1', person: 'Amende',  total: 375,  monthly: 4,   paid: 0 },
-                { id: 'd_2', person: 'ONEY',    total: 217,  monthly: 2,   paid: 0 },
-                { id: 'd_3', person: 'Zakaria', total: 2000, monthly: 500, paid: 0 }
-            ];
-            saveJSON(DEBTS_KEY, debts);
-            piggy = { balance: 7, goal: 10, history: [] }; saveJSON(PIGGY_KEY, piggy);
-            activeFilter = 'all';
-            closeModal('settings-modal');
-            renderAll();
-            showToast('🔄 Données d’exemple chargées');
-        }
-
         function formatMoney(val) {
             return privacyMode ? '•••• €' : Number(val || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         }
@@ -1306,8 +1253,8 @@
         function renderAccountsBar() {
             const bar = document.getElementById('accounts-bar');
             if (!bar) return;
-            const activeCls = 'px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm flex-shrink-0 cursor-pointer';
-            const idleCls = 'px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 flex-shrink-0 cursor-pointer';
+            const activeCls = 'px-2.5 sm:px-3 py-1 rounded-full bg-white text-slate-900 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 shadow-sm flex-shrink-0 whitespace-nowrap cursor-pointer';
+            const idleCls = 'px-2.5 sm:px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap cursor-pointer';
             bar.innerHTML =
                 `<button type="button" onclick="switchAccount('main')" class="${activeAccountId === 'main' ? activeCls : idleCls}"><span>💳</span><span>Compte Principal</span></button>` +
                 `<button type="button" onclick="switchAccount('debts')" class="${activeAccountId === 'debts' ? activeCls : idleCls}"><span>🤝</span><span>Dettes</span></button>` +
@@ -1442,35 +1389,35 @@
             const paidCount = expenses.filter(e => e._viewPaid).length;
 
             if (expenses.length === 0 && totalIncome === 0) {
-                tips.push({ icon: '🚀', title: 'TON NOUVEAU DÉPART', text: 'Tout est prêt ! Ajoute tes revenus puis tes factures fixes : voir clair dans ses comptes, c’est déjà reprendre la main.' });
+                tips.push({ icon: '🚀', title: 'BIEN DÉMARRER', text: 'Ajoutez vos revenus puis vos charges fixes pour disposer d’une vision claire et fiable de votre budget mensuel.' });
             } else if (remaining < 0) {
-                tips.push({ icon: '🧭', title: 'ON GARDE LE CAP', text: `Tu es à ${formatMoney(remaining)} ce mois-ci. Pas de culpabilité : identifie une dépense évitable dès aujourd’hui pour réduire l’écart.` });
+                tips.push({ icon: '🧭', title: 'ÉQUILIBRE À REVOIR', text: `Votre solde prévisionnel est de ${formatMoney(remaining)} ce mois-ci. Identifiez une dépense ajustable pour réduire rapidement cet écart.` });
                 if (subsMonthly > 0) {
-                    tips.push({ icon: '✂️', title: 'LEVIER IMMÉDIAT', text: `Tes abonnements représentent ${formatMoney(subsMonthly)}/mois. En mettre un seul en pause peut déjà te redonner de l’air.` });
+                    tips.push({ icon: '✂️', title: 'LEVIER D’ÉCONOMIE', text: `Vos abonnements représentent ${formatMoney(subsMonthly)}/mois. En suspendre un peut vous redonner immédiatement de la marge.` });
                 }
             } else if (totalIncome > 0) {
                 if (daily >= 20) {
-                    tips.push({ icon: '🌟', title: 'BELLE MAÎTRISE', text: `Il te reste ${formatMoney(daily)}/jour pendant ${daysLeft} jours. Tu as la marge pour profiter… et glisser un peu dans la Tirelire.` });
+                    tips.push({ icon: '🌟', title: 'GESTION MAÎTRISÉE', text: `Votre budget quotidien s’élève à ${formatMoney(daily)}/jour sur ${daysLeft} jours. Vous disposez d’une marge confortable pour épargner.` });
                 } else {
-                    tips.push({ icon: '⚖️', title: 'ÉQUILIBRE FRAGILE', text: `Tu es positif avec ${formatMoney(daily)}/jour. Chaque petit achat réfléchi t’aide à finir le mois sereinement.` });
+                    tips.push({ icon: '⚖️', title: 'MARGE LIMITÉE', text: `Votre solde reste positif avec ${formatMoney(daily)}/jour. Privilégiez les dépenses essentielles pour terminer le mois sereinement.` });
                 }
             }
             if (startingBalance < 0) {
-                tips.push({ icon: '🌱', title: 'UN PAS À LA FOIS', text: `Démarrer à ${formatMoney(startingBalance)} demande de la lucidité, et tu l’as déjà. L’objectif : finir le mois mieux qu’au départ.` });
+                tips.push({ icon: '🌱', title: 'PROGRESSION CONTINUE', text: `Avec un départ à ${formatMoney(startingBalance)}, l’objectif prioritaire est d’améliorer votre situation dès la fin du mois.` });
             }
             if (paidCount > 0) {
-                tips.push({ icon: '✅', title: 'PROGRÈS VISIBLE', text: `Déjà ${paidCount} facture${paidCount > 1 ? 's' : ''} validée${paidCount > 1 ? 's' : ''} ce mois-ci. Tu sais exactement ce qu’il reste à payer, zéro mauvaise surprise.` });
+                tips.push({ icon: '✅', title: 'SUIVI À JOUR', text: `${paidCount} facture${paidCount > 1 ? 's' : ''} déjà validée${paidCount > 1 ? 's' : ''} ce mois-ci. Vos échéances restantes sont clairement identifiées.` });
             }
             if (unpaid.length > 0) {
                 const nextUp = unpaid[0];
-                tips.push({ icon: '📅', title: 'ANTICIPATION', text: `Prochaine échéance : « ${nextUp.name} » (-${formatMoney(nextUp.amount)}) le ${nextUp.day || 1} ${getCurrentMonthName()}. C’est prévu dans ton reste à vivre.` });
+                tips.push({ icon: '📅', title: 'PROCHAINE ÉCHÉANCE', text: `« ${nextUp.name} » (-${formatMoney(nextUp.amount)}) est prévu le ${nextUp.day || 1} ${getCurrentMonthName()}. Ce montant est déjà intégré à votre calcul.` });
             }
             if (pause24.length > 0) {
                 const pSum = pause24.reduce((s, p) => s + Number(p.amount || 0), 0);
-                tips.push({ icon: '⏳', title: 'BRAVO POUR LE RECUL', text: `Tu as mis ${formatMoney(pSum)} en Pause 24h. Attendre un jour, c’est décider avec la tête plutôt que sur un coup de cœur.` });
+                tips.push({ icon: '⏳', title: 'ACHAT RÉFLÉCHI', text: `${formatMoney(pSum)} sont actuellement en Pause 24h. Prendre du recul avant un achat permet d’éviter les dépenses impulsives.` });
             }
-            tips.push({ icon: '🎯', title: 'MENTALITÉ BUDGET', text: 'Un bon budget ne sert pas à te priver : il sert à dire oui à ce qui compte vraiment, sans stress le lendemain.' });
-            tips.push({ icon: '🐷', title: 'PETITS GESTES, GRAND EFFET', text: 'Même 5 € mis de côté aujourd’hui te prouvent que tu avances. La régularité bat toujours le perfectionnisme.' });
+            tips.push({ icon: '🎯', title: 'OBJECTIF BUDGÉTAIRE', text: 'Un budget bien suivi permet d’anticiper ses charges en toute sérénité et de financer ce qui compte vraiment.' });
+            tips.push({ icon: '🐷', title: 'ÉPARGNE RÉGULIÈRE', text: 'Mettre ne serait-ce que quelques euros de côté chaque mois renforce durablement votre sécurité financière.' });
             return tips;
         }
         function renderSmartTip(remaining, totalIncome, expenses, startingBalance) {
@@ -1554,7 +1501,7 @@
             if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (!filtered.length) {
-                listEl.innerHTML = `<div class="bg-white/90 rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">${activeFilter === 'paid' ? 'Aucune facture validée pour le moment.<br>Coche la case à gauche pour la ranger ici !' : 'Aucune opération pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une !'}</div>`;
+                listEl.innerHTML = `<div class="bg-white/90 rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">${activeFilter === 'paid' ? 'Aucune facture validée pour le moment.<br>Cochez la case à gauche pour la ranger ici.' : 'Aucune opération pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une.'}</div>`;
                 return;
             }
             const mShort = getCurrentMonthShortName();
@@ -1657,7 +1604,7 @@
             if (svg && legend) {
                 if (totalExpense <= 0 || !entries.length) {
                     svg.innerHTML = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#d1fae5" stroke-width="14"></circle>`;
-                    legend.innerHTML = `<p class="text-[11px] text-slate-500 font-medium">Ajoute une facture pour voir la répartition.</p>`;
+                    legend.innerHTML = `<p class="text-[11px] text-slate-500 font-medium">Ajoutez une facture pour voir la répartition.</p>`;
                 } else {
                     let offset = 0;
                     const circles = [`<circle cx="60" cy="60" r="${r}" fill="none" stroke="#ecfdf5" stroke-width="14"></circle>`], legendRows = [];
@@ -2013,7 +1960,6 @@
             }).join('') : `<div class="bg-white rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">Aucune dette enregistrée.</div>`;
         }
 
-        // ==================== MA TIRELIRE (Ajouter, Retirer avec motif & Historique) ====================
         function openPiggyModal() {
             switchPiggyMode('add');
             renderPiggyReasonChips();
@@ -2101,7 +2047,7 @@
             const amt = parseFloat(document.getElementById('piggy-take-amount')?.value || '0');
             if (isNaN(amt) || amt <= 0) return;
             if (amt > piggy.balance) {
-                showToast(`⚠️ Pas assez dans la tirelire (${formatMoney(piggy.balance)})`);
+                showToast(`⚠️ Solde insuffisant dans la tirelire (${formatMoney(piggy.balance)})`);
                 return;
             }
             const reason = (document.getElementById('piggy-take-reason')?.value || '').trim() || 'Petit retrait';
@@ -2117,7 +2063,6 @@
         function editPiggyGoal() { const next = Number((piggy.goal || 10) + 10); piggy.goal = next; saveJSON(PIGGY_KEY, piggy); renderPiggy(); showToast(`🎯 Objectif passé à ${formatMoney(next)}`); }
         function resetPiggy() { piggy.balance = 0; piggy.history = []; saveJSON(PIGGY_KEY, piggy); renderPiggy(); showToast('🐷 Tirelire vidée'); }
 
-        // Simulateur d'achat & Pause 24h avec question d'utilité
         function loadPause24() { return loadJSON(PAUSE24_KEY, []); }
         function getUtilityMeta(u) {
             if (u === 'essential') return { label: '✅ Utile', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
@@ -2138,8 +2083,8 @@
             document.getElementById('afford-provider-wrap')?.classList.toggle('hidden', split <= 1);
             const title = document.getElementById('afford-result-title'), sub = document.getElementById('afford-result-sub');
             if (isNaN(total) || total <= 0) {
-                title.textContent = 'Entre un prix pour voir l’impact en direct';
-                sub.textContent = 'Ton reste à vivre et ton budget par jour seront calculés instantanément.';
+                title.textContent = 'Saisissez un prix pour voir l’impact en direct';
+                sub.textContent = 'Votre reste à vivre et votre budget par jour seront calculés instantanément.';
                 return;
             }
             const mk = getMonthKey(currentDate);
@@ -2147,16 +2092,16 @@
             const existingSplits = mItems.filter(e => e._isSplit && !e._viewPaid).reduce((s, e) => s + Number(e.amount || 0), 0);
             const mens = total / split;
             const rem = getStartingBalance(mk) + mItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0) - mItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0) - mens;
-            title.textContent = rem >= 0 ? `✅ Oui, tu peux ! Il te restera ${formatMoney(rem)}` : `⚠️ Attention, tu passerais à ${formatMoney(rem)}`;
+            title.textContent = rem >= 0 ? `✅ Cet achat est possible. Il vous restera ${formatMoney(rem)}` : `⚠️ Attention, votre solde passerait à ${formatMoney(rem)}`;
             sub.textContent = `Soit environ ${formatMoney(rem / getDaysLeft())} par jour.`;
             if (split > 1) {
-                document.getElementById('afford-snowball-text').innerHTML = `🛡️ <strong>Bouclier Anti-Découvert :</strong> avec ce ${split}x, tes prochains mois démarrent déjà avec <strong>-${formatMoney(existingSplits + mens)}</strong> de mensualités engagées.`;
+                document.getElementById('afford-snowball-text').innerHTML = `🛡️ <strong>Bouclier Anti-Découvert :</strong> avec ce paiement en ${split}x, vos prochains mois démarrent déjà avec <strong>-${formatMoney(existingSplits + mens)}</strong> de mensualités engagées.`;
             }
         }
         function savePause24Purchase() {
             const name = (document.getElementById('afford-name-input')?.value || '').trim() || 'Achat en réflexion';
             const total = parseFloat(document.getElementById('afford-amount-input')?.value || '0');
-            if (isNaN(total) || total <= 0) { showToast('Entre un montant d’abord'); return; }
+            if (isNaN(total) || total <= 0) { showToast('Veuillez saisir un montant d’abord'); return; }
             const utility = document.querySelector('input[name="afford-utility"]:checked')?.value || 'think';
             const list = loadPause24();
             list.unshift({ id: 'p24_' + Date.now(), name, amount: total, utility });
@@ -2177,7 +2122,7 @@
             sec.classList.remove('hidden');
             sec.innerHTML = list.map(p => {
                 const um = getUtilityMeta(p.utility);
-                return `<div class="bg-amber-50/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 space-y-0.5"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">⏳ Pause 24h</span><span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold ${um.cls}">${um.label}</span></div><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)} • ${formatMoney(p.amount)}</p></div><button type="button" onclick="dismissPause24('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap cursor-pointer">J'y renonce</button></div>`;
+                return `<div class="bg-amber-50/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 space-y-0.5"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">⏳ Pause 24h</span><span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold ${um.cls}">${um.label}</span></div><p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)} • ${formatMoney(p.amount)}</p></div><button type="button" onclick="dismissPause24('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap cursor-pointer">Annuler</button></div>`;
             }).join('');
         }
         function addSimulatedPurchase() {
@@ -2300,7 +2245,7 @@
             saveJSON(STORAGE_KEY, items); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(tot)} ajouté`);
         }
         function setQuickPromo(p) { document.getElementById('promo-percent-input').value = p; updatePromoCalc(); }
-        function updatePromoCalc() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'), sv = pr * (pc / 100); document.getElementById('promo-final-price').textContent = formatMoney(pr - sv); document.getElementById('promo-saved-badge').textContent = `💰 Tu économises ${formatMoney(sv)}`; }
+        function updatePromoCalc() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'), sv = pr * (pc / 100); document.getElementById('promo-final-price').textContent = formatMoney(pr - sv); document.getElementById('promo-saved-badge').textContent = `💰 Économie : ${formatMoney(sv)}`; }
         function addPromoPurchaseToBudget() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'); if (pr > 0) { const mk = getMonthKey(currentDate); items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name: `Promo -${pc}%`, amount: Number((pr * (1 - pc / 100)).toFixed(2)), day: 1, category: 'Autre', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 }); saveJSON(STORAGE_KEY, items); closeModal('tools-modal'); renderAll(); } }
         function normQty(q, u) { return (u === 'g' || u === 'ml') ? q / 1000 : q; }
         function updateUnitCompare() {
@@ -2315,7 +2260,6 @@
         }
         function resetUnitCompare() { ['cmp-price-a','cmp-qty-a','cmp-price-b','cmp-qty-b'].forEach(id => document.getElementById(id).value = ''); updateUnitCompare(); }
 
-        function openSettingsModal() { syncSettingsBadges(); openModal('settings-modal'); }
         function toggleSettingsAccordion(which) {
             const body = document.getElementById(`settings-${which}-body`), chev = document.getElementById(`settings-${which}-chev`);
             if (!body) return;
@@ -2377,20 +2321,7 @@
                     const d = JSON.parse(ev.target.result);
                     if (Array.isArray(d)) { items = d; saveJSON(STORAGE_KEY, items); }
                     else if (d && typeof d === 'object') {
-                        if (Array.isArray(d.items)) { items = d.items; saveJSON(STORAGE_KEY, items); }
-                        if (Array.isArray(d.accounts) && d.accounts.length) {
-                            accounts = d.accounts;
-                            mainAccount = accounts.find(a => a.id === 'main') || accounts[0];
-                            if (!mainAccount.startingBalances) mainAccount.startingBalances = {};
-                            saveJSON(ACCOUNTS_KEY, accounts);
-                        }
-                        if (d.startingBalances && typeof d.startingBalances === 'object') { mainAccount.startingBalances = { ...mainAccount.startingBalances, ...d.startingBalances }; saveJSON(ACCOUNTS_KEY, accounts); }
-                        if (Array.isArray(d.debts)) { debts = d.debts; saveJSON(DEBTS_KEY, debts); }
-                        if (d.piggy && typeof d.piggy === 'object') { piggy = d.piggy; if (!Array.isArray(piggy.history)) piggy.history = []; saveJSON(PIGGY_KEY, piggy); }
-                        if (Array.isArray(d.notesList)) { notesList = d.notesList; saveJSON(NOTES_KEY, notesList); }
-                        if (Array.isArray(d.calEvents)) { saveJSON(CAL_EVENTS_KEY, d.calEvents); }
-                        if (Array.isArray(d.pause24)) { saveJSON(PAUSE24_KEY, d.pause24); }
-                        if (d.profile && typeof d.profile === 'object') { saveJSON(USER_PROFILE_KEY, d.profile); }
+                        applyBfSnapshot(d);
                     }
                     renderAll(); closeModal('settings-modal'); showToast('✅ Sauvegarde importée');
                 } catch (err) { showToast('❌ Fichier invalide'); }
@@ -2402,6 +2333,7 @@
             renderAll();
             restartSmartTipTimer();
             checkTodayAppointmentsAndRemind();
+            openOnboarding(false);
         };
     </script>
 </body>
