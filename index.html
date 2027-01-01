@@ -1787,6 +1787,44 @@
             else if (remaining < 0) tips.push({ icon: '🧭', title: 'ÉQUILIBRE À REVOIR', text: `Votre solde prévisionnel est de ${formatMoney(remaining)} ce mois-ci. Identifiez une dépense ajustable pour réduire rapidement cet écart.` });
             else if (totalIncome > 0) tips.push({ icon: '🌟', title: 'GESTION MAÎTRISÉE', text: `Votre budget quotidien s’élève à ${formatMoney(daily)}/jour sur ${daysLeft} jours.` });
             if (unpaid.length > 0) { const nextUp = unpaid[0]; tips.push({ icon: '📅', title: 'PROCHAINE ÉCHÉANCE', text: `« ${nextUp.name} » (-${formatMoney(nextUp.amount)}) est prévu le ${nextUp.day || 1} ${getCurrentMonthName()}.` }); }
+
+            // Conseils dynamiques sur les paiements en 3x / 4x
+            const splitUnpaid = expenses.filter(e => e._isSplit && !e._viewPaid);
+            if (splitUnpaid.length > 0) {
+                const splitTotal = splitUnpaid.reduce((s, e) => s + Number(e.amount || 0), 0);
+                tips.push({ icon: '💳', title: 'PAIEMENTS EN 3X / 4X', text: `Vous avez ${splitUnpaid.length} mensualité${splitUnpaid.length > 1 ? 's' : ''} en cours (${formatMoney(splitTotal)}). Évitez d’en cumuler une nouvelle avant de solder celles-ci.` });
+            }
+
+            // Conseils dynamiques sur les abonnements
+            const subs = expenses.filter(isRealSubscription);
+            if (subs.length > 0) {
+                const subsTotal = subs.reduce((s, e) => s + Number(e.amount || 0), 0);
+                tips.push({ icon: '🔄', title: 'ABONNEMENTS', text: `Vos ${subs.length} abonnement${subs.length > 1 ? 's' : ''} représentent ${formatMoney(subsTotal)}/mois, soit ${formatMoney(subsTotal * 12)}/an.` });
+            }
+
+            // Conseils dynamiques sur les dettes amicales & familiales
+            const activeDebts = (Array.isArray(debts) ? debts : []).filter(d => Number(d.total || 0) - Number(d.paid || 0) > 0);
+            if (activeDebts.length > 0) {
+                const debtRem = activeDebts.reduce((s, d) => s + Math.max(0, Number(d.total || 0) - Number(d.paid || 0)), 0);
+                tips.push({ icon: '🤝', title: 'DETTES EN COURS', text: `Il vous reste ${formatMoney(debtRem)} à rembourser (${activeDebts.length} dette${activeDebts.length > 1 ? 's' : ''}). Les solder améliore aussi votre capacité pour un futur crédit.` });
+            }
+
+            // Conseils dynamiques sur les remboursements attendus
+            if (Array.isArray(pendingRefunds) && pendingRefunds.length > 0) {
+                const refTotal = pendingRefunds.reduce((s, r) => s + Number(r.amount || 0), 0);
+                tips.push({ icon: '⏳', title: 'REMBOURSEMENT ATTENDU', text: `${formatMoney(refTotal)} sont en attente (hors Reste à vivre). Pensez à cocher « Reçu » dès l’arrivée du virement.` });
+            }
+
+            // Conseils dynamiques pour le simulateur de crédit (Automobile / Immobilier)
+            const projLabel = projectState.type === 'home' ? 'immobilier' : 'automobile';
+            const projDown = Math.max(0, Number(projectState.downpayment || 0));
+            const projSaved = Math.max(0, Number(projectState.saved || 0));
+            if (projDown > 0 && projSaved < projDown) {
+                tips.push({ icon: '📋', title: `PROJET ${projLabel.toUpperCase()}`, text: `Il reste ${formatMoney(projDown - projSaved)} à épargner pour votre apport. Testez l’impact de vos factures dans l’onglet Projets.` });
+            } else {
+                tips.push({ icon: '🚗', title: 'PROJET CRÉDIT AUTO / IMMO', text: 'Avant un achat à crédit, simulez votre mensualité et votre taux d’endettement (35 %) dans l’onglet 📋 Projets.' });
+            }
+
             tips.push({ icon: '🐷', title: 'ÉPARGNE RÉGULIÈRE', text: 'Mettre ne serait-ce que quelques euros de côté chaque mois renforce durablement votre sécurité financière.' });
             return tips;
         }
