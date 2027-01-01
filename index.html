@@ -75,7 +75,7 @@
 
     <!-- ==================== EN-TÊTE BUDGETFLOW ==================== -->
     <header id="app-header" class="bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white px-3.5 sm:px-4 pt-4 pb-6 rounded-b-[2rem] shadow-lg transition-all duration-300">
-        <div class="w-full max-w-3xl mx-auto space-y-3.5">
+        <div class="w-full max-w-3xl md:max-w-4xl lg:max-w-5xl mx-auto space-y-3.5">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-sm shadow-inner flex-shrink-0">€</div>
@@ -139,7 +139,7 @@
     </header>
 
     <!-- ==================== VUE PRINCIPALE : COMPTE COURANT ==================== -->
-    <main id="main-checking-view" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3">
+    <main id="main-checking-view" class="flex-1 w-full max-w-3xl md:max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3">
         <section class="space-y-2.5">
             <div class="bg-gradient-to-r from-slate-50 to-emerald-50/80 backdrop-blur-sm rounded-2xl border border-emerald-200/80 px-3 py-2 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -230,7 +230,7 @@
                 <h2 class="text-xs font-extrabold tracking-tight">Dashboard &amp; Statistiques</h2>
             </div>
 
-            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 md:gap-4">
                 <div class="bg-white rounded-2xl border border-emerald-200/70 overflow-hidden shadow-md">
                     <div class="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900 truncate">Graphique de répartition</span>
@@ -292,7 +292,7 @@
     </main>
 
     <!-- ==================== VUE DÉDIÉE : DETTES AMICALES / FAMILIALES ==================== -->
-    <main id="main-debts-view" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3.5">
+    <main id="main-debts-view" class="hidden flex-1 w-full max-w-3xl md:max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3.5">
         <div class="bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white rounded-3xl p-4 shadow-md space-y-2">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
@@ -328,7 +328,7 @@
                 <div id="debts-chart-bars" class="space-y-1.5"></div>
             </div>
         </section>
-        <section id="debts-list" class="space-y-2.5"></section>
+        <section id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3"></section>
     </main>
 
     <button type="button" onclick="handleFabClick()" id="fab-btn" style="bottom: max(1.25rem, env(safe-area-inset-bottom)); right: max(1.25rem, env(safe-area-inset-right));" class="fixed w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition cursor-pointer">+</button>
@@ -1537,7 +1537,7 @@
             listEl.innerHTML = filtered.map(it => {
                 const isInc = it.type === 'income', isMovedOut = Boolean(it._movedOut), safeId = String(it.id).replace(/'/g, "\\'");
                 const cleanName = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim(), theme = getOperationTheme(it);
-                const instBadge = (!isMovedOut && it._installmentLabel) ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[9px] font-extrabold shadow-sm whitespace-nowrap">${it._installmentLabel}</span>` : '';
+                const instBadge = (!isMovedOut && it._installmentLabel) ? `<span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[9px] font-extrabold shadow-sm whitespace-nowrap flex-shrink-0">${it._installmentLabel}</span>` : '';
                 const recText = (!isMovedOut && it.recurring) ? ' • ↻ Mensuel' : '';
                 const isPostponed = Boolean(it.postponed) || (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(getMonthKey(currentDate))) || (it.name || '').toLowerCase().includes('(reportée)');
                 const postText = isMovedOut ? ' • → Reportée' : (isPostponed ? ' • Reportée' : '');
@@ -1547,15 +1547,15 @@
                 const avatarCls = isPostponed ? 'bg-orange-100 text-orange-800 border-orange-300' : theme.avatar;
                 const amountPillCls = isMovedOut ? 'bg-slate-100 text-slate-400' : (isInc ? 'bg-emerald-100/80 text-emerald-800' : (isPostponed ? 'bg-orange-100 text-orange-800 border border-orange-300' : (isPaidView ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-50/90 text-rose-700 border border-rose-200/60')));
                 const postponedTopBadge = isPostponed ? `<div class="mb-1 flex items-center"><span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-extrabold shadow-sm">⚠️ Reportée</span></div>` : '';
-                return `<div class="${cardCls} rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-2 transition ${isMovedOut ? 'opacity-65' : ''}">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <input type="checkbox" ${it._viewPaid ? 'checked' : ''} ${isMovedOut ? 'disabled' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0 cursor-pointer">
-                        <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                            <span class="w-9 h-9 rounded-2xl border ${avatarCls} text-base flex items-center justify-center flex-shrink-0">${isPostponed ? '⚠️' : theme.icon}</span>
-                            <div class="min-w-0 flex-1">${postponedTopBadge}<p class="truncate flex items-center ${isMovedOut ? 'line-through opacity-60' : ''}"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${isPostponed ? 'bg-orange-600' : 'bg-emerald-600'} text-white text-[11px] font-extrabold shadow-sm truncate">${escapeHtml(cleanName)}</span>${instBadge}</p><p class="text-[10px] ${isPostponed ? 'text-orange-800/90 font-semibold' : (activeFilter === 'paid' && paidStamp ? 'text-emerald-700 font-semibold' : 'text-slate-500 font-medium')} truncate mt-0.5">${subLineText}</p></div>
+                return `<div class="${cardCls} rounded-2xl border p-2.5 sm:p-3 md:p-3.5 shadow-sm flex items-center justify-between gap-2 md:gap-3 transition ${isMovedOut ? 'opacity-65' : ''}">
+                    <div class="flex items-center gap-2 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
+                        <input type="checkbox" ${it._viewPaid ? 'checked' : ''} ${isMovedOut ? 'disabled' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 md:w-5 md:h-5 accent-emerald-600 rounded flex-shrink-0 cursor-pointer">
+                        <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2 sm:gap-2.5 md:gap-3 min-w-0 flex-1 cursor-pointer">
+                            <span class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-2xl border ${avatarCls} text-sm sm:text-base md:text-lg flex items-center justify-center flex-shrink-0">${isPostponed ? '⚠️' : theme.icon}</span>
+                            <div class="min-w-0 flex-1">${postponedTopBadge}<div class="flex flex-wrap items-center gap-1 sm:gap-1.5 ${isMovedOut ? 'line-through opacity-60' : ''}"><span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full ${isPostponed ? 'bg-orange-600' : 'bg-emerald-600'} text-white text-[10.5px] sm:text-[11px] md:text-xs font-extrabold shadow-sm leading-tight max-w-full break-words">${escapeHtml(cleanName)}</span>${instBadge}</div><p class="text-[10px] md:text-[11px] ${isPostponed ? 'text-orange-800/90 font-semibold' : (activeFilter === 'paid' && paidStamp ? 'text-emerald-700 font-semibold' : 'text-slate-500 font-medium')} truncate mt-0.5">${subLineText}</p></div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 flex-shrink-0"><span class="px-2.5 py-1 rounded-xl text-xs font-extrabold tabular-nums ${amountPillCls} whitespace-nowrap">${isInc ? '+ ' : '- '}${formatMoney(it.amount)}</span><button type="button" onclick="deleteItem('${safeId}')" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button></div>
+                    <div class="flex items-center gap-1 md:gap-1.5 flex-shrink-0"><span class="px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs md:text-sm font-extrabold tabular-nums ${amountPillCls} whitespace-nowrap">${isInc ? '+ ' : '- '}${formatMoney(it.amount)}</span><button type="button" onclick="deleteItem('${safeId}')" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button></div>
                 </div>`;
             }).join('');
         }
