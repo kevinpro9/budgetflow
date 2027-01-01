@@ -330,6 +330,148 @@
         <section id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3"></section>
     </main>
 
+    <!-- ==================== VUE DÉDIÉE : PROJETS & SIMULATEUR DE CRÉDIT ==================== -->
+    <main id="main-projects-view" class="hidden flex-1 w-full max-w-3xl md:max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-32 space-y-3.5">
+        <div class="bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white rounded-3xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg flex-shrink-0">🎯</span>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-extrabold leading-tight truncate">Mes Projets &amp; Simulateur</h2>
+                        <p class="text-[10px] text-emerald-100 font-semibold truncate">Connecté à vos revenus et factures du mois</p>
+                    </div>
+                </div>
+                <span id="proj-header-badge" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold whitespace-nowrap">Estimation HCSF</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 bg-black/15 p-1 rounded-2xl border border-white/10">
+                <button type="button" id="proj-type-car" onclick="setProjectType('car')" class="py-2 rounded-xl bg-white text-emerald-950 text-xs font-extrabold shadow-sm transition cursor-pointer">🚗 Voiture</button>
+                <button type="button" id="proj-type-home" onclick="setProjectType('home')" class="py-2 rounded-xl text-white/90 hover:bg-white/10 text-xs font-bold transition cursor-pointer">🏠 Immobilier</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+                <div class="bg-white/12 border border-white/15 rounded-2xl p-2">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100">Revenus / mois</p>
+                    <p id="proj-kpi-income" class="text-xs sm:text-sm font-black mt-0.5 tabular-nums">0,00 €</p>
+                </div>
+                <div class="bg-white/12 border border-white/15 rounded-2xl p-2">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-rose-100">Charges fixes</p>
+                    <p id="proj-kpi-charges" class="text-xs sm:text-sm font-black mt-0.5 tabular-nums">0,00 €</p>
+                </div>
+                <div class="bg-white/12 border border-white/15 rounded-2xl p-2">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-100">Capacité 35%</p>
+                    <p id="proj-kpi-capacity" class="text-xs sm:text-sm font-black mt-0.5 tabular-nums">0,00 €</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            <!-- Paramètres du projet -->
+            <section class="bg-white rounded-3xl border border-emerald-200/80 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">1. Paramètres du projet</h3>
+                    <select id="proj-condition" onchange="updateProjectSimulation()" class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-900 focus:outline-none cursor-pointer">
+                        <option value="used">Occasion / Ancien</option>
+                        <option value="new">Neuf</option>
+                    </select>
+                </div>
+
+                <label class="block space-y-1">
+                    <span class="text-[10px] font-bold text-slate-500">Nom du projet</span>
+                    <input type="text" id="proj-name" oninput="saveProjectState()" placeholder="Ex : Peugeot 208, Appartement T3..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                </label>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-bold text-slate-500">Prix d'achat (€)</span>
+                        <input type="number" step="100" min="0" id="proj-price" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-bold text-slate-500">Apport prévu (€)</span>
+                        <input type="number" step="100" min="0" id="proj-downpayment" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="block space-y-1">
+                        <span id="proj-duration-label" class="text-[10px] font-bold text-slate-500">Durée (mois)</span>
+                        <input type="number" step="1" min="6" max="360" id="proj-duration" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-bold text-slate-500">Taux estimé (%/an)</span>
+                        <input type="number" step="0.1" min="0" max="20" id="proj-rate" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-bold text-slate-500">Assurance / entretien (€/m)</span>
+                        <input type="number" step="5" min="0" id="proj-extra" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-[10px] font-bold text-slate-500">Déjà épargné (€)</span>
+                        <input type="number" step="50" min="0" id="proj-saved" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs font-black text-emerald-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    </label>
+                </div>
+
+                <p id="proj-notary-hint" class="hidden text-[10.5px] font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 rounded-xl px-3 py-2"></p>
+            </section>
+
+            <!-- Dashboard & Score d'acceptation -->
+            <section class="bg-white rounded-3xl border border-emerald-200/80 p-4 shadow-sm space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">2. Analyse bancaire</h3>
+                    <span id="proj-verdict-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Faisable</span>
+                </div>
+
+                <div class="flex items-center gap-3.5 bg-gradient-to-br from-slate-50 to-emerald-50/60 border border-emerald-100 rounded-2xl p-3">
+                    <div class="relative w-20 h-20 flex-shrink-0">
+                        <svg id="proj-score-svg" viewBox="0 0 100 100" class="w-full h-full -rotate-90"></svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="proj-score-pct" class="text-base font-black text-slate-900 leading-none tabular-nums">0%</span>
+                            <span class="text-[8px] font-bold text-slate-400 mt-0.5">acceptation</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <p id="proj-verdict-title" class="text-xs font-black text-slate-900 leading-tight">Chances estimées d'acceptation</p>
+                        <p id="proj-monthly-total" class="text-lg font-black text-emerald-700 leading-none tabular-nums">0,00 €/mois</p>
+                        <p id="proj-monthly-breakdown" class="text-[10px] font-semibold text-slate-500">Crédit : 0,00 € + frais : 0,00 €</p>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-[10.5px] font-bold">
+                        <span class="text-slate-600">Taux d'endettement (seuil HCSF : 35%)</span>
+                        <span id="proj-debt-ratio" class="tabular-nums font-black text-slate-900">0%</span>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div id="proj-debt-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[10.5px] font-semibold text-slate-600 pt-0.5">
+                        <span>Reste à vivre estimé : <strong id="proj-remaining-life" class="text-slate-900 tabular-nums">0,00 €</strong></span>
+                        <span id="proj-daily-life" class="text-emerald-700 font-bold tabular-nums">0,00 €/j</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3">
+                    <div class="flex justify-between text-[10.5px] font-extrabold text-emerald-950">
+                        <span>Suivi d'épargne de l'apport</span>
+                        <span id="proj-save-pct" class="tabular-nums">0%</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white overflow-hidden border border-emerald-100">
+                        <div id="proj-save-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <p id="proj-save-hint" class="text-[10px] font-semibold text-emerald-800/90"></p>
+                </div>
+
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Conseils personnalisés</p>
+                    <ul id="proj-advice-list" class="space-y-1.5 text-[11px] font-semibold text-slate-700"></ul>
+                </div>
+
+                <p class="text-[9.5px] text-slate-400 leading-snug italic">Estimation indicative basée sur les critères usuels en France (taux d'endettement ≤ 35 %, reste à vivre et apport). Les banques étudient aussi votre contrat, ancienneté et tenue de compte.</p>
+            </section>
+        </div>
+    </main>
+
     <button type="button" onclick="handleFabClick()" id="fab-btn" style="bottom: max(1.25rem, env(safe-area-inset-bottom)); right: max(1.25rem, env(safe-area-inset-right));" class="fixed w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition cursor-pointer">+</button>
     <input type="file" id="import-json-input" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
@@ -1109,7 +1251,7 @@
         const BF_CODE_KEY        = 'budgetflow_bf_code_v1';
         const BF_SNAPSHOTS_KEY   = 'budgetflow_bf_snapshots_v1';
         const ONBOARDING_KEY     = 'budgetflow_onboarding_done_v1';
-
+        const PROJECT_KEY        = 'budgetflow_project_v1';
         const CATEGORY_OPTIONS = [
             { value: 'Logement / Loyer', label: '🏠 Logement / Loyer' },
             { value: 'Assurance logement', label: '🏠 Assurance logement' },
@@ -1410,18 +1552,26 @@
 
         // ==================== NAVIGATION & CALCULS ====================
         function switchAccount(id) {
-            activeAccountId = id; const isDebts = id === 'debts';
-            document.getElementById('main-checking-view')?.classList.toggle('hidden', isDebts);
+            activeAccountId = id;
+            const isDebts = id === 'debts';
+            const isProjects = id === 'projects';
+            const isChecking = !isDebts && !isProjects;
+            document.getElementById('main-checking-view')?.classList.toggle('hidden', !isChecking);
             document.getElementById('main-debts-view')?.classList.toggle('hidden', !isDebts);
-            document.getElementById('header-checking-view')?.classList.toggle('hidden', isDebts);
-            document.getElementById('month-selector-row')?.classList.toggle('hidden', isDebts);
-            renderAccountsBar(); if (isDebts) renderDebtsView(); else renderAll();
+            document.getElementById('main-projects-view')?.classList.toggle('hidden', !isProjects);
+            document.getElementById('header-checking-view')?.classList.toggle('hidden', !isChecking);
+            document.getElementById('month-selector-row')?.classList.toggle('hidden', !isChecking);
+            document.getElementById('fab-btn')?.classList.toggle('hidden', isProjects);
+            renderAccountsBar();
+            if (isDebts) renderDebtsView();
+            else if (isProjects) renderProjectsView();
+            else renderAll();
         }
         function renderAccountsBar() {
             const bar = document.getElementById('accounts-bar'); if (!bar) return;
             const activeCls = 'px-2.5 sm:px-3 py-1 rounded-full bg-white text-slate-900 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 shadow-sm flex-shrink-0 whitespace-nowrap cursor-pointer';
             const idleCls = 'px-2.5 sm:px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap cursor-pointer';
-            bar.innerHTML = `<button type="button" onclick="switchAccount('main')" class="${activeAccountId === 'main' ? activeCls : idleCls}"><span>💳</span><span>Compte Principal</span></button><button type="button" onclick="switchAccount('debts')" class="${activeAccountId === 'debts' ? activeCls : idleCls}"><span>🤝</span><span>Dettes</span></button><button type="button" onclick="openPiggyModal()" class="${idleCls}"><span>🐷</span><span>Tirelire</span></button>`;
+            bar.innerHTML = `<button type="button" onclick="switchAccount('main')" class="${activeAccountId === 'main' ? activeCls : idleCls}"><span>💳</span><span>Compte Principal</span></button><button type="button" onclick="switchAccount('debts')" class="${activeAccountId === 'debts' ? activeCls : idleCls}"><span>🤝</span><span>Dettes</span></button><button type="button" onclick="openPiggyModal()" class="${idleCls}"><span>🐷</span><span>Tirelire</span></button><button type="button" onclick="switchAccount('projects')" class="${activeAccountId === 'projects' ? activeCls : idleCls}"><span>🎯</span><span>Projets</span></button>`;
         }
         function isItemPaidForMonth(it, mk) { return (it.paidMonths && mk in it.paidMonths) ? Boolean(it.paidMonths[mk]) : (!it.recurring && !it.installmentTotal ? Boolean(it.paid) : false); }
         function getPaidAtForMonth(it, mk) { return (it.paidAtMonths && it.paidAtMonths[mk]) ? it.paidAtMonths[mk] : (it.paidAt || ''); }
@@ -1868,6 +2018,149 @@
         function setQuickPiggyGoal(val) { const inp = document.getElementById('piggy-goal-input'); if (inp) inp.value = String(val); }
         function savePiggyGoal(e) { e.preventDefault(); const val = parseFloat(document.getElementById('piggy-goal-input')?.value || '0'); if (isNaN(val) || val <= 0) { showToast('⚠️ Veuillez saisir un objectif valide'); return; } piggy.goal = Number(val.toFixed(2)); saveJSON(PIGGY_KEY, piggy); cancelPiggyGoalEdit(); renderPiggy(); showToast(`🎯 Objectif mis à jour : ${formatMoney(piggy.goal)}`); }
         function resetPiggy() { piggy.balance = 0; piggy.history = []; saveJSON(PIGGY_KEY, piggy); renderPiggy(); showToast('🐷 Tirelire vidée'); }
+
+        // ==================== PROJETS & SIMULATEUR DE CRÉDIT ====================
+        let projectState = loadJSON(PROJECT_KEY, {
+            type: 'car',
+            condition: 'used',
+            name: 'Ma prochaine voiture',
+            price: 15000,
+            downpayment: 2000,
+            duration: 60,
+            rate: 5.2,
+            extra: 90,
+            saved: 0
+        });
+        function saveProjectState() {
+            projectState.name = (document.getElementById('proj-name')?.value || '').trim();
+            saveJSON(PROJECT_KEY, projectState);
+        }
+        function setProjectType(type) {
+            projectState.type = type;
+            if (type === 'home') {
+                projectState.name = projectState.name && !projectState.name.toLowerCase().includes('voiture') ? projectState.name : 'Mon achat immobilier';
+                projectState.price = 180000;
+                projectState.downpayment = 20000;
+                projectState.duration = 20;
+                projectState.rate = 3.6;
+                projectState.extra = 120;
+            } else {
+                projectState.name = projectState.name && !projectState.name.toLowerCase().includes('immobilier') ? projectState.name : 'Ma prochaine voiture';
+                projectState.price = 15000;
+                projectState.downpayment = 2000;
+                projectState.duration = 60;
+                projectState.rate = 5.2;
+                projectState.extra = 90;
+            }
+            saveJSON(PROJECT_KEY, projectState);
+            renderProjectsView();
+        }
+        function renderProjectsView() {
+            const isHome = projectState.type === 'home';
+            document.getElementById('proj-type-car').className = !isHome ? 'py-2 rounded-xl bg-white text-emerald-950 text-xs font-extrabold shadow-sm transition cursor-pointer' : 'py-2 rounded-xl text-white/90 hover:bg-white/10 text-xs font-bold transition cursor-pointer';
+            document.getElementById('proj-type-home').className = isHome ? 'py-2 rounded-xl bg-white text-emerald-950 text-xs font-extrabold shadow-sm transition cursor-pointer' : 'py-2 rounded-xl text-white/90 hover:bg-white/10 text-xs font-bold transition cursor-pointer';
+            document.getElementById('proj-duration-label').textContent = isHome ? 'Durée (années)' : 'Durée (mois)';
+            document.getElementById('proj-condition').value = projectState.condition || 'used';
+            document.getElementById('proj-name').value = projectState.name || '';
+            document.getElementById('proj-price').value = projectState.price || 0;
+            document.getElementById('proj-downpayment').value = projectState.downpayment || 0;
+            document.getElementById('proj-duration').value = projectState.duration || (isHome ? 20 : 60);
+            document.getElementById('proj-rate').value = projectState.rate ?? (isHome ? 3.6 : 5.2);
+            document.getElementById('proj-extra').value = projectState.extra || 0;
+            document.getElementById('proj-saved').value = projectState.saved || 0;
+            updateProjectSimulation();
+        }
+        function updateProjectSimulation() {
+            const isHome = projectState.type === 'home';
+            const condition = document.getElementById('proj-condition')?.value || 'used';
+            const price = Math.max(0, parseFloat(document.getElementById('proj-price')?.value || '0') || 0);
+            const down = Math.max(0, parseFloat(document.getElementById('proj-downpayment')?.value || '0') || 0);
+            const rawDur = Math.max(1, parseFloat(document.getElementById('proj-duration')?.value || (isHome ? '20' : '60')) || 1);
+            const months = isHome ? Math.round(rawDur * 12) : Math.round(rawDur);
+            const rate = Math.max(0, parseFloat(document.getElementById('proj-rate')?.value || '0') || 0);
+            const extra = Math.max(0, parseFloat(document.getElementById('proj-extra')?.value || '0') || 0);
+            const saved = Math.max(0, parseFloat(document.getElementById('proj-saved')?.value || '0') || 0);
+
+            projectState = { ...projectState, condition, price, downpayment: down, duration: rawDur, rate, extra, saved };
+            saveJSON(PROJECT_KEY, projectState);
+
+            const notaryFees = isHome ? Math.round(price * (condition === 'new' ? 0.025 : 0.075)) : 0;
+            const notaryHint = document.getElementById('proj-notary-hint');
+            if (notaryHint) {
+                if (isHome) {
+                    notaryHint.classList.remove('hidden');
+                    notaryHint.textContent = `Frais de notaire estimés (${condition === 'new' ? 'neuf ~2,5%' : 'ancien ~7,5%'}) : ${formatMoney(notaryFees)} • Total à financer : ${formatMoney(Math.max(0, price + notaryFees - down))}`;
+                } else {
+                    notaryHint.classList.add('hidden');
+                }
+            }
+
+            const loanAmount = Math.max(0, price + notaryFees - down);
+            const mRate = (rate / 100) / 12;
+            const monthlyLoan = loanAmount > 0 ? (mRate > 0 ? (loanAmount * mRate) / (1 - Math.pow(1 + mRate, -months)) : loanAmount / months) : 0;
+            const monthlyTotal = monthlyLoan + extra;
+
+            const mItems = getMonthItems().filter(i => !i._movedOut);
+            const income = mItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const charges = mItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const capacity35 = Math.max(0, income * 0.35);
+            const debtRatio = income > 0 ? Math.round(((charges + monthlyTotal) / income) * 100) : (monthlyTotal > 0 ? 100 : 0);
+            const remainingLife = income - charges - monthlyTotal;
+
+            document.getElementById('proj-kpi-income').textContent = formatMoney(income);
+            document.getElementById('proj-kpi-charges').textContent = formatMoney(charges);
+            document.getElementById('proj-kpi-capacity').textContent = formatMoney(capacity35);
+            document.getElementById('proj-monthly-total').textContent = `${formatMoney(monthlyTotal)}/mois`;
+            document.getElementById('proj-monthly-breakdown').textContent = `Crédit : ${formatMoney(monthlyLoan)} + frais : ${formatMoney(extra)}`;
+            document.getElementById('proj-debt-ratio').textContent = `${debtRatio}%`;
+            document.getElementById('proj-debt-bar').style.width = `${Math.min(100, debtRatio)}%`;
+            document.getElementById('proj-debt-bar').className = `h-full rounded-full transition-all duration-500 ${debtRatio <= 33 ? 'bg-emerald-500' : (debtRatio <= 35 ? 'bg-amber-500' : 'bg-rose-500')}`;
+            document.getElementById('proj-remaining-life').textContent = formatMoney(remainingLife);
+            document.getElementById('proj-daily-life').textContent = `${formatMoney(remainingLife / 30)}/j`;
+
+            // Calcul indicatif du score d'acceptation bancaire
+            let score = 85;
+            if (income <= 0) score = 20;
+            else {
+                if (debtRatio > 35) score -= Math.min(55, (debtRatio - 35) * 3.5);
+                else if (debtRatio > 33) score -= 12;
+                else if (debtRatio <= 25) score += 8;
+                if (remainingLife < 400) score -= 15;
+                else if (remainingLife >= 900) score += 5;
+                const downPct = (price + notaryFees) > 0 ? (down / (price + notaryFees)) * 100 : 0;
+                if (downPct >= 10) score += 5;
+                else if (isHome && downPct < 5) score -= 12;
+            }
+            score = Math.max(10, Math.min(95, Math.round(score)));
+
+            const r = 38, c = 2 * Math.PI * r;
+            const ringColor = score >= 75 ? '#059669' : (score >= 45 ? '#f59e0b' : '#f43f5e');
+            document.getElementById('proj-score-svg').innerHTML = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11"></circle><circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringColor}" stroke-width="11" stroke-dasharray="${(score / 100) * c} ${c}" stroke-linecap="round"></circle>`;
+            document.getElementById('proj-score-pct').textContent = `${score}%`;
+
+            const pill = document.getElementById('proj-verdict-pill');
+            if (score >= 75) { pill.textContent = '✅ Chances élevées'; pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold'; }
+            else if (score >= 45) { pill.textContent = '⚠️ À défendre'; pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold'; }
+            else { pill.textContent = '🛑 Risque élevé'; pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold'; }
+
+            // Suivi d'épargne de l'apport
+            const saveTarget = Math.max(down, 1);
+            const savePct = down > 0 ? Math.min(100, Math.round((saved / saveTarget) * 100)) : 100;
+            const saveLeft = Math.max(0, down - saved);
+            document.getElementById('proj-save-pct').textContent = `${savePct}%`;
+            document.getElementById('proj-save-bar').style.width = `${savePct}%`;
+            document.getElementById('proj-save-hint').textContent = down <= 0 ? 'Aucun apport défini.' : (saveLeft <= 0 ? '🎉 Apport déjà réuni !' : `Il reste ${formatMoney(saveLeft)} à mettre de côté pour atteindre votre apport.`);
+
+            // Conseils personnalisés
+            const advice = [];
+            if (income <= 0) advice.push('Ajoutez vos revenus dans Compte Principal pour un calcul réel.');
+            if (debtRatio > 35) advice.push(`Votre endettement dépasse 35% (${debtRatio}%). Allonger la durée ou augmenter l'apport fera baisser la mensualité.`);
+            else if (debtRatio <= 33 && income > 0) advice.push('Votre taux d’endettement reste sous le seuil bancaire recommandé.');
+            if (isHome && down < (price + notaryFees) * 0.1) advice.push('Pour un achat immobilier, un apport couvrant au moins les frais de notaire (~10%) rassure fortement les banques.');
+            if (remainingLife < 400 && income > 0) advice.push(`Reste à vivre serré (${formatMoney(remainingLife)}). Gardez une marge de sécurité pour les imprévus.`);
+            if (!advice.length) advice.push('Votre projet semble équilibré par rapport à votre budget actuel.');
+            document.getElementById('proj-advice-list').innerHTML = advice.map(a => `<li class="flex items-start gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-2"><span class="text-emerald-600 font-black">•</span><span>${escapeHtml(a)}</span></li>`).join('');
+        }
 
         // ==================== PAUSE 24H / SIMULATEUR ====================
         function loadPause24() { return loadJSON(PAUSE24_KEY, []); }
