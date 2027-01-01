@@ -186,10 +186,9 @@
             </div>
         </section>
 
-        <!-- Filtres rapides -->
+        <!-- Filtres rapides (sans doublon Tout / À payer) -->
         <section class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 pr-2">
-            <button type="button" id="filter-all" onclick="setUnifiedFilter('all')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition cursor-pointer">Tout (0)</button>
-            <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">À payer (0)</button>
+            <button type="button" id="filter-unpaid" onclick="setUnifiedFilter('unpaid')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition cursor-pointer">À payer (0)</button>
             <button type="button" id="filter-paid" onclick="setUnifiedFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">Validées ✅ (0)</button>
             <button type="button" id="filter-postponed" onclick="setUnifiedFilter('postponed')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">Reportées (0)</button>
             <button type="button" id="filter-split" onclick="setUnifiedFilter('split')" class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer">💳 3x / 4x (0)</button>
@@ -1084,27 +1083,33 @@
         migrateLegacyPreviewKey('bf_v2_notes_cap', NOTES_KEY);
 
         const APP_RELEASE_NOTES = [
+            '✅ Onglet « À payer » par défaut (sans doublon) & « Validées ✅ » pour les factures réglées',
             '☁️ Code de sauvegarde BF-123456 connecté à Firebase Cloud Firestore (backups)',
             '🧭 Guide rapide à la première ouverture (avec bouton Passer)',
             '📱 Compatibilité mobile améliorée (2020 à aujourd’hui, dont Galaxy S25)',
-            '🐷 Ma Tirelire enrichie : retrait avec motif (Baguette, Timbre, Papiers…) + historique',
+            '🐷 Ma Tirelire enrichie : retrait avec motif + historique',
             '💾 Sauvegarde historique préservée à 100% (budgetflow_*_v1)',
             '🔔 Bannière de notification corrigée (fermeture instantanée au clic sur ✕)',
-            '⏳ Pause 24h enrichie : question « Est-ce que cet achat est réellement utile ? »',
-            '✨ Messages dynamiques harmonisés sur un ton clair et professionnel',
+            '⏳ Pause 24h enrichie : question d’utilité',
             '🎂 Profil enrichi : prénom + jour et mois de naissance'
         ];
 
         const CATEGORY_SUGGESTIONS = {
             'Logement / Loyer': ['Loyer', 'Appartement', 'Charges', 'Syndic', 'Parking', 'Autre'],
             'Assurance logement': ['Pacifica', 'Direct Assurance', 'AXA', 'MAIF', 'Macif', 'Autre'],
-            'Assurance automobile': ['Assurance Peugeot', 'Assurance laguna', 'Pacifica', 'Direct Assurance', 'AXA', 'MAIF', 'Macif', 'Autre'],
+            'Assurance automobile': ['Pacifica', 'Direct Assurance', 'AXA', 'MAIF', 'Macif', 'Autre'],
             'Électricité': ['EDF', 'Engie', 'TotalEnergies', 'Octopus Energy', 'Autre'],
             'Eau': ['Eau du Grand Lyon', 'Veolia', 'Suez', 'Saur', 'Eau de Paris', 'Autre'],
             'Gaz': ['Engie', 'TotalEnergies', 'Eni', 'EDF', 'Autre'],
             'Paiement en 3x / 4x': ['KLARNA', 'SCALAPAY', 'Younited', 'PayPal', 'Oney', 'Alma', 'Autre'],
             'École / Cantine': ['Cantine', 'Garderie', 'Périscolaire', 'Crèche', 'Scolarité', 'Fournitures', 'Autre'],
-            'Internet / Mobile': ['Bouygues', 'Bouygues Telecom TV', 'Bouygues Telecom enfant', 'Bouygues Telecom kevin', 'Orange', 'Free', 'SFR', 'Sosh', 'RED', 'Autre'],
+            'Internet / Mobile': [
+                'Bouygues Telecom Internet & TV', 'Bouygues Telecom Mobile',
+                'Orange Internet & TV', 'Orange Mobile',
+                'Free Internet & TV', 'Free Mobile',
+                'SFR Internet & TV', 'SFR Mobile',
+                'Sosh', 'RED', 'Autre'
+            ],
             'Abonnements': ['Netflix', 'Spotify', 'Disney+', 'Prime Video', 'Canal+', 'Autre'],
             'Courses': ['Lidl', 'Leclerc', 'Carrefour', 'Auchan', 'Intermarché', 'Autre'],
             'Revenu': ['France travail', 'Salaire', 'Prestation sociale', 'Virement', 'Autre'],
@@ -1123,7 +1128,7 @@
 
         let currentDate = new Date(2027, 0, 1);
         let activeAccountId = 'main';
-        let activeFilter = 'all';
+        let activeFilter = 'unpaid';
         let sortOrder = 'day_asc';
         let privacyMode = false;
         let operationsExpanded = true;
@@ -1262,6 +1267,15 @@
         }
 
         function isItemPaidForMonth(it, mk) { return (it.paidMonths && mk in it.paidMonths) ? Boolean(it.paidMonths[mk]) : (!it.recurring && !it.installmentTotal ? Boolean(it.paid) : false); }
+        function getPaidAtForMonth(it, mk) { return (it.paidAtMonths && it.paidAtMonths[mk]) ? it.paidAtMonths[mk] : (it.paidAt || ''); }
+        function formatPaidTimestamp(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return '';
+            const datePart = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+            const timePart = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            return `Validée le ${datePart} à ${timePart}`;
+        }
         function isSplitItem(it) {
             const cat = (it.category || '').toLowerCase();
             const name = (it.name || '').toLowerCase();
@@ -1284,14 +1298,14 @@
                 const diff = monthDiff(it.startMonth || it.month || vk, vk);
                 const totalInst = Number(it.installmentTotal || 0);
                 if (totalInst > 1) {
-                    if (diff >= 0 && diff < totalInst) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _movedOut: false, _installmentLabel: `${diff + 1}/${totalInst}`, _isSplit: true });
+                    if (diff >= 0 && diff < totalInst) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _paidAt: getPaidAtForMonth(it, vk), _movedOut: false, _installmentLabel: `${diff + 1} sur ${totalInst}`, _isSplit: true });
                     return;
                 }
                 if (it.recurring) {
-                    if (diff >= 0) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _movedOut: false, _isSplit: isSplitItem(it) });
+                    if (diff >= 0) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _paidAt: getPaidAtForMonth(it, vk), _movedOut: false, _isSplit: isSplitItem(it) });
                     return;
                 }
-                if (!it.month || it.month === vk) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _movedOut: false, _isSplit: isSplitItem(it) });
+                if (!it.month || it.month === vk) res.push({ ...it, _viewPaid: isItemPaidForMonth(it, vk), _paidAt: getPaidAtForMonth(it, vk), _movedOut: false, _isSplit: isSplitItem(it) });
             });
             return res;
         }
@@ -1350,21 +1364,19 @@
                 }
             }
 
-            const allCount       = monthItems.filter(i => !i._movedOut).length;
             const unpaidCount    = activeItems.filter(i => i.type !== 'income' && !i._viewPaid).length;
             const paidCount      = activeItems.filter(i => i._viewPaid).length;
             const postponedCount = monthItems.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)')).length;
             const splitCount     = activeItems.filter(i => i.type !== 'income' && i._isSplit && !i._viewPaid).length;
             const incomeCount    = activeItems.filter(i => i.type === 'income').length;
 
-            document.getElementById('filter-all').textContent       = `Tout (${allCount})`;
             document.getElementById('filter-unpaid').textContent    = `À payer (${unpaidCount})`;
             document.getElementById('filter-paid').textContent      = `Validées ✅ (${paidCount})`;
             document.getElementById('filter-postponed').textContent = `Reportées (${postponedCount})`;
             document.getElementById('filter-split').textContent     = `💳 3x / 4x (${splitCount})`;
             document.getElementById('filter-income').textContent    = `Revenus (${incomeCount})`;
 
-            ['all', 'unpaid', 'paid', 'postponed', 'split', 'income'].forEach(s => {
+            ['unpaid', 'paid', 'postponed', 'split', 'income'].forEach(s => {
                 const btn = document.getElementById(`filter-${s}`);
                 if (!btn) return;
                 btn.className = s === activeFilter
@@ -1471,12 +1483,11 @@
             const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
             let filtered = getMonthItems();
 
-            if (activeFilter === 'all') filtered = filtered.filter(i => !i._movedOut);
-            else if (activeFilter === 'unpaid') filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
-            else if (activeFilter === 'paid') filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
+            if (activeFilter === 'paid') filtered = filtered.filter(i => i._viewPaid && !i._movedOut);
             else if (activeFilter === 'postponed') filtered = filtered.filter(i => i._movedOut || i.postponed || (i.name || '').toLowerCase().includes('(reportée)'));
             else if (activeFilter === 'split') filtered = filtered.filter(i => i.type !== 'income' && i._isSplit && !i._viewPaid && !i._movedOut);
             else if (activeFilter === 'income') filtered = filtered.filter(i => i.type === 'income' && !i._movedOut);
+            else filtered = filtered.filter(i => i.type !== 'income' && !i._viewPaid && !i._movedOut);
 
             if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query) || (i.category || '').toLowerCase().includes(query));
 
@@ -1501,7 +1512,7 @@
             if (collapsedBar) collapsedBar.classList.add('hidden');
 
             if (!filtered.length) {
-                listEl.innerHTML = `<div class="bg-white/90 rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">${activeFilter === 'paid' ? 'Aucune facture validée pour le moment.<br>Cochez la case à gauche pour la ranger ici.' : 'Aucune opération pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une.'}</div>`;
+                listEl.innerHTML = `<div class="bg-white/90 rounded-2xl border border-dashed border-emerald-300 p-6 text-center text-xs text-slate-500 font-semibold">${activeFilter === 'paid' ? 'Aucune facture validée pour le moment.<br>Cochez la case à gauche pour la ranger ici.' : 'Aucune facture à payer pour ce filtre.<br>Appuyez sur <strong>+</strong> pour en ajouter une.'}</div>`;
                 return;
             }
             const mShort = getCurrentMonthShortName();
@@ -1510,22 +1521,39 @@
                 const safeId = String(it.id).replace(/'/g, "\\'");
                 const cleanName = (it.name || '').replace(/\s*\(reportée\)/gi, '').trim();
                 const theme = getOperationTheme(it);
-                const instBadge = (!isMovedOut && it._installmentLabel) ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">${it._installmentLabel}</span>` : '';
+                const instBadge = (!isMovedOut && it._installmentLabel) ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[9px] font-extrabold shadow-sm whitespace-nowrap">${it._installmentLabel}</span>` : '';
                 const recText = (!isMovedOut && it.recurring) ? ' • ↻ Mensuel' : '';
-                const postText = isMovedOut ? ' • → Reportée' : (it.postponed ? ' • Reportée' : '');
-                const amountPillCls = isMovedOut ? 'bg-slate-100 text-slate-400' : (isInc ? 'bg-emerald-100/80 text-emerald-800' : 'bg-rose-50/90 text-rose-700 border border-rose-200/60');
+                const isPostponed = Boolean(it.postponed) || (Array.isArray(it.skippedMonths) && it.skippedMonths.includes(getMonthKey(currentDate))) || (it.name || '').toLowerCase().includes('(reportée)');
+                const postText = isMovedOut ? ' • → Reportée' : (isPostponed ? ' • Reportée' : '');
+                const isPaidView = activeFilter === 'paid' || (it._viewPaid && !isMovedOut);
+                const paidStamp = formatPaidTimestamp(it._paidAt);
+                const subLineText = (activeFilter === 'paid' && paidStamp)
+                    ? paidStamp
+                    : `${escapeHtml(it.category || 'Autre')} • Le ${it.day || 1} ${mShort}${recText}${postText}`;
+
+                const cardCls = isPostponed
+                    ? 'bg-gradient-to-r from-orange-100/95 via-red-50/85 to-white border-orange-300 ring-1 ring-orange-200/80'
+                    : (isPaidView ? 'bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-white border-emerald-300/90' : theme.card);
+                const avatarCls = isPostponed
+                    ? 'bg-orange-100 text-orange-800 border-orange-300'
+                    : theme.avatar;
+                const amountPillCls = isMovedOut ? 'bg-slate-100 text-slate-400' : (isInc ? 'bg-emerald-100/80 text-emerald-800' : (isPostponed ? 'bg-orange-100 text-orange-800 border border-orange-300' : (isPaidView ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-50/90 text-rose-700 border border-rose-200/60')));
+                const postponedTopBadge = isPostponed
+                    ? `<div class="mb-1 flex items-center"><span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-extrabold shadow-sm">⚠️ Reportée</span></div>`
+                    : '';
 
                 return `
-                    <div class="${theme.card} rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-2 transition ${isMovedOut ? 'opacity-65' : ''}">
+                    <div class="${cardCls} rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-2 transition ${isMovedOut ? 'opacity-65' : ''}">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <input type="checkbox" ${it._viewPaid ? 'checked' : ''} ${isMovedOut ? 'disabled' : ''} onchange="togglePaid('${safeId}')" class="w-4 h-4 accent-emerald-600 rounded flex-shrink-0 cursor-pointer">
                             <div onclick="openEditModal('${safeId}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                                <span class="w-9 h-9 rounded-2xl border ${theme.avatar} text-base flex items-center justify-center flex-shrink-0">${theme.icon}</span>
+                                <span class="w-9 h-9 rounded-2xl border ${avatarCls} text-base flex items-center justify-center flex-shrink-0">${isPostponed ? '⚠️' : theme.icon}</span>
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate flex items-center ${it._viewPaid || isMovedOut ? 'line-through opacity-60' : ''}">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shadow-sm truncate">${escapeHtml(cleanName)}</span>${instBadge}
+                                    ${postponedTopBadge}
+                                    <p class="truncate flex items-center ${isMovedOut ? 'line-through opacity-60' : ''}">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${isPostponed ? 'bg-orange-600' : 'bg-emerald-600'} text-white text-[11px] font-extrabold shadow-sm truncate">${escapeHtml(cleanName)}</span>${instBadge}
                                     </p>
-                                    <p class="text-[10px] text-slate-500 truncate mt-0.5 font-semibold">${isMovedOut ? 'Déplacée • appuyez pour annuler' : `${escapeHtml(it.category || 'Autre')} • Le ${it.day || 1} ${mShort}${recText}${postText}`}</p>
+                                    <p class="text-[10px] ${isPostponed ? 'text-orange-800/90 font-semibold' : (activeFilter === 'paid' && paidStamp ? 'text-emerald-700 font-semibold' : 'text-slate-500 font-medium')} truncate mt-0.5">${subLineText}</p>
                                 </div>
                             </div>
                         </div>
@@ -1765,13 +1793,23 @@
         function clearAndCollapseSearch() { document.getElementById('search-input').value = ''; document.getElementById('search-clear-btn')?.classList.add('hidden'); renderList(); }
 
         function togglePaid(id) {
-            const it = items.find(i => i.id === id); if (!it) return;
+            const it = items.find(i => String(i.id) === String(id)); if (!it) return;
             const k = getMonthKey(currentDate);
-            it.paidMonths = it.paidMonths || {};
+            if (!it.paidMonths || typeof it.paidMonths !== 'object') it.paidMonths = {};
+            if (!it.paidAtMonths || typeof it.paidAtMonths !== 'object') it.paidAtMonths = {};
             const nextVal = !isItemPaidForMonth(it, k);
             it.paidMonths[k] = nextVal;
+            if (nextVal) {
+                const nowIso = new Date().toISOString();
+                it.paidAtMonths[k] = nowIso;
+                if (!it.recurring && !it.installmentTotal) it.paidAt = nowIso;
+            } else {
+                delete it.paidAtMonths[k];
+                if (!it.recurring && !it.installmentTotal) delete it.paidAt;
+            }
             if (!it.recurring && !it.installmentTotal) it.paid = nextVal;
             saveJSON(STORAGE_KEY, items);
+            try { saveBfSnapshotForCode(getOrCreateBfCode()); } catch (e) {}
             showToast(nextVal ? `✅ ${it.name} validée` : `↩️ ${it.name} remise à payer`);
             renderAll();
         }
@@ -1826,7 +1864,7 @@
             const freq = document.getElementById('op-frequency').value;
             if (!name || isNaN(amount)) return;
             const mk = getMonthKey(currentDate);
-            items.push({ id: 'op_' + Date.now(), accountId: 'main', type, name, amount, day, category, paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: freq === 'recurring', installmentTotal: ['2','3','4'].includes(freq) ? Number(freq) : 0 });
+            items.push({ id: 'op_' + Date.now(), accountId: 'main', type, name, amount, day, category, paidMonths: {}, paidAtMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: freq === 'recurring', installmentTotal: ['2','3','4'].includes(freq) ? Number(freq) : 0 });
             saveJSON(STORAGE_KEY, items); e.target.reset(); closeModal('add-modal'); renderAll(); showToast(`✅ « ${name} » ajoutée`);
         }
         function openEditModal(id) {
@@ -2131,7 +2169,7 @@
             if (isNaN(total) || total <= 0) return;
             const split = Number(document.querySelector('input[name="afford-split"]:checked')?.value || '1');
             const mk = getMonthKey(currentDate);
-            items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name, amount: Number((total / split).toFixed(2)), day: 1, category: split > 1 ? 'Paiement en 3x / 4x' : 'Autre', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: split > 1 ? split : 0 });
+            items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name, amount: Number((total / split).toFixed(2)), day: 1, category: split > 1 ? 'Paiement en 3x / 4x' : 'Autre', paidMonths: {}, paidAtMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: split > 1 ? split : 0 });
             saveJSON(STORAGE_KEY, items); closeModal('afford-modal'); renderAll(); showToast(`✅ « ${name} » ajouté`);
         }
 
@@ -2241,12 +2279,12 @@
         function sendNoteTotalToBudgetFlow() {
             const n = notesList.find(x => x.id === currentNoteId), tot = getNoteTotal(n); if (!n || tot <= 0) return;
             const mk = getMonthKey(currentDate);
-            items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name: n.title || 'Courses', amount: Number(tot.toFixed(2)), day: 1, category: 'Courses', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 });
+            items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name: n.title || 'Courses', amount: Number(tot.toFixed(2)), day: 1, category: 'Courses', paidMonths: {}, paidAtMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 });
             saveJSON(STORAGE_KEY, items); closeModal('tools-modal'); renderAll(); showToast(`✅ ${formatMoney(tot)} ajouté`);
         }
         function setQuickPromo(p) { document.getElementById('promo-percent-input').value = p; updatePromoCalc(); }
         function updatePromoCalc() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'), sv = pr * (pc / 100); document.getElementById('promo-final-price').textContent = formatMoney(pr - sv); document.getElementById('promo-saved-badge').textContent = `💰 Économie : ${formatMoney(sv)}`; }
-        function addPromoPurchaseToBudget() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'); if (pr > 0) { const mk = getMonthKey(currentDate); items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name: `Promo -${pc}%`, amount: Number((pr * (1 - pc / 100)).toFixed(2)), day: 1, category: 'Autre', paidMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 }); saveJSON(STORAGE_KEY, items); closeModal('tools-modal'); renderAll(); } }
+        function addPromoPurchaseToBudget() { const pr = parseFloat(document.getElementById('promo-price-input').value || '0'), pc = parseFloat(document.getElementById('promo-percent-input').value || '0'); if (pr > 0) { const mk = getMonthKey(currentDate); items.push({ id: 'op_' + Date.now(), accountId: 'main', type: 'expense', name: `Promo -${pc}%`, amount: Number((pr * (1 - pc / 100)).toFixed(2)), day: 1, category: 'Autre', paidMonths: {}, paidAtMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: false, installmentTotal: 0 }); saveJSON(STORAGE_KEY, items); closeModal('tools-modal'); renderAll(); } }
         function normQty(q, u) { return (u === 'g' || u === 'ml') ? q / 1000 : q; }
         function updateUnitCompare() {
             const pA = parseFloat(document.getElementById('cmp-price-a').value || '0'), qA = parseFloat(document.getElementById('cmp-qty-a').value || '0'), uA = document.getElementById('cmp-unit-a').value;
