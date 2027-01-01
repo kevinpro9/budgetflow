@@ -218,6 +218,8 @@
             <span class="text-xs font-extrabold text-emerald-700">Afficher ▾</span>
         </div>
 
+        <section id="pending-refunds-section" class="hidden space-y-2"></section>
+
         <section id="operations-list" class="space-y-2.5"></section>
 
         <section id="pause24-banner-section" class="hidden space-y-2"></section>
@@ -933,6 +935,27 @@
                     </button>
                     <div id="add-cat-menu" class="hidden rounded-2xl bg-white border border-emerald-200 shadow-lg p-1.5 max-h-52 overflow-y-auto no-scrollbar space-y-1"></div>
                 </div>
+                <div id="add-refund-options" class="hidden space-y-2 bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3">
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Type de remboursement</p>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="selectRefundSource('Magasin')" id="refund-src-Magasin" class="py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-[10px] font-extrabold cursor-pointer">🛍️ Magasin</button>
+                            <button type="button" onclick="selectRefundSource('Internet')" id="refund-src-Internet" class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[10px] font-bold cursor-pointer">📦 Internet</button>
+                            <button type="button" onclick="selectRefundSource('Assurance')" id="refund-src-Assurance" class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[10px] font-bold cursor-pointer">🛡️ Assurance</button>
+                            <button type="button" onclick="selectRefundSource('Autre')" id="refund-src-Autre" class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[10px] font-bold cursor-pointer">🏛️ Autre</button>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Délai estimé</p>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" onclick="selectRefundDelay('1–2 sem.')" id="refund-delay-1–2 sem." class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[9.5px] font-bold cursor-pointer">1–2 sem.</button>
+                            <button type="button" onclick="selectRefundDelay('1 mois')" id="refund-delay-1 mois" class="py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-[9.5px] font-extrabold cursor-pointer">1 mois</button>
+                            <button type="button" onclick="selectRefundDelay('2 mois')" id="refund-delay-2 mois" class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[9.5px] font-bold cursor-pointer">2 mois</button>
+                            <button type="button" onclick="selectRefundDelay('3 mois')" id="refund-delay-3 mois" class="py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[9.5px] font-bold cursor-pointer">3 mois</button>
+                        </div>
+                    </div>
+                    <p class="text-[9.5px] font-semibold text-amber-800/90 leading-snug">⏳ Non compté dans votre Reste à vivre tant que vous ne l’avez pas coché comme reçu.</p>
+                </div>
                 <div id="add-cat-suggestions-wrap" class="hidden space-y-1.5 bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/70">
                     <p class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Suggestions rapides (1 tap)</p>
                     <div id="add-cat-suggestions" class="flex flex-wrap gap-1.5"></div>
@@ -1259,6 +1282,7 @@
         const BF_SNAPSHOTS_KEY   = 'budgetflow_bf_snapshots_v1';
         const ONBOARDING_KEY     = 'budgetflow_onboarding_done_v1';
         const PROJECT_KEY        = 'budgetflow_project_v1';
+        const REFUNDS_KEY        = 'budgetflow_pending_refunds_v1';
         const CATEGORY_OPTIONS = [
             { value: 'Logement / Loyer', label: '🏠 Logement / Loyer' },
             { value: 'Assurance logement', label: '🏠 Assurance logement' },
@@ -1272,6 +1296,7 @@
             { value: 'Abonnements', label: '📺 Abonnements' },
             { value: 'Courses', label: '🛒 Courses' },
             { value: 'Revenu', label: '💰 Revenu' },
+            { value: 'Remboursement attendu', label: '⏳ Remboursement attendu' },
             { value: 'Autre', label: '📌 Autre' }
         ];
 
@@ -1294,6 +1319,7 @@
             'Abonnements': ['Netflix', 'Spotify', 'Disney+', 'Prime Video', 'Canal+', 'Autre'],
             'Courses': ['Lidl', 'Leclerc', 'Carrefour', 'Auchan', 'Intermarché', 'Autre'],
             'Revenu': ['France travail', 'Salaire', 'Prestation sociale', 'Virement', 'Autre'],
+            'Remboursement attendu': ['Retour magasin', 'Colis internet', 'Sinistre assurance', 'Mutuelle', 'Caution', 'Autre'],
             'Autre': ['Tenu compte', 'Frais bancaires', 'Impôts', 'Mutuelle', 'Santé', 'Cadeaux', 'Autre']
         };
 
@@ -1356,81 +1382,179 @@
         if (!Array.isArray(notesList)) notesList = [];
         let currentNoteId = null;
 
-        function formatMoney(val) {
-            return privacyMode ? '•••• €' : Number(val || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        let pendingRefunds = loadJSON(REFUNDS_KEY, []);
+        if (!Array.isArray(pendingRefunds)) pendingRefunds = [];
+        let selectedRefundSource = 'Magasin';
+        let selectedRefundDelay = '1 mois';
+
+        function selectRefundSource(src) {
+            selectedRefundSource = src;
+            ['Magasin', 'Internet', 'Assurance', 'Autre'].forEach(s => {
+                const btn = document.getElementById('refund-src-' + s);
+                if (!btn) return;
+                btn.className = s === src
+                    ? 'py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-[10px] font-extrabold cursor-pointer'
+                    : 'py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[10px] font-bold cursor-pointer';
+            });
         }
-        function getMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
-        function getCurrentMonthName() { return currentDate.toLocaleDateString('fr-FR', { month: 'long' }); }
-        function getCurrentMonthShortName() { return currentDate.toLocaleDateString('fr-FR', { month: 'short' }); }
-        function monthDiff(f, t) { const [fy, fm] = f.split('-').map(Number), [ty, tm] = t.split('-').map(Number); return (ty - fy) * 12 + (tm - fm); }
-        function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+        function selectRefundDelay(delay) {
+            selectedRefundDelay = delay;
+            ['1–2 sem.', '1 mois', '2 mois', '3 mois'].forEach(d => {
+                const btn = document.getElementById('refund-delay-' + d);
+                if (!btn) return;
+                btn.className = d === delay
+                    ? 'py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-[9.5px] font-extrabold cursor-pointer'
+                    : 'py-1.5 rounded-xl border border-amber-200 bg-white text-amber-900 text-[9.5px] font-bold cursor-pointer';
+            });
+        }
+        function syncRefundOptionsVisibility(mode) {
+            if (mode !== 'add') return;
+            const cat = document.getElementById('op-category')?.value || '';
+            const isRefund = cat === 'Remboursement attendu';
+            document.getElementById('add-refund-options')?.classList.toggle('hidden', !isRefund);
+            const btn = document.getElementById('add-op-submit-btn');
+            if (!btn) return;
+            if (isRefund) {
+                btn.textContent = '⏳ Enregistrer le remboursement attendu';
+            } else {
+                const t = document.querySelector('input[name="op-type"]:checked')?.value || 'expense';
+                btn.textContent = t === 'income' ? '+ Ajouter le revenu' : '+ Ajouter la facture';
+            }
+        }
+        function formatMoney(v) {
+            if (privacyMode) return '••,•• €';
+            const n = Number(v || 0);
+            return (isNaN(n) ? 0 : n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function getMonthKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function monthDiff(fromKey, toKey) {
+            const [fy, fm] = String(fromKey || '').split('-').map(Number);
+            const [ty, tm] = String(toKey || '').split('-').map(Number);
+            if (!fy || !fm || !ty || !tm) return 0;
+            return (ty - fy) * 12 + (tm - fm);
+        }
+        function getCurrentMonthName() {
+            return currentDate.toLocaleDateString('fr-FR', { month: 'long' });
+        }
+        function getCurrentMonthShortName() {
+            return currentDate.toLocaleDateString('fr-FR', { month: 'short' });
+        }
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
         function showToast(msg) {
-            const el = document.getElementById('app-toast'); if (!el) return;
-            el.textContent = msg; el.classList.remove('hidden');
-            clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+            const t = document.getElementById('app-toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._bfToastTimer);
+            window._bfToastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
         }
-        function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
-        function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
-
-        // Son doux de notification (Web Audio API, sans fichier externe)
-        let bfAudioCtx = null;
-        function playNotifSound() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                if (!bfAudioCtx) bfAudioCtx = new AudioCtx();
-                if (bfAudioCtx.state === 'suspended') bfAudioCtx.resume();
-                const now = bfAudioCtx.currentTime;
-                const notes = [880, 1174.66]; // La5 -> Ré6 (carillon doux)
-                notes.forEach((freq, idx) => {
-                    const osc = bfAudioCtx.createOscillator();
-                    const gain = bfAudioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-                    gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
-                    osc.connect(gain);
-                    gain.connect(bfAudioCtx.destination);
-                    osc.start(now + idx * 0.11);
-                    osc.stop(now + idx * 0.11 + 0.38);
-                });
-            } catch (e) {}
-        }
-
-        function showInAppBanner(icon, title, body, duration = 6000) {
-            const banner = document.getElementById('inapp-notif-banner'); if (!banner) return;
+        function showInAppBanner(icon, title, body, duration = 5000) {
+            const b = document.getElementById('inapp-notif-banner');
+            if (!b) return;
             document.getElementById('inapp-notif-icon').textContent = icon || '🔔';
             document.getElementById('inapp-notif-title').textContent = title || 'BudgetFlow';
             document.getElementById('inapp-notif-body').textContent = body || '';
-            banner.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
-            banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
-            playNotifSound();
-            if (inAppBannerTimer) clearTimeout(inAppBannerTimer);
-            if (duration > 0) inAppBannerTimer = setTimeout(hideInAppBanner, duration);
+            b.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+            clearTimeout(inAppBannerTimer);
+            inAppBannerTimer = setTimeout(hideInAppBanner, duration);
         }
         function hideInAppBanner() {
-            const banner = document.getElementById('inapp-notif-banner'); if (!banner) return;
-            if (inAppBannerTimer) { clearTimeout(inAppBannerTimer); inAppBannerTimer = null; }
-            banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-            banner.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
+            const b = document.getElementById('inapp-notif-banner');
+            if (b) b.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
         }
-
-        // ==================== SÉLECTEUR DE CATÉGORIES PERSONNALISÉ ====================
         function syncCategoryPickerUI(mode, val) {
-            const safeVal = CATEGORY_OPTIONS.some(o => o.value === val) ? val : 'Autre';
-            const input = document.getElementById(mode === 'add' ? 'op-category' : 'edit-op-category');
-            const labelEl = document.getElementById(`${mode}-cat-trigger-label`);
+            const hiddenId = mode === 'add' ? 'op-category' : 'edit-op-category';
+            const hidden = document.getElementById(hiddenId);
+            const opt = CATEGORY_OPTIONS.find(o => o.value === val) || CATEGORY_OPTIONS[CATEGORY_OPTIONS.length - 1];
+            if (hidden) hidden.value = opt.value;
+            const lbl = document.getElementById(`${mode}-cat-trigger-label`);
+            if (lbl) lbl.textContent = opt.label;
             const menuEl = document.getElementById(`${mode}-cat-menu`);
-            const found = CATEGORY_OPTIONS.find(o => o.value === safeVal) || CATEGORY_OPTIONS[CATEGORY_OPTIONS.length - 1];
-            if (input) input.value = safeVal;
-            if (labelEl) labelEl.textContent = found.label;
             if (menuEl) {
                 menuEl.innerHTML = CATEGORY_OPTIONS.map(o => {
-                    const active = o.value === safeVal;
-                    return `<button type="button" onclick="selectCustomCategory('${mode}','${o.value.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition cursor-pointer ${active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white hover:bg-emerald-50 text-emerald-950'}"><span>${escapeHtml(o.label)}</span>${active ? '<span class="text-[11px] font-black">✓</span>' : ''}</button>`;
+                    const active = o.value === opt.value;
+                    return `<button type="button" onclick="selectCustomCategory('${mode}','${o.value.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${active ? 'bg-emerald-600 text-white' : 'text-slate-700 hover:bg-emerald-50'}">${escapeHtml(o.label)}</button>`;
                 }).join('');
             }
+        }
+        function renderPendingRefunds() {
+            const sec = document.getElementById('pending-refunds-section');
+            if (!sec) return;
+            if (!Array.isArray(pendingRefunds) || !pendingRefunds.length) {
+                sec.classList.add('hidden');
+                sec.innerHTML = '';
+                return;
+            }
+            const iconMap = { Magasin: '🛍️', Internet: '📦', Assurance: '🛡️', Autre: '🏛️' };
+            sec.classList.remove('hidden');
+            sec.innerHTML = pendingRefunds.map(r => {
+                const safeId = String(r.id).replace(/'/g, "\\'");
+                const icon = iconMap[r.source] || '⏳';
+                return `<div class="bg-amber-50/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">${icon} Remboursement attendu</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white border border-amber-200 text-[9px] font-bold text-amber-900">${escapeHtml(r.delay || '1 mois')}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(r.name)} • <span class="text-emerald-700 tabular-nums">+ ${formatMoney(r.amount)}</span></p>
+                        <p class="text-[9.5px] font-semibold text-amber-800/80">Non inclus dans votre Reste à vivre</p>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="markRefundReceived('${safeId}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold cursor-pointer">✅ Reçu</button>
+                        <button type="button" onclick="deletePendingRefund('${safeId}')" class="w-6 h-6 rounded-full hover:bg-rose-100 text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function markRefundReceived(id) {
+            const ref = pendingRefunds.find(r => String(r.id) === String(id));
+            if (!ref) return;
+            const mk = getMonthKey(currentDate);
+            const today = new Date().getDate();
+            items.push({
+                id: 'op_' + Date.now(),
+                accountId: 'main',
+                type: 'income',
+                name: ref.name,
+                amount: Number(ref.amount || 0),
+                day: Math.min(31, Math.max(1, today)),
+                category: 'Revenu',
+                paidMonths: { [mk]: true },
+                paidAtMonths: { [mk]: new Date().toISOString() },
+                skippedMonths: [],
+                postponed: false,
+                month: mk,
+                startMonth: mk,
+                recurring: false,
+                installmentTotal: 0
+            });
+            pendingRefunds = pendingRefunds.filter(r => String(r.id) !== String(id));
+            saveJSON(STORAGE_KEY, items);
+            saveJSON(REFUNDS_KEY, pendingRefunds);
+            renderAll();
+            showToast(`✅ +${formatMoney(ref.amount)} ajouté à vos revenus`);
+        }
+        function deletePendingRefund(id) {
+            pendingRefunds = pendingRefunds.filter(r => String(r.id) !== String(id));
+            saveJSON(REFUNDS_KEY, pendingRefunds);
+            renderPendingRefunds();
+            showToast('🗑️ Remboursement attendu supprimé');
         }
         function toggleCategoryMenu(mode) {
             const menuEl = document.getElementById(`${mode}-cat-menu`); if (!menuEl) return;
@@ -1442,6 +1566,7 @@
             syncCategoryPickerUI(mode, val);
             document.getElementById(`${mode}-cat-menu`)?.classList.add('hidden');
             renderCategorySuggestions(mode, val);
+            if (mode === 'add') syncRefundOptionsVisibility('add');
         }
 
         function renderCategorySuggestions(mode, cat) {
@@ -1653,7 +1778,7 @@
                 btn.className = s === activeFilter ? 'px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm flex-shrink-0 transition cursor-pointer' : 'px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-600 border border-emerald-200/80 text-xs font-bold flex-shrink-0 transition cursor-pointer';
             });
 
-            renderList(); renderPause24Banner(); renderDashboard(expenses, totalExpense, ratio); renderSmartTip(remaining, totalIncome, expenses, startingBalance);
+            renderPendingRefunds(); renderList(); renderPause24Banner(); renderDashboard(expenses, totalExpense, ratio); renderSmartTip(remaining, totalIncome, expenses, startingBalance);
         }
 
         function getSmartTips(remaining, totalIncome, expenses, startingBalance) {
@@ -1904,6 +2029,7 @@
             document.getElementById('add-cat-menu')?.classList.add('hidden');
             syncCategoryPickerUI('add', document.getElementById('op-category')?.value || 'Logement / Loyer');
             syncAddModalTypeUI();
+            syncRefundOptionsVisibility('add');
             renderCategorySuggestions('add', document.getElementById('op-category')?.value || 'Logement / Loyer');
             openModal('add-modal');
         }
@@ -1911,6 +2037,7 @@
             const t = document.querySelector('input[name="op-type"]:checked')?.value || 'expense';
             document.getElementById('add-op-submit-btn').textContent = t === 'income' ? '+ Ajouter le revenu' : '+ Ajouter la facture';
             if (t === 'income') { syncCategoryPickerUI('add', 'Revenu'); renderCategorySuggestions('add', 'Revenu'); }
+            syncRefundOptionsVisibility('add');
         }
         function selectAddFrequency(val) {
             document.getElementById('op-frequency').value = val;
@@ -1923,7 +2050,25 @@
             const type = document.querySelector('input[name="op-type"]:checked').value, name = document.getElementById('op-name').value.trim();
             const amount = parseFloat(document.getElementById('op-amount').value), day = Math.min(31, Math.max(1, parseInt(document.getElementById('op-day').value, 10) || 1));
             const category = document.getElementById('op-category').value, freq = document.getElementById('op-frequency').value;
-            if (!name || isNaN(amount)) return; const mk = getMonthKey(currentDate);
+            if (!name || isNaN(amount)) return;
+            if (category === 'Remboursement attendu') {
+                pendingRefunds.unshift({
+                    id: 'ref_' + Date.now(),
+                    name,
+                    amount: Number(amount.toFixed(2)),
+                    source: selectedRefundSource || 'Magasin',
+                    delay: selectedRefundDelay || '1 mois',
+                    createdAt: Date.now()
+                });
+                saveJSON(REFUNDS_KEY, pendingRefunds);
+                e.target.reset();
+                document.getElementById('add-refund-options')?.classList.add('hidden');
+                closeModal('add-modal');
+                renderPendingRefunds();
+                showToast(`⏳ Remboursement attendu enregistré (${selectedRefundDelay})`);
+                return;
+            }
+            const mk = getMonthKey(currentDate);
             items.push({ id: 'op_' + Date.now(), accountId: 'main', type, name, amount, day, category, paidMonths: {}, paidAtMonths: {}, skippedMonths: [], postponed: false, month: mk, startMonth: mk, recurring: freq === 'recurring', installmentTotal: ['2','3','4'].includes(freq) ? Number(freq) : 0 });
             saveJSON(STORAGE_KEY, items); e.target.reset(); closeModal('add-modal'); renderAll(); showToast(`✅ « ${name} » ajoutée`);
         }
