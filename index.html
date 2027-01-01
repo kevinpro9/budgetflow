@@ -396,7 +396,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block space-y-1">
                         <span id="proj-duration-label" class="text-[10px] font-bold text-slate-500">Durée (mois)</span>
-                        <input type="number" step="1" min="6" max="360" id="proj-duration" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                        <input type="number" step="1" min="0" max="360" id="proj-duration" oninput="updateProjectSimulation()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                     </label>
                     <label class="block space-y-1">
                         <span class="text-[10px] font-bold text-slate-500 flex items-center justify-between gap-1">
@@ -422,6 +422,7 @@
                 <p id="proj-notary-hint" class="hidden text-[10.5px] font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 rounded-xl px-3 py-2"></p>
 
                 <button type="button" onclick="analyzeProjectAndScroll()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold shadow-sm active:scale-[0.99] transition cursor-pointer">📋 Analyser mon projet</button>
+                <button type="button" onclick="saveCurrentProjectToList()" class="w-full py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold shadow-sm active:scale-[0.99] transition cursor-pointer">💾 Enregistrer ce projet</button>
             </section>
 
             <!-- Dashboard & Score d'acceptation -->
@@ -479,6 +480,15 @@
                 <p class="text-[9.5px] text-slate-400 leading-snug italic">Estimation indicative basée sur les critères usuels en France (taux d'endettement ≤ 35 %, reste à vivre et apport). Les banques étudient aussi votre contrat, ancienneté et tenue de compte.</p>
             </section>
         </div>
+
+        <!-- Projets enregistrés (suivi d'évolution en direct selon le Compte Principal) -->
+        <section id="saved-projects-section" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">📌 Mes projets enregistrés</h3>
+                <span id="saved-projects-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">0</span>
+            </div>
+            <div id="saved-projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </section>
     </main>
 
     <button type="button" onclick="handleFabClick()" id="fab-btn" style="bottom: max(1.25rem, env(safe-area-inset-bottom)); right: max(1.25rem, env(safe-area-inset-right));" class="fixed w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-3xl font-light shadow-xl shadow-emerald-600/30 flex items-center justify-center z-30 transition cursor-pointer">+</button>
@@ -1282,6 +1292,7 @@
         const BF_SNAPSHOTS_KEY   = 'budgetflow_bf_snapshots_v1';
         const ONBOARDING_KEY     = 'budgetflow_onboarding_done_v1';
         const PROJECT_KEY        = 'budgetflow_project_v1';
+        const SAVED_PROJECTS_KEY = 'budgetflow_saved_projects_v1';
         const REFUNDS_KEY        = 'budgetflow_pending_refunds_v1';
         const CATEGORY_OPTIONS = [
             { value: 'Logement / Loyer', label: '🏠 Logement / Loyer' },
@@ -1384,6 +1395,8 @@
 
         let pendingRefunds = loadJSON(REFUNDS_KEY, []);
         if (!Array.isArray(pendingRefunds)) pendingRefunds = [];
+        let savedProjects = loadJSON(SAVED_PROJECTS_KEY, []);
+        if (!Array.isArray(savedProjects)) savedProjects = [];
         let selectedRefundSource = 'Magasin';
         let selectedRefundDelay = '1 mois';
 
@@ -2213,12 +2226,12 @@
         let projectState = loadJSON(PROJECT_KEY, {
             type: 'car',
             condition: 'used',
-            name: 'Mon projet automobile',
-            price: 15000,
-            downpayment: 2000,
-            duration: 60,
-            rate: 5.2,
-            extra: 90,
+            name: '',
+            price: 0,
+            downpayment: 0,
+            duration: 0,
+            rate: 0,
+            extra: 0,
             saved: 0
         });
         function saveProjectState() {
@@ -2271,21 +2284,13 @@
         }
         function setProjectType(type) {
             projectState.type = type;
-            if (type === 'home') {
-                projectState.name = projectState.name && !projectState.name.toLowerCase().includes('voiture') && !projectState.name.toLowerCase().includes('véhicule') && !projectState.name.toLowerCase().includes('automobile') ? projectState.name : 'Mon achat immobilier';
-                projectState.price = 180000;
-                projectState.downpayment = 20000;
-                projectState.duration = 20;
-                projectState.rate = 3.6;
-                projectState.extra = 120;
-            } else {
-                projectState.name = projectState.name && !projectState.name.toLowerCase().includes('immobilier') ? projectState.name : 'Mon projet automobile';
-                projectState.price = 15000;
-                projectState.downpayment = 2000;
-                projectState.duration = 60;
-                projectState.rate = 5.2;
-                projectState.extra = 90;
-            }
+            projectState.name = '';
+            projectState.price = 0;
+            projectState.downpayment = 0;
+            projectState.duration = 0;
+            projectState.rate = 0;
+            projectState.extra = 0;
+            projectState.saved = 0;
             saveJSON(PROJECT_KEY, projectState);
             renderProjectsView();
         }
@@ -2298,22 +2303,151 @@
             if (rateHint) rateHint.textContent = isHome ? 'Moyenne immo : 3,6 % (si vous ne savez pas)' : 'Moyenne automobile : 5,2 % (si vous ne savez pas)';
             document.getElementById('proj-condition').value = projectState.condition || 'used';
             document.getElementById('proj-name').value = projectState.name || '';
-            document.getElementById('proj-price').value = projectState.price || 0;
-            document.getElementById('proj-downpayment').value = projectState.downpayment || 0;
-            document.getElementById('proj-duration').value = projectState.duration || (isHome ? 20 : 60);
-            document.getElementById('proj-rate').value = projectState.rate ?? (isHome ? 3.6 : 5.2);
-            document.getElementById('proj-extra').value = projectState.extra || 0;
-            document.getElementById('proj-saved').value = projectState.saved || 0;
+            document.getElementById('proj-price').value = projectState.price ?? 0;
+            document.getElementById('proj-downpayment').value = projectState.downpayment ?? 0;
+            document.getElementById('proj-duration').value = projectState.duration ?? 0;
+            document.getElementById('proj-rate').value = projectState.rate ?? 0;
+            document.getElementById('proj-extra').value = projectState.extra ?? 0;
+            document.getElementById('proj-saved').value = projectState.saved ?? 0;
             renderProjectQuickChips();
             updateProjectSimulation();
+            renderSavedProjects();
+        }
+        function computeProjectMetrics(p) {
+            const isHome = p.type === 'home';
+            const condition = p.condition || 'used';
+            const price = Math.max(0, Number(p.price || 0));
+            const down = Math.max(0, Number(p.downpayment || 0));
+            const rawDur = Math.max(0, Number(p.duration || 0));
+            const months = rawDur > 0 ? (isHome ? Math.round(rawDur * 12) : Math.round(rawDur)) : 0;
+            const rate = Math.max(0, Number(p.rate || 0));
+            const extra = Math.max(0, Number(p.extra || 0));
+            const notaryFees = isHome ? Math.round(price * (condition === 'new' ? 0.025 : 0.075)) : 0;
+            const loanAmount = Math.max(0, price + notaryFees - down);
+            const mRate = (rate / 100) / 12;
+            const monthlyLoan = (loanAmount > 0 && months > 0) ? (mRate > 0 ? (loanAmount * mRate) / (1 - Math.pow(1 + mRate, -months)) : loanAmount / months) : 0;
+            const monthlyTotal = monthlyLoan + extra;
+            const mItems = getMonthItems().filter(i => !i._movedOut);
+            const income = mItems.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const charges = mItems.filter(i => i.type !== 'income').reduce((s, i) => s + Number(i.amount || 0), 0);
+            const debtRatio = income > 0 ? Math.round(((charges + monthlyTotal) / income) * 100) : (monthlyTotal > 0 ? 100 : 0);
+            const remainingLife = income - charges - monthlyTotal;
+            let score = 85;
+            if (income <= 0) score = 20;
+            else {
+                if (debtRatio > 35) score -= Math.min(55, (debtRatio - 35) * 3.5);
+                else if (debtRatio > 33) score -= 12;
+                else if (debtRatio <= 25) score += 8;
+                if (remainingLife < 400) score -= 15;
+                else if (remainingLife >= 900) score += 5;
+                const downPct = (price + notaryFees) > 0 ? (down / (price + notaryFees)) * 100 : 0;
+                if (downPct >= 10) score += 5;
+                else if (isHome && downPct < 5) score -= 12;
+            }
+            score = Math.max(10, Math.min(95, Math.round(score)));
+            return { score, debtRatio, monthlyTotal, remainingLife };
+        }
+        function saveCurrentProjectToList() {
+            updateProjectSimulation();
+            const price = Math.max(0, Number(projectState.price || 0));
+            const dur = Math.max(0, Number(projectState.duration || 0));
+            if (price <= 0 || dur <= 0) {
+                showToast('⚠️ Saisissez au moins un prix et une durée avant d’enregistrer');
+                return;
+            }
+            const name = (document.getElementById('proj-name')?.value || projectState.name || '').trim() || (projectState.type === 'home' ? 'Projet immobilier' : 'Projet automobile');
+            const m = computeProjectMetrics(projectState);
+            savedProjects.unshift({
+                id: 'sp_' + Date.now(),
+                type: projectState.type,
+                condition: projectState.condition || 'used',
+                name,
+                price: Number(projectState.price || 0),
+                downpayment: Number(projectState.downpayment || 0),
+                duration: Number(projectState.duration || 0),
+                rate: Number(projectState.rate || 0),
+                extra: Number(projectState.extra || 0),
+                saved: Number(projectState.saved || 0),
+                initialScore: m.score,
+                initialDebtRatio: m.debtRatio,
+                createdAt: Date.now()
+            });
+            saveJSON(SAVED_PROJECTS_KEY, savedProjects);
+            renderSavedProjects();
+            showToast(`💾 « ${name} » enregistré pour suivi`);
+            document.getElementById('saved-projects-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function loadSavedProject(id) {
+            const p = savedProjects.find(x => String(x.id) === String(id));
+            if (!p) return;
+            projectState = {
+                type: p.type,
+                condition: p.condition || 'used',
+                name: p.name || '',
+                price: Number(p.price || 0),
+                downpayment: Number(p.downpayment || 0),
+                duration: Number(p.duration || 0),
+                rate: Number(p.rate || 0),
+                extra: Number(p.extra || 0),
+                saved: Number(p.saved || 0)
+            };
+            saveJSON(PROJECT_KEY, projectState);
+            renderProjectsView();
+            showToast(`📋 « ${p.name} » chargé dans le simulateur`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function deleteSavedProject(id) {
+            savedProjects = savedProjects.filter(x => String(x.id) !== String(id));
+            saveJSON(SAVED_PROJECTS_KEY, savedProjects);
+            renderSavedProjects();
+            showToast('🗑️ Projet enregistré supprimé');
+        }
+        function renderSavedProjects() {
+            const sec = document.getElementById('saved-projects-section');
+            const listEl = document.getElementById('saved-projects-list');
+            const countEl = document.getElementById('saved-projects-count');
+            if (!sec || !listEl) return;
+            if (!Array.isArray(savedProjects) || !savedProjects.length) {
+                sec.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+            sec.classList.remove('hidden');
+            if (countEl) countEl.textContent = String(savedProjects.length);
+            listEl.innerHTML = savedProjects.map(p => {
+                const safeId = String(p.id).replace(/'/g, "\\'");
+                const icon = p.type === 'home' ? '🏠' : '🚗';
+                const now = computeProjectMetrics(p);
+                const diff = now.score - Number(p.initialScore ?? now.score);
+                const diffBadge = diff > 0
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold">+${diff} pts 🎉</span>`
+                    : (diff < 0
+                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9.5px] font-extrabold">${diff} pts</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9.5px] font-bold">Stable</span>`);
+                const scoreColor = now.score >= 75 ? 'text-emerald-700' : (now.score >= 45 ? 'text-amber-600' : 'text-rose-600');
+                return `<div class="bg-white rounded-2xl border border-emerald-200/80 p-3.5 shadow-sm space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-black text-slate-900 truncate">${icon} ${escapeHtml(p.name)}</p>
+                            <p class="text-[10px] font-semibold text-slate-500 tabular-nums">${formatMoney(p.price)} • ${formatMoney(now.monthlyTotal)}/mois • endettement ${now.debtRatio}%</p>
+                        </div>
+                        <button type="button" onclick="deleteSavedProject('${safeId}')" class="w-6 h-6 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold cursor-pointer flex-shrink-0">×</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-xl px-2.5 py-1.5">
+                        <span class="text-[10px] font-bold text-slate-600">Chances : <strong class="${scoreColor} tabular-nums">${now.score}%</strong> <span class="text-slate-400">(départ ${p.initialScore ?? now.score}%)</span></span>
+                        ${diffBadge}
+                    </div>
+                    <button type="button" onclick="loadSavedProject('${safeId}')" class="w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[10.5px] font-extrabold transition cursor-pointer">Ouvrir dans le simulateur</button>
+                </div>`;
+            }).join('');
         }
         function updateProjectSimulation() {
             const isHome = projectState.type === 'home';
             const condition = document.getElementById('proj-condition')?.value || 'used';
             const price = Math.max(0, parseFloat(document.getElementById('proj-price')?.value || '0') || 0);
             const down = Math.max(0, parseFloat(document.getElementById('proj-downpayment')?.value || '0') || 0);
-            const rawDur = Math.max(1, parseFloat(document.getElementById('proj-duration')?.value || (isHome ? '20' : '60')) || 1);
-            const months = isHome ? Math.round(rawDur * 12) : Math.round(rawDur);
+            const rawDur = Math.max(0, parseFloat(document.getElementById('proj-duration')?.value || '0') || 0);
+            const months = rawDur > 0 ? (isHome ? Math.round(rawDur * 12) : Math.round(rawDur)) : 0;
             const rate = Math.max(0, parseFloat(document.getElementById('proj-rate')?.value || '0') || 0);
             const extra = Math.max(0, parseFloat(document.getElementById('proj-extra')?.value || '0') || 0);
             const saved = Math.max(0, parseFloat(document.getElementById('proj-saved')?.value || '0') || 0);
@@ -2334,7 +2468,7 @@
 
             const loanAmount = Math.max(0, price + notaryFees - down);
             const mRate = (rate / 100) / 12;
-            const monthlyLoan = loanAmount > 0 ? (mRate > 0 ? (loanAmount * mRate) / (1 - Math.pow(1 + mRate, -months)) : loanAmount / months) : 0;
+            const monthlyLoan = (loanAmount > 0 && months > 0) ? (mRate > 0 ? (loanAmount * mRate) / (1 - Math.pow(1 + mRate, -months)) : loanAmount / months) : 0;
             const monthlyTotal = monthlyLoan + extra;
 
             const mItems = getMonthItems().filter(i => !i._movedOut);
